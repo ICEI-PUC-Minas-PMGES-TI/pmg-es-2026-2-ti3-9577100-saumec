@@ -1,13 +1,14 @@
-# [Nome do projeto]
+# SAUMEC
 
 [Escreva um ou dois  parágrafo resumindo o objetivo do seu projeto.]
 
 ## Alunos integrantes da equipe
 
-* [Nome completo do aluno 1]
-* [Nome completo do aluno 2]
-* [Nome completo do aluno 3]
-* [Nome completo do aluno 4]
+* Andre Fortini de Mello
+* Ana Luiza Cavalcante
+* Gabriel Eduardo de Oliveira
+* Gustavo Fitipaldi Moreira
+* Rafael de Oliveira
 
 ## Professores responsáveis
 
