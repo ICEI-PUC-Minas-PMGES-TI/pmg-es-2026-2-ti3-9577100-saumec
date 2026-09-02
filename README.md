@@ -12,8 +12,8 @@
 
 ## Professores responsáveis
 
-* [Nome completo do professor 1]
-* [Nome completo do professor 2]
+* Rafael Henriques Nogueira Diniz
+* Ian Guelman
 
 ## Instruções de utilização
 
