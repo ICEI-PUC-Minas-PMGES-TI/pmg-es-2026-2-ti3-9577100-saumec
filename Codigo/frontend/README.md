@@ -33,7 +33,7 @@ Utilizado para definir o layout, cores, espaçamentos, tabelas, filtros, botões
 
 ## Axios
 
-Utilizado para realizar a comunicação HTTP entre o frontend e o futuro backend desenvolvido em Java.
+Utilizado para realizar a comunicação HTTP entre o frontend e o backend desenvolvido em Java.
 
 ---
 
