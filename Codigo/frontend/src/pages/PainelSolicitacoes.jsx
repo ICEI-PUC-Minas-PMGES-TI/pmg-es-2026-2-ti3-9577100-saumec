@@ -5,8 +5,8 @@ import FiltroPainelSolicitacoes from '../components/Filters/FiltroPainelSolicita
 import TabelaPainelSolicitacoes from '../components/Table/TabelaPainelSolicitacoes';
 import ModalPainelSolicitacao from '../components/ModalPainelSolicitacao';
 
-function PainelSolicitacoes() {
-    const [solicitacoes, setSolicitacoes] = useState(dadosPainelSolicitacoes);
+function PainelSolicitacoes({ solicitacoesRecebidas }) {
+    const [solicitacoes, setSolicitacoes] = useState(solicitacoesRecebidas);
 
     const [filtros, setFiltros] = useState({
         pesquisa: '',
@@ -128,6 +128,10 @@ function PainelSolicitacoes() {
     return (
         <>
             <section className="painel-principal">
+
+                <div className="titulo-pagina">
+                    <h1>Painel de Solicitações</h1>
+                </div>
 
                 <FiltroPainelSolicitacoes
                     filtros={filtros}

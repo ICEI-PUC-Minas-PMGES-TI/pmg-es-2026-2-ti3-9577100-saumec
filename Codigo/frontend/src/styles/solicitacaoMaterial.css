@@ -1,0 +1,164 @@
+.solicitacao-material {
+  width: 100%;
+  max-width: 1400px;
+}
+
+.solicitacao-material-titulo {
+  margin-bottom: 16px;
+}
+
+.solicitacao-material-titulo h1 {
+  color: #222222;
+  font-size: 18px;
+}
+
+.solicitacao-material-titulo p {
+  margin-top: 4px;
+  color: #777777;
+  font-size: 11px;
+}
+
+.formulario-solicitacao {
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #bdbdbd;
+}
+
+.formulario-cabecalho {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dddddd;
+}
+
+.formulario-cabecalho h2 {
+  color: #333333;
+  font-size: 14px;
+}
+
+.formulario-cabecalho p {
+  margin-top: 4px;
+  color: #777777;
+  font-size: 10px;
+}
+
+.formulario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 16px;
+}
+
+/* Em telas largas os campos curtos cabem em tres colunas. */
+@media (min-width: 1200px) {
+  .formulario-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.campo-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campo-completo {
+  grid-column: 1 / -1;
+}
+
+.campo-formulario label {
+  color: #555555;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.campo-formulario input,
+.campo-formulario select,
+.campo-formulario textarea {
+  width: 100%;
+  padding: 7px;
+  background: #ffffff;
+  border: 1px solid #bdbdbd;
+  border-radius: 0;
+  color: #333333;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.campo-formulario textarea {
+  resize: vertical;
+}
+
+.campo-formulario input:focus,
+.campo-formulario select:focus,
+.campo-formulario textarea:focus {
+  outline: none;
+  border-color: #777777;
+}
+
+.formulario-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #dddddd;
+}
+
+.solicitacao-material .btn-secundario,
+.solicitacao-material .btn-confirmar {
+  padding: 7px 12px;
+  border: 1px solid #aaaaaa;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.solicitacao-material .btn-secundario {
+  background: #ffffff;
+  color: #555555;
+}
+
+.solicitacao-material .btn-confirmar {
+  background: #333333;
+  color: #ffffff;
+}
+
+.solicitacao-material .btn-secundario:hover {
+  background: #eeeeee;
+}
+
+.solicitacao-material .btn-confirmar:hover {
+  background: #555555;
+}
+
+.mensagem-formulario {
+  margin-bottom: 12px;
+  padding: 8px;
+  background: #eeeeee;
+  border: 1px solid #bdbdbd;
+  color: #444444;
+  font-size: 11px;
+}
+
+.link-voltar-painel {
+  margin-top: 12px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: #555555;
+  font-size: 10px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .formulario-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .campo-completo {
+    grid-column: auto;
+  }
+
+  .formulario-acoes {
+    flex-direction: column-reverse;
+  }
+}

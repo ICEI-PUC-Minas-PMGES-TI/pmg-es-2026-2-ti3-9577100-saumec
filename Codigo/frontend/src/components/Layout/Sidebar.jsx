@@ -1,53 +1,59 @@
-function Sidebar() {
-  return (
-    <aside className="sidebar">
+function Sidebar({ onNavegar, paginaAtual }) {
+    return (
+        <aside className="sidebar">
 
-      <div className="logo">
-        SAUMEC
-      </div>
+            <div className="menu-titulo">
+                MENU
+            </div>
 
-      <div className="menu-titulo">
-        MENU
-      </div>
+            <nav>
 
-      <nav>
+                <button type="button" onClick={() => onNavegar('painel')}>
+                    Dashboard
+                </button>
 
-        <a href="#">
-          Dashboard
-        </a>
+                <button
+                    type="button"
+                    className={paginaAtual === 'painel' ? 'active' : ''}
+                    onClick={() => onNavegar('painel')}
+                >
+                    Solicitações
+                </button>
 
-        <a href="#" className="active">
-          Solicitações
-        </a>
+                <button
+                    type="button"
+                    className={
+                        paginaAtual === 'solicitacao-material' ? 'active' : ''
+                    }
+                    onClick={() => onNavegar('solicitacao-material')}
+                >
+                    Nova solicitação
+                </button>
 
-        <a href="#">
-          Nova solicitação
-        </a>
+                <button type="button">
+                    Orçamentos
+                </button>
 
-        <a href="#">
-          Orçamentos
-        </a>
+                <button type="button">
+                    Estoque
+                </button>
 
-        <a href="#">
-          Estoque
-        </a>
+                <button type="button">
+                    Projetos
+                </button>
 
-        <a href="#">
-          Projetos
-        </a>
+                <button type="button">
+                    Usuários
+                </button>
 
-        <a href="#">
-          Usuários
-        </a>
+                <button type="button">
+                    Sair
+                </button>
 
-        <a href="#">
-          Sair
-        </a>
+            </nav>
 
-      </nav>
-
-    </aside>
-  );
+        </aside>
+    );
 }
 
 export default Sidebar;
