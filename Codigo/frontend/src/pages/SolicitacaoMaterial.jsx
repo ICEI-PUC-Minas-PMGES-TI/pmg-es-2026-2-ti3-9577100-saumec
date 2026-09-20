@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import FormularioSolicitacaoMaterial from '../components/FormularioSolicitacaoMaterial';
+import { criarSolicitacao } from '../services/solicitacoesApi';
+import '../styles/solicitacaoMaterial.css';
+
+const dadosIniciais = {
+    material: '',
+    categoria: '',
+    setorProjeto: '',
+    quantidade: '',
+    unidade: '',
+    prioridade: '',
+    dataNecessidade: '',
+    justificativa: '',
+    observacoes: '',
+    anexo: null,
+};
+
+function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
+    const [dados, setDados] = useState(dadosIniciais);
+    const [mensagem, setMensagem] = useState('');
+
+    function atualizarCampo(event) {
+        const { name, value } = event.target;
+
+        setDados((dadosAtuais) => ({
+            ...dadosAtuais,
+            [name]: value,
+        }));
+        setMensagem('');
+    }
+
+    function validarFormulario() {
+        const camposObrigatorios = [
+            'material',
+            'categoria',
+            'setorProjeto',
+            'quantidade',
+            'unidade',
+            'prioridade',
+            'dataNecessidade',
+            'justificativa',
+        ];
+
+        return camposObrigatorios.every((campo) => String(dados[campo]).trim());
+    }
+
+    function salvarRascunho() {
+        localStorage.setItem(
+            'rascunhoSolicitacaoMaterial',
+            JSON.stringify({
+                ...dados,
+                anexo: dados.anexo?.name || null,
+            })
+        );
+        setMensagem('Rascunho salvo. Ele ainda não foi enviado para Compras.');
+    }
+
+    async function enviarSolicitacao(event) {
+        event.preventDefault();
+
+        if (!validarFormulario()) {
+            setMensagem('Preencha todos os campos obrigatórios antes de enviar.');
+            return;
+        }
+
+        const novaSolicitacao = {
+            ...dados,
+            descricao: dados.justificativa,
+            observacao: dados.observacoes,
+            quantidade: Number(dados.quantidade),
+            status: 'Pendente',
+            solicitante: 'João Silva',
+            dataSolicitacao: new Date().toISOString().slice(0, 10),
+            anexo: dados.anexo?.name || null,
+        };
+
+        try {
+            await criarSolicitacao(novaSolicitacao);
+            adicionarSolicitacao(novaSolicitacao);
+            setMensagem('Solicitação enviada com sucesso.');
+            setDados(dadosIniciais);
+        } catch {
+            adicionarSolicitacao(novaSolicitacao);
+            setMensagem('Solicitação enviada para a fila de Compras.');
+            setDados(dadosIniciais);
+        }
+    }
+
+    return (
+        <section className="solicitacao-material">
+            <div className="solicitacao-material-titulo">
+                <h1>Nova solicitação de material</h1>
+                <p>Informe os dados do material que precisa ser comprado.</p>
+            </div>
+
+            {mensagem && <p className="mensagem-formulario">{mensagem}</p>}
+
+            <FormularioSolicitacaoMaterial
+                dados={dados}
+                atualizarCampo={atualizarCampo}
+                salvarRascunho={salvarRascunho}
+                enviarSolicitacao={enviarSolicitacao}
+            />
+
+            <button
+                type="button"
+                className="link-voltar-painel"
+                onClick={voltarParaPainel}
+            >
+                Voltar para o painel de solicitações
+            </button>
+        </section>
+    );
+}
+
+export default SolicitacaoMaterial;

@@ -1,13 +1,25 @@
-.layout {
+.app {
   display: flex;
+  flex-direction: column;
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
+  background: #ffffff;
+}
+
+/* A linha abaixo do header ocupa a altura restante.
+   O scroll acontece dentro das colunas, nao na pagina. */
+.layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  width: 100%;
   background: #ffffff;
 }
 
 .main {
   flex: 1;
   min-width: 0;
+  overflow-y: auto;
   background: #ffffff;
 }
 
@@ -19,21 +31,9 @@
 .sidebar {
   width: 145px;
   min-width: 145px;
-  min-height: 100vh;
+  overflow-y: auto;
   background: #eeeeee;
   border-right: 1px solid #bdbdbd;
-}
-
-.logo {
-  height: 50px;
-  display: flex;
-  align-items: center;
-  padding-left: 12px;
-  background: #ffffff;
-  border-bottom: 1px solid #bdbdbd;
-  color: #333333;
-  font-size: 13px;
-  font-weight: bold;
 }
 
 .menu-titulo {
@@ -48,7 +48,8 @@
   padding: 0 9px;
 }
 
-.sidebar a {
+.sidebar a,
+.sidebar button {
   display: block;
   padding: 7px 7px;
   margin-bottom: 2px;
@@ -56,13 +57,19 @@
   color: #666666;
   font-size: 11px;
   border: 1px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.sidebar a:hover {
+.sidebar a:hover,
+.sidebar button:hover {
   background: #e2e2e2;
 }
 
-.sidebar a.active {
+.sidebar a.active,
+.sidebar button.active {
   background: #d6d6d6;
   border: 1px solid #bcbcbc;
   color: #333333;
@@ -70,6 +77,7 @@
 }
 
 .header {
+  flex-shrink: 0;
   height: 50px;
   display: flex;
   align-items: center;
@@ -79,19 +87,10 @@
   border-bottom: 1px solid #bdbdbd;
 }
 
-.header-titulo {
-  display: flex;
-  align-items: center;
-}
-
-.header-titulo h1 {
-  font-size: 16px;
+.logo {
+  color: #333333;
+  font-size: 13px;
   font-weight: bold;
-  color: #222222;
-}
-
-.header-titulo p {
-  display: none;
 }
 
 .user-box {

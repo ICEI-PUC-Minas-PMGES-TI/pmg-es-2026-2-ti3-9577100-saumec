@@ -2,6 +2,18 @@ button {
   font-family: inherit;
 }
 
+.titulo-pagina {
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #bdbdbd;
+}
+
+.titulo-pagina h1 {
+  color: #222222;
+  font-size: 18px;
+  font-weight: normal;
+}
+
 .btn-perfil,
 .btn-limpar,
 .pagination button {
