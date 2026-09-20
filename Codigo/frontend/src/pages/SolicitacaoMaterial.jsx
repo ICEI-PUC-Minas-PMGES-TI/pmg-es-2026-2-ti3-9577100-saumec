@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import FormularioSolicitacaoMaterial from '../components/FormularioSolicitacaoMaterial';
 import { criarSolicitacao } from '../services/solicitacoesApi';
-import '../styles/solicitacaoMaterial.css';
 
 const dadosIniciais = {
     material: '',

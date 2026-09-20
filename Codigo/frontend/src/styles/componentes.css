@@ -45,3 +45,79 @@ button {
   color: #999999;
   cursor: not-allowed;
 }
+/* Campo de formulario: um rotulo em cima e um input/select/textarea embaixo.
+   Use a mesma estrutura em qualquer tela ou modal:
+
+   <div className="campo-formulario">
+       <label htmlFor="nome">Nome</label>
+       <input id="nome" name="nome" />
+   </div> */
+.campo-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campo-formulario label {
+  color: #555555;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.campo-formulario input,
+.campo-formulario select,
+.campo-formulario textarea {
+  width: 100%;
+  padding: 7px;
+  background: #ffffff;
+  border: 1px solid #bdbdbd;
+  border-radius: 0;
+  color: #333333;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+.campo-formulario textarea {
+  resize: vertical;
+}
+
+.campo-formulario input:focus,
+.campo-formulario select:focus,
+.campo-formulario textarea:focus {
+  outline: none;
+  border-color: #777777;
+}
+
+/* Campos empilhados um embaixo do outro. */
+.formulario-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Botoes de acao. O confirmar e o botao principal (escuro). */
+.btn-secundario,
+.btn-confirmar {
+  padding: 7px 12px;
+  border: 1px solid #aaaaaa;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.btn-secundario {
+  background: #ffffff;
+  color: #555555;
+}
+
+.btn-secundario:hover {
+  background: #eeeeee;
+}
+
+.btn-confirmar {
+  background: #333333;
+  color: #ffffff;
+}
+
+.btn-confirmar:hover {
+  background: #555555;
+}

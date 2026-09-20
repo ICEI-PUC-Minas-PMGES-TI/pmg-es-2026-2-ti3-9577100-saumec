@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Modal from './Modal';
 
 function ModalPainelSolicitacao({
     solicitacao,
@@ -38,39 +39,18 @@ function ModalPainelSolicitacao({
     }
 
     return (
-        <div className="modal-overlay" onClick={fecharModal}>
-            <div
-                className="modal"
-                onClick={(event) => event.stopPropagation()}
-            >
-                <div className="modal-header">
-                    <div>
-                        <h2>
-                            Solicitação #
-                            {String(solicitacao.id).padStart(3, '0')}
-                        </h2>
+        <Modal
+            titulo={`Solicitação #${String(solicitacao.id).padStart(3, '0')}`}
+            subtitulo={solicitacao.material}
+            fecharModal={fecharModal}
+        >
+            {tipo === 'visualizar' ? (
+                <>
+                    <div className="lista-detalhes">
 
-                        <p>{solicitacao.material}</p>
-                    </div>
-
-                    <button
-                        className="btn-fechar"
-                        onClick={fecharModal}
-                    >
-                        ×
-                    </button>
-                </div>
-
-                {tipo === 'visualizar' ? (
-                    <div className="detalhes-solicitacao">
                         <div className="detalhe">
                             <strong>Material</strong>
                             <span>{solicitacao.material}</span>
-                        </div>
-
-                        <div className="detalhe">
-                            <strong>Descrição</strong>
-                            <span>{solicitacao.descricao}</span>
                         </div>
 
                         <div className="detalhe">
@@ -85,9 +65,7 @@ function ModalPainelSolicitacao({
 
                         <div className="detalhe">
                             <strong>Data da solicitação</strong>
-                            <span>
-                                {formatarData(solicitacao.dataSolicitacao)}
-                            </span>
+                            <span>{formatarData(solicitacao.dataSolicitacao)}</span>
                         </div>
 
                         <div className="detalhe">
@@ -108,128 +86,142 @@ function ModalPainelSolicitacao({
                         </div>
 
                         <div className="detalhe detalhe-completo">
+                            <strong>Descrição</strong>
+                            <span>{solicitacao.descricao}</span>
+                        </div>
+
+                        <div className="detalhe detalhe-completo">
                             <strong>Observações</strong>
                             <span>
                                 {solicitacao.observacao || 'Nenhuma observação.'}
                             </span>
                         </div>
 
-                        {solicitacao.cotacao && (
-                            <div className="cotacao-existente">
-                                <h3>Dados da cotação</h3>
-
-                                <p>
-                                    <strong>Fornecedor:</strong>{' '}
-                                    {solicitacao.cotacao.fornecedor}
-                                </p>
-
-                                <p>
-                                    <strong>Valor:</strong> R${' '}
-                                    {solicitacao.cotacao.valor.toFixed(2)}
-                                </p>
-
-                                <p>
-                                    <strong>Prazo:</strong>{' '}
-                                    {solicitacao.cotacao.prazoEntrega} dias
-                                </p>
-                            </div>
-                        )}
-
-                        <div className="modal-footer">
-                            <button
-                                className="btn-secundario"
-                                onClick={fecharModal}
-                            >
-                                Fechar
-                            </button>
-                        </div>
                     </div>
-                ) : (
-                    <form onSubmit={enviarCotacao}>
-                        <div className="informacao-cotacao">
-                            <p>
-                                Você está realizando a cotação do material:
-                            </p>
 
-                            <strong>{solicitacao.material}</strong>
+                    {solicitacao.cotacao && (
+                        <>
+                            <p className="modal-aviso">Dados da cotação</p>
+
+                            <div className="lista-detalhes">
+
+                                <div className="detalhe">
+                                    <strong>Fornecedor</strong>
+                                    <span>{solicitacao.cotacao.fornecedor}</span>
+                                </div>
+
+                                <div className="detalhe">
+                                    <strong>Valor</strong>
+                                    <span>
+                                        R$ {solicitacao.cotacao.valor.toFixed(2)}
+                                    </span>
+                                </div>
+
+                                <div className="detalhe">
+                                    <strong>Prazo de entrega</strong>
+                                    <span>
+                                        {solicitacao.cotacao.prazoEntrega} dias
+                                    </span>
+                                </div>
+
+                            </div>
+                        </>
+                    )}
+
+                    <div className="modal-rodape">
+                        <button
+                            type="button"
+                            className="btn-secundario"
+                            onClick={fecharModal}
+                        >
+                            Fechar
+                        </button>
+                    </div>
+                </>
+            ) : (
+                <form onSubmit={enviarCotacao}>
+
+                    <p className="modal-aviso">
+                        Você está realizando a cotação do material:{' '}
+                        <strong>{solicitacao.material}</strong>
+                    </p>
+
+                    <div className="formulario-coluna">
+
+                        <div className="campo-formulario">
+                            <label htmlFor="fornecedor">Fornecedor *</label>
+                            <input
+                                id="fornecedor"
+                                type="text"
+                                placeholder="Nome do fornecedor"
+                                value={fornecedor}
+                                onChange={(event) =>
+                                    setFornecedor(event.target.value)
+                                }
+                            />
                         </div>
 
-                        <div className="formulario-cotacao">
-                            <div className="campo-modal">
-                                <label>Fornecedor *</label>
-
-                                <input
-                                    type="text"
-                                    placeholder="Nome do fornecedor"
-                                    value={fornecedor}
-                                    onChange={(event) =>
-                                        setFornecedor(event.target.value)
-                                    }
-                                />
-                            </div>
-
-                            <div className="campo-modal">
-                                <label>Valor da cotação (R$) *</label>
-
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    placeholder="0,00"
-                                    value={valor}
-                                    onChange={(event) =>
-                                        setValor(event.target.value)
-                                    }
-                                />
-                            </div>
-
-                            <div className="campo-modal">
-                                <label>Prazo de entrega (dias) *</label>
-
-                                <input
-                                    type="number"
-                                    min="0"
-                                    placeholder="Ex.: 10"
-                                    value={prazoEntrega}
-                                    onChange={(event) =>
-                                        setPrazoEntrega(event.target.value)
-                                    }
-                                />
-                            </div>
-
-                            <div className="campo-modal">
-                                <label>Observação</label>
-
-                                <textarea
-                                    placeholder="Informações adicionais..."
-                                    value={observacao}
-                                    onChange={(event) =>
-                                        setObservacao(event.target.value)
-                                    }
-                                />
-                            </div>
+                        <div className="campo-formulario">
+                            <label htmlFor="valor">Valor da cotação (R$) *</label>
+                            <input
+                                id="valor"
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                placeholder="0,00"
+                                value={valor}
+                                onChange={(event) => setValor(event.target.value)}
+                            />
                         </div>
 
-                        <div className="modal-footer">
-                            <button
-                                type="button"
-                                className="btn-secundario"
-                                onClick={fecharModal}
-                            >
-                                Cancelar
-                            </button>
-
-                            <button
-                                type="submit"
-                                className="btn-confirmar"
-                            >
-                                Salvar cotação
-                            </button>
+                        <div className="campo-formulario">
+                            <label htmlFor="prazoEntrega">
+                                Prazo de entrega (dias) *
+                            </label>
+                            <input
+                                id="prazoEntrega"
+                                type="number"
+                                min="0"
+                                placeholder="Ex.: 10"
+                                value={prazoEntrega}
+                                onChange={(event) =>
+                                    setPrazoEntrega(event.target.value)
+                                }
+                            />
                         </div>
-                    </form>
-                )}
-            </div>
-        </div>
+
+                        <div className="campo-formulario">
+                            <label htmlFor="observacaoCotacao">Observação</label>
+                            <textarea
+                                id="observacaoCotacao"
+                                rows="3"
+                                placeholder="Informações adicionais..."
+                                value={observacao}
+                                onChange={(event) =>
+                                    setObservacao(event.target.value)
+                                }
+                            />
+                        </div>
+
+                    </div>
+
+                    <div className="modal-rodape">
+                        <button
+                            type="button"
+                            className="btn-secundario"
+                            onClick={fecharModal}
+                        >
+                            Cancelar
+                        </button>
+
+                        <button type="submit" className="btn-confirmar">
+                            Salvar cotação
+                        </button>
+                    </div>
+
+                </form>
+            )}
+        </Modal>
     );
 }
 
