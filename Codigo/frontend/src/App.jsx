@@ -1,12 +1,12 @@
 import Layout from './components/Layout/Layout'
-import Solicitacoes from './pages/Solicitacoes';
+import PainelSolicitacoes from './pages/PainelSolicitacoes';
 
 function App() {
-  return (
-    <Layout>
-      <Solicitacoes />
-    </Layout>
-  );
+    return (
+        <Layout>
+            <PainelSolicitacoes />
+        </Layout>
+    );
 }
 
 export default App;

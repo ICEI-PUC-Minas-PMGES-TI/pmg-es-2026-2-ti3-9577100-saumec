@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 
-import { solicitacoesIniciais } from '../data/solicitacoesIniciais';
-import FiltrosSolicitacoes from '../components/Filters/FiltroSolicitacoes';
-import TabelaSolicitacoes from '../components/Table/TabelaSolicitacoes';
-import ModalSolicitacao from '../components/ModalSolicitacao';
-import '../styles/solicitacoes.css';
+import { dadosPainelSolicitacoes } from '../data/dadosPainelSolicitacoes';
+import FiltroPainelSolicitacoes from '../components/Filters/FiltroPainelSolicitacoes';
+import TabelaPainelSolicitacoes from '../components/Table/TabelaPainelSolicitacoes';
+import ModalPainelSolicitacao from '../components/ModalPainelSolicitacao';
+import '../styles/painelSolicitacoes.css';
 
-function Solicitacoes() {
-    const [solicitacoes, setSolicitacoes] = useState(solicitacoesIniciais);
+function PainelSolicitacoes() {
+    const [solicitacoes, setSolicitacoes] = useState(dadosPainelSolicitacoes);
 
     const [filtros, setFiltros] = useState({
         pesquisa: '',
@@ -130,13 +130,13 @@ function Solicitacoes() {
         <>
             <section className="painel-principal">
 
-                <FiltrosSolicitacoes
+                <FiltroPainelSolicitacoes
                     filtros={filtros}
                     atualizarFiltros={atualizarFiltros}
                     limparFiltros={limparFiltros}
                 />
 
-                <TabelaSolicitacoes
+                <TabelaPainelSolicitacoes
                     solicitacoes={solicitacoesDaPagina}
                     abrirModal={abrirModal}
                 />
@@ -179,7 +179,7 @@ function Solicitacoes() {
             </section>
 
             {solicitacaoSelecionada && (
-                <ModalSolicitacao
+                <ModalPainelSolicitacao
                     solicitacao={solicitacaoSelecionada}
                     tipo={tipoModal}
                     fecharModal={fecharModal}
@@ -190,4 +190,4 @@ function Solicitacoes() {
     );
 }
 
-export default Solicitacoes;
+export default PainelSolicitacoes;
