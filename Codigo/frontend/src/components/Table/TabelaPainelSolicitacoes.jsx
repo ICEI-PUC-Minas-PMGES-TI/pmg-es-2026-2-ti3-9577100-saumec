@@ -15,7 +15,7 @@ function TabelaPainelSolicitacoes({
             Pendente: 'pendente',
             'Em análise': 'em-analise',
             Cotado: 'cotado',
-            'Aguardando aprovação': 'aguardando',
+            'Aguardando aprovação': 'aguardando-aprovacao',
             'Compra realizada': 'compra-realizada',
             Recebido: 'recebido',
             Finalizado: 'finalizado',
