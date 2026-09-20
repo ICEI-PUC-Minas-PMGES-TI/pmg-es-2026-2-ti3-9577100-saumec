@@ -2,11 +2,6 @@
 
 Frontend da aplicação **SAUMEC**, desenvolvido para a interface de gerenciamento e acompanhamento de solicitações de compra.
 
-O sistema tem como objetivo permitir que o administrador acompanhe o andamento das solicitações realizadas pelos usuários, visualize os dados de cada solicitação, pesquise e filtre os registros e inicie o processo de cotação dos materiais solicitados.
-
-Neste momento, o projeto está concentrado no desenvolvimento do **frontend**, utilizando dados simulados para representar as informações que futuramente serão fornecidas por um backend desenvolvido em **Java com Spring Boot**.
-
-A estrutura do frontend foi organizada pensando desde o início na futura integração com a API Java, mantendo separadas as páginas, componentes visuais, estilos e arquivos responsáveis pela comunicação com a API.
 
 ---
 
