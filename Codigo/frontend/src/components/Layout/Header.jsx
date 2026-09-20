@@ -1,37 +1,25 @@
 function Header() {
-  return (
-    <header className="header">
+    return (
+        <header className="header">
 
-      <div className="header-titulo">
-        <h1>
-          Painel de Solicitações
-        </h1>
+            <div className="logo">
+                SAUMEC
+            </div>
 
-        <p>
-          Acompanhe o andamento das solicitações de compra.
-        </p>
-      </div>
+            <div className="user-box">
 
-      <div className="user-box">
+                <span>
+                    Usuário: João Silva
+                </span>
 
-        <span>
-          Usuário: João Silva
-        </span>
+                <button className="btn-perfil">
+                    Perfil
+                </button>
 
-        {/*         
-        <span>
-        Usuário: {usuario.nome}
-        </span> */}
+            </div>
 
-
-        <button className="btn-perfil">
-          Perfil
-        </button>
-
-      </div>
-
-    </header>
-  );
+        </header>
+    );
 }
 
 export default Header;

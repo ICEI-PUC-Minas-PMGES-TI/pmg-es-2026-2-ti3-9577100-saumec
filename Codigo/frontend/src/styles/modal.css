@@ -1,0 +1,124 @@
+/* Estilos da caixa de modal (components/Modal.jsx).
+   Servem para qualquer modal do sistema, entao evite mexer aqui
+   para ajustar uma tela especifica. */
+
+/* Fundo escuro que cobre a tela inteira. */
+.modal-fundo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Caixa branca do modal. */
+.modal-caixa {
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #bdbdbd;
+}
+
+.modal-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid #dddddd;
+}
+
+.modal-topo h2 {
+  color: #222222;
+  font-size: 14px;
+}
+
+.modal-topo p {
+  margin-top: 3px;
+  color: #777777;
+  font-size: 10px;
+}
+
+.btn-fechar {
+  padding: 0 4px;
+  background: transparent;
+  border: 0;
+  color: #777777;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn-fechar:hover {
+  color: #222222;
+}
+
+.modal-corpo {
+  padding: 12px;
+}
+
+/* Linha de botoes no fim do modal. */
+.modal-rodape {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #dddddd;
+}
+
+/* Aviso cinza de destaque dentro do modal. */
+.modal-aviso {
+  margin-bottom: 12px;
+  padding: 8px;
+  background: #f4f4f4;
+  border: 1px solid #dddddd;
+  color: #444444;
+  font-size: 11px;
+}
+
+/* Lista de "rotulo + valor" usada para exibir dados so de leitura. */
+.lista-detalhes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.detalhe {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detalhe strong {
+  color: #555555;
+  font-size: 10px;
+}
+
+.detalhe span {
+  color: #333333;
+  font-size: 11px;
+}
+
+/* Ocupa a linha inteira da lista. */
+.detalhe-completo {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 640px) {
+  .lista-detalhes {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-rodape {
+    flex-direction: column-reverse;
+  }
+}

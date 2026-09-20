@@ -1,19 +1,23 @@
 import Sidebar from './Sidebar';
 import Header from './Header';
 
-function Layout({ children }) {
+function Layout({ children, onNavegar, paginaAtual }) {
     return (
-        <div className="layout">
+        <div className="app">
 
-            <Sidebar />
+            <Header />
 
-            <div className="main">
+            <div className="layout">
 
-                <Header />
+                <Sidebar onNavegar={onNavegar} paginaAtual={paginaAtual} />
 
-                <main className="content">
-                    {children}
-                </main>
+                <div className="main">
+
+                    <main className="content">
+                        {children}
+                    </main>
+
+                </div>
 
             </div>
 
@@ -22,3 +26,4 @@ function Layout({ children }) {
 }
 
 export default Layout;
+
