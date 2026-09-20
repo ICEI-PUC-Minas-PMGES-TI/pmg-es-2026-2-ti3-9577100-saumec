@@ -203,9 +203,17 @@ Para ver os dois juntos, deixe **os dois rodando ao mesmo tempo**: o backend com
 `./mvnw spring-boot:run` e o frontend com `npm run dev` dentro de
 `Codigo/frontend`.
 
-> Hoje as telas ainda usam a lista de exemplo que está dentro do próprio React
-> (`src/data/dadosPainelSolicitacoes.js`). Trocar essas telas para buscar os dados
-> da API é o próximo passo.
+### Se o backend não abrir, o front continua funcionando
+
+As telas buscam os dados na API quando ela responde. Se a API estiver desligada
+ou demorar mais de 3 segundos, o React usa automaticamente a lista de exemplo que
+está dentro dele (`src/data/dadosPainelSolicitacoes.js`) e mostra um aviso
+amarelo no topo: *"Backend desligado: as telas estão usando dados de exemplo."*
+
+Nesse modo tudo continua clicável — dá para criar solicitação e cotar —, mas o
+que for feito vale só enquanto a página estiver aberta.
+
+Quem decide isso é o `useEffect` no começo de `Codigo/frontend/src/App.jsx`.
 
 ## Versões usadas
 
