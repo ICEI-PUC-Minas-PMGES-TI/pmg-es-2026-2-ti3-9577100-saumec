@@ -75,15 +75,22 @@ function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
         };
 
         try {
-            await criarSolicitacao(novaSolicitacao);
-            adicionarSolicitacao(novaSolicitacao);
+            // O backend devolve a solicitacao ja com numero e data.
+            const solicitacaoSalva = await criarSolicitacao(novaSolicitacao);
+
+            adicionarSolicitacao(solicitacaoSalva);
             setMensagem('Solicitação enviada com sucesso.');
-            setDados(dadosIniciais);
         } catch {
+            // Backend desligado: a solicitacao aparece no painel, mas
+            // vale so enquanto a tela estiver aberta.
             adicionarSolicitacao(novaSolicitacao);
-            setMensagem('Solicitação enviada para a fila de Compras.');
-            setDados(dadosIniciais);
+            setMensagem(
+                'Backend desligado: a solicitação foi criada apenas nesta tela.'
+            );
         }
+
+        setDados(dadosIniciais);
+        localStorage.removeItem('rascunhoSolicitacaoMaterial');
     }
 
     return (

@@ -1,13 +1,10 @@
 import { useMemo, useState } from 'react';
 
-import { dadosPainelSolicitacoes } from '../data/dadosPainelSolicitacoes';
 import FiltroPainelSolicitacoes from '../components/Filters/FiltroPainelSolicitacoes';
 import TabelaPainelSolicitacoes from '../components/Table/TabelaPainelSolicitacoes';
 import ModalPainelSolicitacao from '../components/ModalPainelSolicitacao';
 
-function PainelSolicitacoes({ solicitacoesRecebidas }) {
-    const [solicitacoes, setSolicitacoes] = useState(solicitacoesRecebidas);
-
+function PainelSolicitacoes({ solicitacoes, salvarCotacao }) {
     const [filtros, setFiltros] = useState({
         pesquisa: '',
         status: '',
@@ -107,20 +104,8 @@ function PainelSolicitacoes({ solicitacoesRecebidas }) {
         setTipoModal(null);
     }
 
-    // Atualização temporária do status.
-    // No futuro, essa operação será realizada pela API Java.
-    function salvarCotacao(id, cotacao) {
-        setSolicitacoes((listaAtual) =>
-            listaAtual.map((solicitacao) =>
-                solicitacao.id === id
-                    ? {
-                        ...solicitacao,
-                        status: 'Cotado',
-                        cotacao,
-                    }
-                    : solicitacao
-            )
-        );
+    function confirmarCotacao(id, cotacao) {
+        salvarCotacao(id, cotacao);
 
         fecharModal();
     }
@@ -186,7 +171,7 @@ function PainelSolicitacoes({ solicitacoesRecebidas }) {
                     solicitacao={solicitacaoSelecionada}
                     tipo={tipoModal}
                     fecharModal={fecharModal}
-                    salvarCotacao={salvarCotacao}
+                    salvarCotacao={confirmarCotacao}
                 />
             )}
         </>
