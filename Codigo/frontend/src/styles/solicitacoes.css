@@ -1,0 +1,569 @@
+/* =========================================
+   ESTRUTURA GERAL
+========================================= */
+
+.layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+
+  background: #ffffff;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+
+  background: #ffffff;
+}
+
+.content {
+  width: 100%;
+  padding: 20px 25px 30px 25px;
+}
+
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.sidebar {
+  width: 145px;
+  min-width: 145px;
+
+  min-height: 100vh;
+
+  background: #eeeeee;
+
+  border-right: 1px solid #bdbdbd;
+}
+
+.logo {
+  height: 50px;
+
+  display: flex;
+  align-items: center;
+
+  padding-left: 12px;
+
+  background: #ffffff;
+
+  border-bottom: 1px solid #bdbdbd;
+
+  color: #333333;
+
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.menu-titulo {
+  padding: 12px 10px 6px 10px;
+
+  color: #777777;
+
+  font-size: 9px;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+
+  padding: 0 9px;
+}
+
+.sidebar a {
+  display: block;
+
+  padding: 7px 7px;
+
+  margin-bottom: 2px;
+
+  text-decoration: none;
+
+  color: #666666;
+
+  font-size: 11px;
+
+  border: 1px solid transparent;
+}
+
+.sidebar a:hover {
+  background: #e2e2e2;
+}
+
+.sidebar a.active {
+  background: #d6d6d6;
+
+  border: 1px solid #bcbcbc;
+
+  color: #333333;
+
+  font-weight: bold;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.header {
+  height: 50px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 12px;
+
+  background: #ffffff;
+
+  border-bottom: 1px solid #bdbdbd;
+}
+
+.header-titulo {
+  display: flex;
+  align-items: center;
+}
+
+.header-titulo h1 {
+  font-size: 16px;
+  font-weight: bold;
+
+  color: #222222;
+}
+
+.header-titulo p {
+  display: none;
+}
+
+.user-box {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  font-size: 10px;
+
+  color: #555555;
+}
+
+.btn-perfil {
+  padding: 4px 9px;
+
+  background: #ffffff;
+
+  border: 1px solid #bcbcbc;
+
+  color: #444444;
+
+  font-size: 10px;
+
+  cursor: pointer;
+}
+
+.btn-perfil:hover {
+  background: #eeeeee;
+}
+
+
+/* =========================================
+   PAINEL PRINCIPAL
+========================================= */
+
+.painel-principal {
+  width: 100%;
+}
+
+
+/* =========================================
+   FILTROS
+========================================= */
+
+.filters {
+  width: 100%;
+
+  padding: 12px 0 12px 0;
+
+  background: #ffffff;
+
+  border-bottom: 1px solid #cccccc;
+
+  margin-bottom: 12px;
+}
+
+.filters-grid {
+  display: grid;
+
+  grid-template-columns:
+    2fr
+    1fr
+    1fr
+    1.2fr;
+
+  gap: 6px;
+}
+
+.filtro {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.filtro label {
+  color: #666666;
+
+  font-size: 9px;
+
+  text-transform: uppercase;
+}
+
+.filters input,
+.filters select {
+  width: 100%;
+
+  height: 28px;
+
+  padding: 4px 7px;
+
+  background: #ffffff;
+
+  border: 1px solid #bdbdbd;
+
+  border-radius: 0;
+
+  color: #333333;
+
+  font-size: 11px;
+}
+
+.filters input:focus,
+.filters select:focus {
+  outline: none;
+
+  border-color: #777777;
+}
+
+
+/* =========================================
+   SEGUNDA LINHA DOS FILTROS
+========================================= */
+
+.filters-second-row {
+  display: grid;
+
+  grid-template-columns:
+    1fr
+    1fr
+    1.2fr;
+
+  gap: 6px;
+
+  margin-top: 8px;
+}
+
+
+/* =========================================
+   BOTÃO LIMPAR
+========================================= */
+
+.btn-limpar {
+  margin-top: 8px;
+
+  padding: 6px 12px;
+
+  background: #ffffff;
+
+  border: 1px solid #bdbdbd;
+
+  color: #555555;
+
+  font-size: 10px;
+
+  cursor: pointer;
+}
+
+.btn-limpar:hover {
+  background: #eeeeee;
+}
+
+
+/* =========================================
+   TABELA
+========================================= */
+
+.table-container {
+  width: 100%;
+
+  background: #ffffff;
+
+  border: 1px solid #999999;
+
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  table-layout: fixed;
+}
+
+thead {
+  background: #e5e5e5;
+}
+
+th {
+  padding: 6px 7px;
+
+  border: 1px solid #bcbcbc;
+
+  color: #333333;
+
+  font-size: 10px;
+
+  font-weight: bold;
+
+  text-align: left;
+}
+
+td {
+  padding: 6px 7px;
+
+  border: 1px solid #cccccc;
+
+  color: #444444;
+
+  font-size: 10px;
+
+  vertical-align: middle;
+}
+
+tbody tr:hover {
+  background: #f5f5f5;
+}
+
+
+/* =========================================
+   LARGURA DAS COLUNAS
+========================================= */
+
+th:nth-child(1),
+td:nth-child(1) {
+  width: 45px;
+}
+
+th:nth-child(2),
+td:nth-child(2) {
+  width: 110px;
+}
+
+th:nth-child(3),
+td:nth-child(3) {
+  width: 90px;
+}
+
+th:nth-child(4),
+td:nth-child(4) {
+  width: 105px;
+}
+
+th:nth-child(5),
+td:nth-child(5) {
+  width: 75px;
+}
+
+th:nth-child(6),
+td:nth-child(6) {
+  width: 75px;
+}
+
+th:nth-child(7),
+td:nth-child(7) {
+  width: 130px;
+}
+
+th:nth-child(8),
+td:nth-child(8) {
+  width: 100px;
+}
+
+
+/* =========================================
+   STATUS
+========================================= */
+
+.status,
+.prioridade {
+  display: inline-block;
+
+  padding: 2px 5px;
+
+  font-size: 9px;
+
+  white-space: nowrap;
+}
+
+.status.pendente {
+  background: #fff2cc;
+
+  color: #8a6500;
+}
+
+.status.em-analise {
+  background: #eadcff;
+
+  color: #7030a0;
+}
+
+.status.cotado {
+  background: #d9eaf7;
+
+  color: #25608a;
+}
+
+.status.aguardando-aprovacao {
+  background: #fce4d6;
+
+  color: #c65911;
+}
+
+.status.compra-realizada {
+  background: #d9ead3;
+
+  color: #008000;
+}
+
+.status.recebido {
+  background: #d9eeee;
+
+  color: #008080;
+}
+
+.status.finalizado {
+  background: #d9ead3;
+
+  color: #38761d;
+}
+
+
+/* =========================================
+   PRIORIDADE
+========================================= */
+
+.prioridade.alta {
+  color: #a00000;
+}
+
+.prioridade.media {
+  color: #8a6500;
+}
+
+.prioridade.baixa {
+  color: #38761d;
+}
+
+
+/* =========================================
+   AÇÕES
+========================================= */
+
+.acoes {
+  display: flex;
+
+  gap: 4px;
+}
+
+.btn-view,
+.btn-quote {
+  padding: 5px 9px;
+
+  border: 1px solid #aaaaaa;
+
+  background: #eeeeee;
+
+  color: #333333;
+
+  font-size: 10px;
+
+  cursor: pointer;
+}
+
+.btn-view:hover,
+.btn-quote:hover {
+  background: #dcdcdc;
+}
+
+.btn-quote {
+  background: #eeeeee;
+}
+
+.btn-quote:disabled {
+  background: #cccccc;
+
+  color: #888888;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   RODAPÉ DA TABELA
+========================================= */
+
+.rodape-tabela {
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-top: 8px;
+
+  color: #777777;
+
+  font-size: 10px;
+}
+
+.pagination {
+  display: flex;
+
+  align-items: center;
+
+  gap: 5px;
+}
+
+.pagination button {
+  padding: 5px 12px;
+
+  background: #ffffff;
+
+  border: 1px solid #bcbcbc;
+
+  color: #555555;
+
+  font-size: 10px;
+
+  cursor: pointer;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #eeeeee;
+}
+
+.pagination button:disabled {
+  background: #e5e5e5;
+
+  color: #999999;
+
+  cursor: not-allowed;
+}
+
+.pagina-atual {
+  padding: 0 4px;
+
+  color: #555555;
+}
