@@ -1,0 +1,102 @@
+.solicitacao-material {
+  width: 100%;
+  max-width: 1400px;
+}
+
+.solicitacao-material-titulo {
+  margin-bottom: 16px;
+}
+
+.solicitacao-material-titulo h1 {
+  color: #222222;
+  font-size: 18px;
+}
+
+.solicitacao-material-titulo p {
+  margin-top: 4px;
+  color: #777777;
+  font-size: 11px;
+}
+
+.formulario-solicitacao {
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #bdbdbd;
+}
+
+.formulario-cabecalho {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dddddd;
+}
+
+.formulario-cabecalho h2 {
+  color: #333333;
+  font-size: 14px;
+}
+
+.formulario-cabecalho p {
+  margin-top: 4px;
+  color: #777777;
+  font-size: 10px;
+}
+
+.formulario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 16px;
+}
+
+/* Em telas largas os campos curtos cabem em tres colunas. */
+@media (min-width: 1200px) {
+  .formulario-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.campo-completo {
+  grid-column: 1 / -1;
+}
+
+.formulario-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #dddddd;
+}
+
+.mensagem-formulario {
+  margin-bottom: 12px;
+  padding: 8px;
+  background: #eeeeee;
+  border: 1px solid #bdbdbd;
+  color: #444444;
+  font-size: 11px;
+}
+
+.link-voltar-painel {
+  margin-top: 12px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: #555555;
+  font-size: 10px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .formulario-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .campo-completo {
+    grid-column: auto;
+  }
+
+  .formulario-acoes {
+    flex-direction: column-reverse;
+  }
+}
