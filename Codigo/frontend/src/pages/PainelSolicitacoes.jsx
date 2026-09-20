@@ -4,7 +4,6 @@ import { dadosPainelSolicitacoes } from '../data/dadosPainelSolicitacoes';
 import FiltroPainelSolicitacoes from '../components/Filters/FiltroPainelSolicitacoes';
 import TabelaPainelSolicitacoes from '../components/Table/TabelaPainelSolicitacoes';
 import ModalPainelSolicitacao from '../components/ModalPainelSolicitacao';
-import '../styles/painelSolicitacoes.css';
 
 function PainelSolicitacoes() {
     const [solicitacoes, setSolicitacoes] = useState(dadosPainelSolicitacoes);

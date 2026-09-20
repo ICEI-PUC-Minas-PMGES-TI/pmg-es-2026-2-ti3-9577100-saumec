@@ -1,0 +1,35 @@
+button {
+  font-family: inherit;
+}
+
+.btn-perfil,
+.btn-limpar,
+.pagination button {
+  padding: 5px 12px;
+  background: #ffffff;
+  border: 1px solid #bcbcbc;
+  color: #555555;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.btn-perfil:hover,
+.btn-limpar:hover,
+.pagination button:hover:not(:disabled) {
+  background: #eeeeee;
+}
+
+.btn-perfil {
+  padding: 4px 9px;
+  color: #444444;
+}
+
+.btn-limpar {
+  margin-top: 8px;
+}
+
+.pagination button:disabled {
+  background: #e5e5e5;
+  color: #999999;
+  cursor: not-allowed;
+}
