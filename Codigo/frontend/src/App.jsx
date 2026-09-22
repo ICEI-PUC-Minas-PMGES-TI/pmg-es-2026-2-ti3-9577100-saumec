@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react';
-import Layout from './components/Layout/Layout'
+
+import Layout from './components/Layout/Layout';
+
 import PainelSolicitacoes from './pages/PainelSolicitacoes';
 import SolicitacaoMaterial from './pages/SolicitacaoMaterial';
+import CotacaoPage from './pages/Cotacao/CotacaoPage';
+
 import { dadosPainelSolicitacoes } from './data/dadosPainelSolicitacoes';
-import { buscarSolicitacoes, criarCotacao } from './services/solicitacoesApi';
+import {
+    buscarSolicitacoes,
+    criarCotacao
+} from './services/solicitacoesApi';
 
 function App() {
     const [paginaAtual, setPaginaAtual] = useState('painel');
@@ -78,7 +85,10 @@ function App() {
     }
 
     return (
-        <Layout onNavegar={setPaginaAtual} paginaAtual={paginaAtual}>
+        <Layout
+            onNavegar={setPaginaAtual}
+            paginaAtual={paginaAtual}
+        >
 
             {modoDemonstracao && (
                 <p className="aviso-demonstracao">
@@ -87,15 +97,23 @@ function App() {
             )}
 
             {paginaAtual === 'solicitacao-material' ? (
+
                 <SolicitacaoMaterial
                     voltarParaPainel={() => setPaginaAtual('painel')}
                     adicionarSolicitacao={adicionarSolicitacao}
                 />
+
+            ) : paginaAtual === 'cotacao' ? (
+
+                <CotacaoPage/>
+
             ) : (
+
                 <PainelSolicitacoes
                     solicitacoes={solicitacoes}
                     salvarCotacao={salvarCotacao}
                 />
+
             )}
 
         </Layout>
