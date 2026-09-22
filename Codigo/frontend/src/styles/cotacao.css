@@ -1,0 +1,356 @@
+.quote-page {
+    min-height: 100vh;
+    background-color: #f5f5f5;
+    color: #222;
+}
+
+.quote-layout {
+    display: flex;
+    min-height: calc(100vh - 60px);
+}
+
+.quote-content {
+    flex: 1;
+    padding: 24px;
+    background-color: #fff;
+    overflow-x: auto;
+}
+
+.quote-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+
+    border-bottom: 1px solid #cfcfcf;
+}
+
+.quote-page-label {
+    display: block;
+
+    margin-bottom: 5px;
+
+    font-size: 12px;
+    color: #777;
+}
+
+.quote-header h1 {
+    margin: 0;
+
+    font-size: 21px;
+    font-weight: 600;
+    color: #222;
+}
+
+/* SEÇÕES */
+
+.quote-section {
+    margin-bottom: 20px;
+
+    border: 1px solid #c9c9c9;
+    background-color: #fff;
+}
+
+.quote-section-title {
+    padding: 10px 12px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #333;
+
+    background-color: #f1f1f1;
+
+    border-bottom: 1px solid #c9c9c9;
+}
+
+/* RESUMO */
+
+.quote-summary {
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, minmax(130px, 1fr));
+
+    gap: 0;
+}
+
+.quote-summary-item {
+    min-height: 65px;
+
+    padding: 10px 12px;
+
+    border-right: 1px solid #d3d3d3;
+}
+
+.quote-summary-item:last-child {
+    border-right: none;
+}
+
+.quote-summary-item span {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 11px;
+    color: #777;
+}
+
+.quote-summary-item strong {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* BOTÕES SUPERIORES */
+
+.quote-actions-top {
+    display: flex;
+    gap: 10px;
+
+    margin-bottom: 20px;
+}
+
+/* BOTÕES */
+
+.quote-button {
+    height: 36px;
+
+    padding: 0 16px;
+
+    border: 1px solid #999;
+
+    background-color: #e9e9e9;
+
+    color: #222;
+
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+.quote-button:hover {
+    background-color: #dcdcdc;
+}
+
+.quote-button:active {
+    background-color: #d0d0d0;
+}
+
+.quote-button-secondary {
+    background-color: #f4f4f4;
+}
+
+.quote-button-small {
+    height: 28px;
+
+    padding: 0 10px;
+
+    font-size: 12px;
+}
+
+.hidden-file-input {
+    display: none;
+}
+
+/* TABELA */
+
+.quote-table-container {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+.quote-table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    font-size: 12px;
+}
+
+.quote-table th,
+.quote-table td {
+    padding: 9px 8px;
+
+    text-align: left;
+
+    border: 1px solid #c7c7c7;
+
+    white-space: nowrap;
+}
+
+.quote-table th {
+    background-color: #eeeeee;
+
+    font-weight: 600;
+
+    color: #333;
+}
+
+.quote-table tbody tr:hover {
+    background-color: #f7f7f7;
+}
+
+.selection-column {
+    width: 50px;
+
+    text-align: center !important;
+}
+
+.selection-column input {
+    cursor: pointer;
+}
+
+/* COTAÇÃO SELECIONADA */
+
+.selected-quote {
+    margin-top: 10px;
+
+    padding: 8px 10px;
+
+    background-color: #f1f1f1;
+
+    border: 1px solid #d0d0d0;
+
+    font-size: 12px;
+}
+
+/* FORMULÁRIO */
+
+.quote-form {
+    padding: 16px;
+}
+
+.quote-form-row {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 16px;
+
+    margin-bottom: 15px;
+}
+
+.quote-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+.quote-field label {
+    font-size: 12px;
+
+    color: #555;
+}
+
+.quote-field input,
+.quote-field select,
+.quote-field textarea {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 9px 10px;
+
+    border: 1px solid #aaa;
+
+    background-color: #fff;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    color: #222;
+
+    outline: none;
+}
+
+.quote-field input:focus,
+.quote-field select:focus,
+.quote-field textarea:focus {
+    border-color: #666;
+}
+
+.quote-field textarea {
+    resize: vertical;
+}
+
+.quote-file-field input {
+    padding: 7px;
+}
+
+/* AÇÕES DO FORMULÁRIO */
+
+.quote-form-actions {
+    display: flex;
+    justify-content: flex-end;
+
+    margin-top: 16px;
+
+    padding-top: 15px;
+
+    border-top: 1px solid #ddd;
+}
+
+/* BOTÕES INFERIORES */
+
+.quote-bottom-actions {
+    display: flex;
+
+    justify-content: space-between;
+
+    padding-top: 18px;
+
+    border-top: 1px solid #ccc;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1000px) {
+
+    .quote-summary {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+    .quote-form-row {
+        grid-template-columns:
+            1fr;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .quote-content {
+        padding: 15px;
+    }
+
+    .quote-actions-top {
+        flex-direction: column;
+    }
+
+    .quote-button {
+        width: 100%;
+    }
+
+    .quote-summary {
+        grid-template-columns:
+            1fr;
+    }
+
+    .quote-summary-item {
+        border-right: none;
+        border-bottom: 1px solid #d3d3d3;
+    }
+
+    .quote-bottom-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+}

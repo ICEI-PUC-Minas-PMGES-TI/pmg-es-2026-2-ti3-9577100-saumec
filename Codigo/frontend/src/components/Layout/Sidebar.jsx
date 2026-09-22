@@ -30,9 +30,17 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     Nova solicitação
                 </button>
 
-                <button type="button">
+                <button
+                    type="button"
+                    className={
+                        paginaAtual === 'cotacao' ? 'active' : ''
+                    }
+                    onClick={() => onNavegar('cotacao')}
+                >
                     Orçamentos
                 </button>
+                
+            
 
                 <button type="button">
                     Estoque
