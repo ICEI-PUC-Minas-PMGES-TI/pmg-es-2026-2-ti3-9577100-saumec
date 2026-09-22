@@ -7,6 +7,7 @@ import SolicitacaoMaterial from './pages/SolicitacaoMaterial';
 import CotacaoPage from './pages/Cotacao/CotacaoPage';
 
 import { dadosPainelSolicitacoes } from './data/dadosPainelSolicitacoes';
+
 import {
     buscarSolicitacoes,
     criarCotacao
@@ -17,11 +18,11 @@ function App() {
 
     const [solicitacoes, setSolicitacoes] = useState([]);
 
-    // Fica true quando o backend nao respondeu e a tela esta usando
-    // a lista de exemplo que existe dentro do proprio React.
+    const [solicitacaoSelecionada, setSolicitacaoSelecionada] =
+        useState(null);
+
     const [modoDemonstracao, setModoDemonstracao] = useState(false);
 
-    // Roda uma vez, quando a tela abre: tenta buscar os dados no backend.
     useEffect(() => {
         buscarSolicitacoes()
             .then((listaDoBackend) => {
@@ -29,7 +30,6 @@ function App() {
                 setModoDemonstracao(false);
             })
             .catch(() => {
-                // Backend desligado ou com erro: seguimos com os dados locais.
                 setSolicitacoes(dadosPainelSolicitacoes);
                 setModoDemonstracao(true);
             });
@@ -38,8 +38,6 @@ function App() {
     function adicionarSolicitacao(solicitacaoCriada) {
         setSolicitacoes((listaAtual) => {
 
-            // Com backend, o numero vem pronto. Sem backend, criamos um
-            // numero na sequencia do maior que ja existe na lista.
             if (solicitacaoCriada.id) {
                 return [solicitacaoCriada, ...listaAtual];
             }
@@ -53,7 +51,10 @@ function App() {
             }
 
             return [
-                { ...solicitacaoCriada, id: maiorNumero + 1 },
+                {
+                    ...solicitacaoCriada,
+                    id: maiorNumero + 1
+                },
                 ...listaAtual,
             ];
         });
@@ -61,15 +62,23 @@ function App() {
 
     async function salvarCotacao(id, cotacao) {
         try {
-            const solicitacaoAtualizada = await criarCotacao(id, cotacao);
+            const solicitacaoAtualizada =
+                await criarCotacao(id, cotacao);
 
-            trocarSolicitacao(id, solicitacaoAtualizada);
+            trocarSolicitacao(
+                id,
+                solicitacaoAtualizada
+            );
+
         } catch {
-            // Sem backend, a cotacao vale so enquanto a tela estiver aberta.
             setSolicitacoes((listaAtual) =>
                 listaAtual.map((solicitacao) =>
                     solicitacao.id === id
-                        ? { ...solicitacao, status: 'Cotado', cotacao }
+                        ? {
+                            ...solicitacao,
+                            status: 'Cotado',
+                            cotacao
+                        }
                         : solicitacao
                 )
             );
@@ -79,9 +88,16 @@ function App() {
     function trocarSolicitacao(id, nova) {
         setSolicitacoes((listaAtual) =>
             listaAtual.map((solicitacao) =>
-                solicitacao.id === id ? nova : solicitacao
+                solicitacao.id === id
+                    ? nova
+                    : solicitacao
             )
         );
+    }
+
+    function abrirPaginaCotacao(solicitacao) {
+        setSolicitacaoSelecionada(solicitacao);
+        setPaginaAtual('cotacao');
     }
 
     return (
@@ -99,19 +115,28 @@ function App() {
             {paginaAtual === 'solicitacao-material' ? (
 
                 <SolicitacaoMaterial
-                    voltarParaPainel={() => setPaginaAtual('painel')}
-                    adicionarSolicitacao={adicionarSolicitacao}
+                    voltarParaPainel={() =>
+                        setPaginaAtual('painel')
+                    }
+                    adicionarSolicitacao={
+                        adicionarSolicitacao
+                    }
                 />
 
             ) : paginaAtual === 'cotacao' ? (
 
-                <CotacaoPage/>
+                <CotacaoPage
+                    solicitacao={solicitacaoSelecionada}
+                />
 
             ) : (
 
                 <PainelSolicitacoes
                     solicitacoes={solicitacoes}
                     salvarCotacao={salvarCotacao}
+                    abrirPaginaCotacao={
+                        abrirPaginaCotacao
+                    }
                 />
 
             )}

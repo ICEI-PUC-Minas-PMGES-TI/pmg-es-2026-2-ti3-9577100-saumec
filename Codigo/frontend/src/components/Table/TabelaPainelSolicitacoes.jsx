@@ -1,6 +1,7 @@
 function TabelaPainelSolicitacoes({
     solicitacoes,
     abrirModal,
+    abrirPaginaCotacao,
 }) {
     function formatarData(data) {
         if (!data) return '-';
@@ -25,12 +26,18 @@ function TabelaPainelSolicitacoes({
     }
 
     function obterClassePrioridade(prioridade) {
-        return prioridade.toLowerCase().replace('é', 'e');
+        if (!prioridade) return '';
+
+        return prioridade
+            .toLowerCase()
+            .replace('é', 'e');
     }
 
     return (
         <div className="table-container">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>Nº</th>
@@ -45,26 +52,50 @@ function TabelaPainelSolicitacoes({
                 </thead>
 
                 <tbody>
+
                     {solicitacoes.length === 0 ? (
+
                         <tr>
-                            <td colSpan="8" className="sem-resultados">
+                            <td
+                                colSpan="8"
+                                className="sem-resultados"
+                            >
                                 Nenhuma solicitação encontrada.
                             </td>
                         </tr>
+
                     ) : (
+
                         solicitacoes.map((solicitacao) => (
+
                             <tr key={solicitacao.id}>
-                                <td>#{String(solicitacao.id).padStart(3, '0')}</td>
 
                                 <td>
-                                    <strong>{solicitacao.material}</strong>
+                                    #
+                                    {String(
+                                        solicitacao.id
+                                    ).padStart(3, '0')}
                                 </td>
 
-                                <td>{solicitacao.solicitante}</td>
+                                <td>
+                                    <strong>
+                                        {solicitacao.material}
+                                    </strong>
+                                </td>
 
-                                <td>{solicitacao.setorProjeto}</td>
+                                <td>
+                                    {solicitacao.solicitante}
+                                </td>
 
-                                <td>{formatarData(solicitacao.dataSolicitacao)}</td>
+                                <td>
+                                    {solicitacao.setorProjeto}
+                                </td>
+
+                                <td>
+                                    {formatarData(
+                                        solicitacao.dataSolicitacao
+                                    )}
+                                </td>
 
                                 <td>
                                     <span
@@ -72,7 +103,9 @@ function TabelaPainelSolicitacoes({
                                             solicitacao.prioridade
                                         )}`}
                                     >
-                                        {solicitacao.prioridade}
+                                        {
+                                            solicitacao.prioridade
+                                        }
                                     </span>
                                 </td>
 
@@ -82,40 +115,63 @@ function TabelaPainelSolicitacoes({
                                             solicitacao.status
                                         )}`}
                                     >
-                                        {solicitacao.status}
+                                        {
+                                            solicitacao.status
+                                        }
                                     </span>
                                 </td>
 
                                 <td>
+
                                     <div className="acoes">
+
+                                        {/* Ver solicitação */}
                                         <button
+                                            type="button"
                                             className="btn-view"
                                             onClick={() =>
-                                                abrirModal(solicitacao, 'visualizar')
+                                                abrirModal(
+                                                    solicitacao,
+                                                    'visualizar'
+                                                )
                                             }
                                         >
                                             Ver
                                         </button>
 
+                                        {/* Abrir CotacaoPage */}
                                         <button
+                                            type="button"
                                             className="btn-quote"
                                             onClick={() =>
-                                                abrirModal(solicitacao, 'cotar')
+                                                abrirPaginaCotacao(
+                                                    solicitacao
+                                                )
                                             }
                                             disabled={
-                                                solicitacao.status === 'Finalizado' ||
-                                                solicitacao.status === 'Recebido'
+                                                solicitacao.status ===
+                                                    'Finalizado' ||
+                                                solicitacao.status ===
+                                                    'Recebido'
                                             }
                                         >
                                             Cotar
                                         </button>
+
                                     </div>
+
                                 </td>
+
                             </tr>
+
                         ))
+
                     )}
+
                 </tbody>
+
             </table>
+
         </div>
     );
 }
