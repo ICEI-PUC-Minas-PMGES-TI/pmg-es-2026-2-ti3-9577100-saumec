@@ -1,4 +1,4 @@
-package br.com.saumec.solicitacao;
+package br.com.saumec.usuario;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

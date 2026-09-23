@@ -1,4 +1,4 @@
-package br.com.saumec.solicitacao;
+package br.com.saumec.usuario;
 
 public enum Perfil {
     FUNCIONARIO,
