@@ -158,6 +158,23 @@ function TabelaPainelSolicitacoes({
                                             Cotar
                                         </button>
 
+                                        <button
+                                        type="button"
+                                        className="btn-status"
+                                        onClick={() =>
+                                            abrirModal(
+                                                solicitacao,
+                                                'status'
+                                            )
+                                        }
+                                        disabled={
+                                            solicitacao.status ===
+                                            'Finalizado'
+                                        }
+                                    >
+                                        Status
+                                    </button>
+
                                     </div>
 
                                 </td>
