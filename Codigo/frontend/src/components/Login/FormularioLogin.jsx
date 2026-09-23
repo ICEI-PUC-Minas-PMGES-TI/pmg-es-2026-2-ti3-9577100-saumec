@@ -1,5 +1,6 @@
 function FormularioLogin({
     dados,
+    erro,
     atualizarCampo,
     submeter,
     irParaCadastro,
@@ -48,6 +49,10 @@ function FormularioLogin({
                     // required
                 />
             </div>
+
+            {erro && (
+                <span className="mensagem-erro">{erro}</span>
+            )}
 
             <button type="submit" className="botao-primario">
                 Entrar
