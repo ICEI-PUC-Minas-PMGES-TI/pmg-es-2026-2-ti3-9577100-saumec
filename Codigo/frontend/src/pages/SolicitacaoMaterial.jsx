@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import FormularioSolicitacaoMaterial from '../components/FormularioSolicitacaoMaterial';
 import { criarSolicitacao } from '../services/solicitacoesApi';
 
@@ -18,6 +18,30 @@ const dadosIniciais = {
 function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
     const [dados, setDados] = useState(dadosIniciais);
     const [mensagem, setMensagem] = useState('');
+
+    useEffect(() => {
+        const rascunhoSalvo = localStorage.getItem(
+            'rascunhoSolicitacaoMaterial'
+        );
+
+        if (!rascunhoSalvo) {
+            return;
+        }
+
+        try {
+            const rascunho = JSON.parse(rascunhoSalvo);
+
+            setDados((dadosAtuais) => ({
+                ...dadosAtuais,
+                ...rascunho,
+                anexo: null,
+            }));
+
+            setMensagem('Rascunho carregado.');
+        } catch {
+            localStorage.removeItem('rascunhoSolicitacaoMaterial');
+        }
+    }, []);
 
     function atualizarCampo(event) {
         const { name, value } = event.target;
@@ -75,14 +99,11 @@ function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
         };
 
         try {
-            // O backend devolve a solicitacao ja com numero e data.
             const solicitacaoSalva = await criarSolicitacao(novaSolicitacao);
 
             adicionarSolicitacao(solicitacaoSalva);
             setMensagem('Solicitação enviada com sucesso.');
         } catch {
-            // Backend desligado: a solicitacao aparece no painel, mas
-            // vale so enquanto a tela estiver aberta.
             adicionarSolicitacao(novaSolicitacao);
             setMensagem(
                 'Backend desligado: a solicitação foi criada apenas nesta tela.'
