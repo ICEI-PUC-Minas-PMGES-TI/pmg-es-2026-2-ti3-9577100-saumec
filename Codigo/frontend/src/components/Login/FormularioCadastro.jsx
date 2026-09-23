@@ -1,13 +1,14 @@
 const PERFIS_DISPONIVEIS = [
-    'Funcionário',
-    'Compras',
-    'Administrador',
+    { valor: 'FUNCIONARIO', rotulo: 'Funcionário' },
+    { valor: 'COMPRAS', rotulo: 'Compras' },
+    { valor: 'ADMINISTRADOR', rotulo: 'Administrador' },
 ];
 
 function FormularioCadastro({
     referenciaCartao,
     dados,
     erro,
+    sucesso,
     atualizarCampo,
     submeter,
     cancelar,
@@ -73,8 +74,8 @@ function FormularioCadastro({
                     </option>
 
                     {PERFIS_DISPONIVEIS.map((perfil) => (
-                        <option key={perfil} value={perfil}>
-                            {perfil}
+                        <option key={perfil.valor} value={perfil.valor}>
+                            {perfil.rotulo}
                         </option>
                     ))}
                 </select>
@@ -114,6 +115,10 @@ function FormularioCadastro({
 
             {erro && (
                 <span className="mensagem-erro">{erro}</span>
+            )}
+
+            {sucesso && (
+                <span className="mensagem-sucesso">{sucesso}</span>
             )}
 
             <div className="acoes-cadastro">
