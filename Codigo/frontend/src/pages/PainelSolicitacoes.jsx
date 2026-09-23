@@ -7,6 +7,7 @@ import ModalPainelSolicitacao from '../components/ModalPainelSolicitacao';
 function PainelSolicitacoes({
     solicitacoes,
     salvarCotacao,
+    salvarStatus,
     abrirPaginaCotacao,
 }) {
     const [filtros, setFiltros] = useState({
@@ -128,6 +129,11 @@ function PainelSolicitacoes({
         fecharModal();
     }
 
+    function confirmarStatus(id, status) {
+    salvarStatus(id, status);
+    fecharModal();
+    }
+
     return (
         <>
             <section className="painel-principal">
@@ -204,9 +210,8 @@ function PainelSolicitacoes({
 
             {solicitacaoSelecionada && (
                 <ModalPainelSolicitacao
-                    solicitacao={
-                        solicitacaoSelecionada
-                    }
+                    solicitacao={solicitacaoSelecionada}
+                    salvarStatus={confirmarStatus}
                     tipo={tipoModal}
                     fecharModal={fecharModal}
                     salvarCotacao={
