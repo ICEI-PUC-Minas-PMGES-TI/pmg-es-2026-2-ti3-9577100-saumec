@@ -45,4 +45,39 @@ export async function criarCotacao(idSolicitacao, dados) {
     return response.data;
 }
 
+export async function logarUsuario(email, senha) {
+    const response = await api.post('/usuarios/login', {
+        email,
+        senha,
+    });
+
+    return response.data;
+}
+
+export async function cadastrarUsuario(dados) {
+    const response = await api.post('/usuarios/cadastro', {
+        nome: dados.nomeCompleto,
+        email: dados.email,
+        senha: dados.senha,
+        perfil: dados.perfil,
+    });
+
+    return response.data;
+}
+
+export async function buscarUsuarioPorId(id) {
+    const response = await api.get(`/usuarios/${id}`);
+
+    return response.data;
+}
+
+export async function alterarSenhaUsuario(id, senhaAtual, novaSenha) {
+    const response = await api.put(`/usuarios/${id}/senha`, {
+        senhaAtual,
+        novaSenha,
+    });
+
+    return response.data;
+}
+
 export default api;

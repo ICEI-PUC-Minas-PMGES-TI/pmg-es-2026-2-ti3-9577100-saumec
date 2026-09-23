@@ -54,7 +54,10 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     Usuários
                 </button>
 
-                <button type="button">
+                <button 
+                    type="button"
+                    onClick={() => onNavegar('login')}
+                >
                     Sair
                 </button>
 

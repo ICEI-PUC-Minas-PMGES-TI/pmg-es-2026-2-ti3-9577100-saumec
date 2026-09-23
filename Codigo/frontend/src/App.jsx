@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import Layout from './components/Layout/Layout';
 
+import LoginCadastro from './pages/LoginCadastro';
 import PainelSolicitacoes from './pages/PainelSolicitacoes';
 import SolicitacaoMaterial from './pages/SolicitacaoMaterial';
 import CotacaoPage from './pages/Cotacao/CotacaoPage';
@@ -14,7 +15,7 @@ import {
 } from './services/solicitacoesApi';
 
 function App() {
-    const [paginaAtual, setPaginaAtual] = useState('painel');
+    const [paginaAtual, setPaginaAtual] = useState('login');
 
     const [solicitacoes, setSolicitacoes] = useState([]);
 
@@ -98,6 +99,38 @@ function App() {
     function abrirPaginaCotacao(solicitacao) {
         setSolicitacaoSelecionada(solicitacao);
         setPaginaAtual('cotacao');
+    }
+
+    function entrar(dadosLogin) {
+        // Backend de autenticação ainda não existe: por enquanto
+        // qualquer envio do formulário libera o acesso ao painel.
+        setPaginaAtual('painel');
+    }
+
+    function cadastrarUsuario(dadosCadastro) {
+        // Backend de cadastro ainda não existe: por enquanto só
+        // volta para a tela de login após "cadastrar".
+        setPaginaAtual('login');
+    }
+
+    function irParaRecuperarSenha() {
+        // Fluxo de recuperação de senha ainda não implementado.
+    }
+
+    if (paginaAtual === 'login') {
+        return (
+            <LoginCadastro
+                entrar={entrar}
+                cadastrarUsuario={cadastrarUsuario}
+                irParaRecuperarSenha={irParaRecuperarSenha}
+                navegarComoFuncionario={() =>
+                    setPaginaAtual('painel')
+                }
+                navegarComoCompras={() =>
+                    setPaginaAtual('painel')
+                }
+            />
+        );
     }
 
     return (
