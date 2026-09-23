@@ -45,4 +45,13 @@ export async function criarCotacao(idSolicitacao, dados) {
     return response.data;
 }
 
+export async function atualizarStatusSolicitacao(idSolicitacao, status) {
+    const response = await api.put(
+        `/solicitacoes/${idSolicitacao}/status`,
+        { status }
+    );
+
+    return response.data;
+}
+
 export default api;
