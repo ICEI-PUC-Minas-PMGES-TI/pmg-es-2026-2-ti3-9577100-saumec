@@ -10,7 +10,8 @@ import { dadosPainelSolicitacoes } from './data/dadosPainelSolicitacoes';
 
 import {
     buscarSolicitacoes,
-    criarCotacao
+    criarCotacao,
+    atualizarStatusSolicitacao
 } from './services/solicitacoesApi';
 
 function App() {
@@ -85,6 +86,32 @@ function App() {
         }
     }
 
+
+    async function salvarStatus(id, status) {
+        try {
+            const solicitacaoAtualizada =
+                await atualizarStatusSolicitacao(id, status);
+
+            trocarSolicitacao(
+                id,
+                solicitacaoAtualizada
+            );
+
+        } catch {
+            setSolicitacoes((listaAtual) =>
+                listaAtual.map((solicitacao) =>
+                    solicitacao.id === id
+                        ? {
+                            ...solicitacao,
+                            status
+                        }
+                        : solicitacao
+                )
+            );
+        }
+    }
+
+
     function trocarSolicitacao(id, nova) {
         setSolicitacoes((listaAtual) =>
             listaAtual.map((solicitacao) =>
@@ -132,11 +159,12 @@ function App() {
             ) : (
 
                 <PainelSolicitacoes
-                    solicitacoes={solicitacoes}
-                    salvarCotacao={salvarCotacao}
-                    abrirPaginaCotacao={
-                        abrirPaginaCotacao
-                    }
+                solicitacoes={solicitacoes}
+                salvarCotacao={salvarCotacao}
+                salvarStatus={salvarStatus}
+                abrirPaginaCotacao={
+                    abrirPaginaCotacao
+                }
                 />
 
             )}
