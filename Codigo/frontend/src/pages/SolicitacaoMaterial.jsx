@@ -65,7 +65,13 @@ function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
             'justificativa',
         ];
 
-        return camposObrigatorios.every((campo) => String(dados[campo]).trim());
+        const camposPreenchidos = camposObrigatorios.every((campo) =>
+            String(dados[campo]).trim()
+        );
+
+        const quantidadeValida = Number(dados.quantidade) > 0;
+
+        return camposPreenchidos && quantidadeValida;
     }
 
     function salvarRascunho() {
