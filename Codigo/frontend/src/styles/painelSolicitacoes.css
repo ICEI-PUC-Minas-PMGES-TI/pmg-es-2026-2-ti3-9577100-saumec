@@ -193,7 +193,7 @@ td:nth-child(7) {
 
 th:nth-child(8),
 td:nth-child(8) {
-  width: 100px;
+  width: 145px;
 }
 
 
@@ -283,7 +283,8 @@ td:nth-child(8) {
 }
 
 .btn-view,
-.btn-quote {
+.btn-quote,
+.btn-status {
   padding: 5px 9px;
 
   border: 1px solid #aaaaaa;
@@ -298,7 +299,8 @@ td:nth-child(8) {
 }
 
 .btn-view:hover,
-.btn-quote:hover {
+.btn-quote:hover,
+.btn-status:hover {
   background: #dcdcdc;
 }
 
@@ -306,7 +308,12 @@ td:nth-child(8) {
   background: #eeeeee;
 }
 
-.btn-quote:disabled {
+.btn-status {
+  background: #fff2cc;
+}
+
+.btn-quote:disabled,
+.btn-status:disabled {
   background: #cccccc;
 
   color: #888888;
