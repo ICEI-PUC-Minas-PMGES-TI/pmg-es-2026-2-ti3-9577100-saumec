@@ -1,9 +1,13 @@
 package br.com.saumec.usuario;
 
+import br.com.saumec.Grupo.Grupo;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Usuario {
@@ -18,7 +22,11 @@ public class Usuario {
 
     private String senha;
 
-    private Perfil perfil;
+    private boolean ativo;
+
+    @ManyToOne
+    @JoinColumn(name = "grupo_id")
+    private Grupo grupo;
 
     public Long getId() {
         return id;
@@ -52,11 +60,19 @@ public class Usuario {
         this.senha = senha;
     }
 
-    public Perfil getPerfil() {
-        return perfil;
+    public boolean isAtivo() {
+        return ativo;
     }
 
-    public void setPerfil(Perfil perfil) {
-        this.perfil = perfil;
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
+
+    public Grupo getGrupo() {
+        return grupo;
+    }
+
+    public void setGrupo(Grupo grupo) {
+        this.grupo = grupo;
     }
 }

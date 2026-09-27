@@ -50,7 +50,11 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     Projetos
                 </button>
 
-                <button type="button">
+                <button 
+                    type="button"
+                    className={paginaAtual === 'usuarios' ? 'ativo' : ''}
+                    onClick={() => onNavegar('usuarios')}
+                    >
                     Usuários
                 </button>
 
