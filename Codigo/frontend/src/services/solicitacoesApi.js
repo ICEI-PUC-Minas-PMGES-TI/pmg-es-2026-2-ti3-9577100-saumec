@@ -58,6 +58,16 @@ export async function buscarUsuarioPorId(id) {
     return response.data;
 }
 
+export async function buscarTodosUsuarios() {
+    const response = await api.get('/usuarios');
+    return response.data;
+}
+
+export async function atualizarUsuario(id, dadosUsuario) {
+    const response = await api.put(`/usuarios/${id}`, dadosUsuario);
+    return response.data;
+}
+
 export async function alterarSenhaUsuario(id, senhaAtual, novaSenha) {
     const response = await api.put(`/usuarios/${id}/senha`, {
         senhaAtual,
