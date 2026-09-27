@@ -19,9 +19,9 @@ function LoginCadastro({
   });
 
   const [dadosCadastro, setDadosCadastro] = useState({
-    nomeCompleto: "",
+    nome: "",
     email: "",
-    perfil: "",
+    grupo: "",
     senha: "",
     confirmarSenha: "",
   });
@@ -52,33 +52,30 @@ function LoginCadastro({
     }));
   }
 
-  function redirecionarPorPerfil(perfil) {
-    if (perfil === "FUNCIONARIO") {
-      navegarComoFuncionario();
-    } else if (perfil === "COMPRAS") {
-      navegarComoCompras();
-    }
-  }
-
   async function submeterLogin() {
     try {
       setErroLogin("");
-      const usuario = await logarUsuario(dadosLogin.email, dadosLogin.senha);
+      
+      // Realiza o login na API
+      const usuarioLogado = await logarUsuario(dadosLogin);
 
-      localStorage.setItem("usuario", JSON.stringify(usuario));
-      redirecionarPorPerfil(usuario.perfil);
+      // Salva o usuário logado
+      localStorage.setItem("usuario", JSON.stringify(usuarioLogado));
+
+      // MANDA DIRETO PARA A TELA DE PAINEL
+      navegarComoFuncionario();
+
     } catch (erro) {
       console.error(erro);
-
       setErroLogin("E-mail ou senha inválidos.");
     }
   }
 
   function limparCadastro() {
     setDadosCadastro({
-      nomeCompleto: "",
+      nome: "",
       email: "",
-      perfil: "",
+      grupo: "",
       senha: "",
       confirmarSenha: "",
     });
@@ -94,16 +91,31 @@ function LoginCadastro({
       setErroCadastro("");
       setSucessoCadastro("");
 
-      await cadastrarUsuarioApi(dadosCadastro);
+      const usuario = {
+        nome: dadosCadastro.nome,
+        email: dadosCadastro.email,
+        senha: dadosCadastro.senha,
+        grupo: {
+          id: Number(dadosCadastro.grupo),
+        },
+      };
 
-      setSucessoCadastro("Cadastro realizado! Faça login para continuar.");
+      await cadastrarUsuarioApi(usuario);
+
+      setSucessoCadastro(
+        "Cadastro realizado! Faça login para continuar."
+      );
+
       limparCadastro();
+
     } catch (erro) {
+      console.error(erro);
+
       if (erro.response?.status === 409) {
         setErroCadastro("Este e-mail já está cadastrado.");
       } else {
         setErroCadastro(
-          "Não foi possível concluir o cadastro. Tente novamente.",
+          "Não foi possível concluir o cadastro. Tente novamente."
         );
       }
     }
