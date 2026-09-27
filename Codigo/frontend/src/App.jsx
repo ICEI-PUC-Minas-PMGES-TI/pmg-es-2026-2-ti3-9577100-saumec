@@ -6,6 +6,7 @@ import LoginCadastro from './pages/LoginCadastro';
 import PainelSolicitacoes from './pages/PainelSolicitacoes';
 import SolicitacaoMaterial from './pages/SolicitacaoMaterial';
 import CotacaoPage from './pages/Cotacao/CotacaoPage';
+import CompraPage from './pages/Compra/CompraPage';
 import UsuariosPage from './pages/UsuariosPage';
 
 import { dadosPainelSolicitacoes } from './data/dadosPainelSolicitacoes';
@@ -25,7 +26,14 @@ function App() {
 
     const [modoDemonstracao, setModoDemonstracao] = useState(false);
 
+    const estaLogado = paginaAtual !== 'login';
+
     useEffect(() => {
+        // A API só responde depois do login, porque pede o token do usuário.
+        if (!estaLogado) {
+            return;
+        }
+
         buscarSolicitacoes()
             .then((listaDoBackend) => {
                 setSolicitacoes(listaDoBackend);
@@ -35,7 +43,7 @@ function App() {
                 setSolicitacoes(dadosPainelSolicitacoes);
                 setModoDemonstracao(true);
             });
-    }, []);
+    }, [estaLogado]);
 
     function adicionarSolicitacao(solicitacaoCriada) {
         setSolicitacoes((listaAtual) => {
@@ -127,9 +135,6 @@ function App() {
                 navegarComoFuncionario={() =>
                     setPaginaAtual('painel')
                 }
-                navegarComoCompras={() =>
-                    setPaginaAtual('painel')
-                }
             />
         );
     }
@@ -153,6 +158,8 @@ function App() {
     />
 ) : paginaAtual === 'cotacao' ? (
     <CotacaoPage solicitacao={solicitacaoSelecionada} />
+) : paginaAtual === 'compras' ? (
+    <CompraPage atualizarSolicitacao={trocarSolicitacao} />
 ) : paginaAtual === 'usuarios' ? (
     <UsuariosPage />
 ) : (

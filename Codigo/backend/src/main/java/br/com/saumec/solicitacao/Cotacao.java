@@ -2,6 +2,7 @@ package br.com.saumec.solicitacao;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import java.time.LocalDate;
 
 @Embeddable
 public class Cotacao {
@@ -14,6 +15,10 @@ public class Cotacao {
 
     @Column(name = "cotacao_observacao")
     private String observacao;
+
+    private String condicaoPagamento;
+
+    private LocalDate dataAprovacao;
 
     public String getFornecedor() {
         return fornecedor;
@@ -45,6 +50,22 @@ public class Cotacao {
 
     public void setObservacao(String observacao) {
         this.observacao = observacao;
+    }
+
+    public String getCondicaoPagamento() {
+        return condicaoPagamento;
+    }
+
+    public void setCondicaoPagamento(String condicaoPagamento) {
+        this.condicaoPagamento = condicaoPagamento;
+    }
+
+    public LocalDate getDataAprovacao() {
+        return dataAprovacao;
+    }
+
+    public void setDataAprovacao(LocalDate dataAprovacao) {
+        this.dataAprovacao = dataAprovacao;
     }
 
 }
