@@ -9,6 +9,34 @@ const api = axios.create({
     },
 });
 
+// Manda o token do usuário logado em toda chamada. Sem ele a API responde 401.
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem('token');
+
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+});
+
+// Se a API não reconhecer mais o token (por exemplo, depois de reiniciar o
+// backend), limpa o login salvo e recarrega, voltando para a tela de login.
+api.interceptors.response.use(
+    (resposta) => resposta,
+    (erro) => {
+        const ehLogin = erro.config?.url === '/usuarios/login';
+
+        if (erro.response?.status === 401 && !ehLogin) {
+            localStorage.removeItem('usuario');
+            localStorage.removeItem('token');
+            window.location.reload();
+        }
+
+        return Promise.reject(erro);
+    }
+);
+
 export async function buscarSolicitacoes(filtros = {}) {
     const response = await api.get('/solicitacoes', {
         params: filtros,
@@ -36,6 +64,16 @@ export async function criarCotacao(idSolicitacao, dados) {
         `/solicitacoes/${idSolicitacao}/cotacoes`,
         dados
     );
+    return response.data;
+}
+
+export async function buscarOrcamentosAprovados() {
+    const response = await api.get('/compras/orcamentos-aprovados');
+    return response.data;
+}
+
+export async function registrarCompra(dados) {
+    const response = await api.post('/compras', dados);
     return response.data;
 }
 

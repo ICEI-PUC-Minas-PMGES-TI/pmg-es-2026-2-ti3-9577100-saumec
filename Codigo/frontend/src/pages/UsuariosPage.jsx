@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { buscarTodosUsuarios, cadastrarUsuario } from '../services/solicitacoesApi';
+import { atualizarUsuario, buscarTodosUsuarios, cadastrarUsuario } from '../services/solicitacoesApi';
 import ModalEditarUsuario from '../components/modal/ModalEditarUsuario';
 import ModalNovoUsuario from '../components/modal/ModalNovoUsuario';
 import '../styles/usuariosPage.css';
@@ -7,27 +7,24 @@ import '../styles/usuariosPage.css';
 function UsuariosPage() {
     const [usuarios, setUsuarios] = useState([]);
     const [pesquisa, setPesquisa] = useState('');
-    const [carregando, setCarregando] = useState(false);
-    
+    const [carregando, setCarregando] = useState(true);
+
     // Controle dos Pop-ups
     const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
     const [modalNovoAberto, setModalNovoAberto] = useState(false);
 
     useEffect(() => {
-        carregarUsuarios();
+        buscarTodosUsuarios()
+            .then((dados) => {
+                setUsuarios(dados);
+            })
+            .catch(() => {
+                alert('Não foi possível carregar os usuários.');
+            })
+            .finally(() => {
+                setCarregando(false);
+            });
     }, []);
-
-    async function carregarUsuarios() {
-        try {
-            setCarregando(true);
-            const dados = await buscarTodosUsuarios();
-            setUsuarios(dados);
-        } catch (erro) {
-            console.error('Erro ao buscar usuários:', erro);
-        } finally {
-            setCarregando(false);
-        }
-    }
 
     const usuariosFiltrados = useMemo(() => {
         const termo = pesquisa.toLowerCase().trim();
@@ -51,80 +48,67 @@ function UsuariosPage() {
             setModalNovoAberto(false);
             alert('Usuário cadastrado com sucesso!');
         } catch (erro) {
-            console.error('Erro ao cadastrar usuário:', erro);
-            alert('Não foi possível realizar o cadastro.');
+            if (erro.response?.status === 409) {
+                alert('Este e-mail já está cadastrado.');
+            } else {
+                alert('Não foi possível realizar o cadastro.');
+            }
         }
     }
 
-function handleSubmit(e) {
-    e.preventDefault();
-    salvarUsuario({
-        id: formData.id,
-        nome: formData.nome,
-        email: formData.email,
-        ativo: Boolean(formData.ativo), // Força booleano estrito
-        grupoId: Number(formData.grupoId),
-        novaSenha: formData.novaSenha || null,
-    });
-}
+    async function handleSalvarEdicao(dadosAtualizados) {
+        try {
+            const usuarioAtualizado = await atualizarUsuario(dadosAtualizados.id, {
+                nome: dadosAtualizados.nome,
+                email: dadosAtualizados.email,
+                ativo: dadosAtualizados.ativo,
+                grupo: { id: dadosAtualizados.grupoId },
+                senha: dadosAtualizados.novaSenha,
+            });
 
-   async function handleSalvarEdicao(dadosAtualizados) {
-    try {
-        // 1. Tenta atualizar no backend Java
-        await atualizarUsuario(dadosAtualizados.id, {
-            id: dadosAtualizados.id,
-            nome: dadosAtualizados.nome,
-            email: dadosAtualizados.email,
-            ativo: dadosAtualizados.ativo, // true ou false
-            grupo: { id: dadosAtualizados.grupoId }
-        });
+            // Atualiza a lista na tela com o que o backend salvou
+            setUsuarios((prev) =>
+                prev.map((u) => (u.id === usuarioAtualizado.id ? usuarioAtualizado : u))
+            );
 
-        // 2. Atualiza a lista na tela imediatamente
-        setUsuarios((prev) =>
-            prev.map((u) =>
-                u.id === dadosAtualizados.id
-                    ? {
-                          ...u,
-                          nome: dadosAtualizados.nome,
-                          email: dadosAtualizados.email,
-                          ativo: dadosAtualizados.ativo, // Altera o status visual e a coluna "Sim/Não"
-                          grupo: { 
-                              id: dadosAtualizados.grupoId, 
-                              nome: getNomeGrupo(dadosAtualizados.grupoId) 
-                          },
-                      }
-                    : u
-            )
-        );
-
-        setUsuarioSelecionado(null);
-    } catch (erro) {
-        console.error('Erro ao atualizar usuário:', erro);
-        
-        // Fallback: Se o backend estiver offline/demonstração, atualiza na tela de qualquer forma
-        setUsuarios((prev) =>
-            prev.map((u) =>
-                u.id === dadosAtualizados.id
-                    ? {
-                          ...u,
-                          nome: dadosAtualizados.nome,
-                          email: dadosAtualizados.email,
-                          ativo: dadosAtualizados.ativo,
-                          grupo: { 
-                              id: dadosAtualizados.grupoId, 
-                              nome: getNomeGrupo(dadosAtualizados.grupoId) 
-                          },
-                      }
-                    : u
-            )
-        );
-        setUsuarioSelecionado(null);
+            setUsuarioSelecionado(null);
+        } catch (erro) {
+            if (erro.response?.status === 409) {
+                alert('Este e-mail já está cadastrado.');
+            } else {
+                alert('Não foi possível salvar as alterações.');
+            }
+        }
     }
-}
 
-    function getNomeGrupo(id) {
-        const grupos = { 1: 'Funcionário', 2: 'Comprador', 3: 'Administrador', 4: 'Almoxarifado' };
-        return grupos[id] || 'Funcionário';
+    // Baixa um arquivo CSV (abre no Excel) com os usuários exibidos na tabela
+    function exportarUsuarios() {
+        const linhas = [
+            ['ID', 'Nome completo', 'E-mail', 'Grupo', 'Ativo'],
+            ...usuariosFiltrados.map((u) => [
+                u.id,
+                u.nome,
+                u.email,
+                u.grupo?.nome || '',
+                u.ativo ? 'Sim' : 'Não',
+            ]),
+        ];
+
+        const conteudo = linhas
+            .map((linha) =>
+                linha.map((valor) => `"${String(valor ?? '').replace(/"/g, '""')}"`).join(';')
+            )
+            .join('\n');
+
+        // O caractere BOM (código 0xFEFF) no início faz o Excel reconhecer os acentos
+        const arquivo = new Blob([String.fromCharCode(0xfeff) + conteudo], { type: 'text/csv;charset=utf-8' });
+        const link = document.createElement('a');
+
+        link.href = URL.createObjectURL(arquivo);
+        link.download = 'usuarios.csv';
+        link.click();
+
+        URL.revokeObjectURL(link.href);
     }
 
     return (
@@ -147,16 +131,16 @@ function handleSubmit(e) {
                 <div className="botoes-topo">
                     <button 
                         type="button" 
-                        className="btn-exportar"
-                        onClick={() => alert('Exportação simulada com sucesso!')}
+                        className="btn-secundario"
+                        onClick={exportarUsuarios}
                     >
-                        Exportação ▾
+                        Exportar CSV
                     </button>
                     
                     {/* ABRIR POPUP DE NOVO USUÁRIO */}
                     <button 
                         type="button" 
-                        className="btn-novo-usuario"
+                        className="btn-confirmar"
                         onClick={() => setModalNovoAberto(true)}
                     >
                         + Novo Usuário
@@ -164,8 +148,8 @@ function handleSubmit(e) {
                 </div>
             </div>
 
-            <div className="tabela-container">
-                <table className="tabela-padrao">
+            <div className="table-container">
+                <table className="tabela-usuarios">
                     <thead>
                         <tr>
                             <th>Ações</th>
@@ -196,7 +180,7 @@ function handleSubmit(e) {
                                     <td>
                                         <button
                                             type="button"
-                                            className="btn-editar-tabela"
+                                            className="btn-view"
                                             onClick={() => setUsuarioSelecionado(u)}
                                         >
                                             Editar
@@ -222,6 +206,7 @@ function handleSubmit(e) {
 
             <div className="rodape-tabela">
                 <span>Exibindo {usuariosFiltrados.length} usuários</span>
+                <span>● ativo ○ inativo</span>
             </div>
 
             {/* Modal para Editar Usuário Existente */}

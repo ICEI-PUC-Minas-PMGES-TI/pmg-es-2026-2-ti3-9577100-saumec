@@ -1,7 +1,9 @@
 package br.com.saumec.usuario;
 
-import br.com.saumec.Grupo.Grupo;
+import br.com.saumec.grupo.Grupo;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -20,9 +22,13 @@ public class Usuario {
 
     private String email;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String senha;
 
     private boolean ativo;
+
+    @JsonIgnore
+    private String token;
 
     @ManyToOne
     @JoinColumn(name = "grupo_id")
@@ -66,6 +72,14 @@ public class Usuario {
 
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
     }
 
     public Grupo getGrupo() {

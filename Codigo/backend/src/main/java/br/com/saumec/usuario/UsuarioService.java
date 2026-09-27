@@ -1,7 +1,8 @@
 package br.com.saumec.usuario;
 
 import java.util.List;
-import br.com.saumec.Grupo.GrupoRepository;
+import java.util.UUID;
+import br.com.saumec.grupo.GrupoRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -74,6 +75,12 @@ public class UsuarioService {
             );
         }
 
+        // Gera o código que o React manda nas próximas chamadas para provar que fez login
+        if (usuario.getToken() == null) {
+            usuario.setToken(UUID.randomUUID().toString());
+            repository.save(usuario);
+        }
+
         return usuario;
     }
 
@@ -107,6 +114,37 @@ public class UsuarioService {
     public Usuario alterarStatus(Long id, boolean ativo) {
         Usuario usuario = buscarPorId(id);
         usuario.setAtivo(ativo);
+        return repository.save(usuario);
+    }
+
+    public Usuario atualizar(Long id, Usuario dados) {
+        Usuario usuario = buscarPorId(id);
+
+        if (!usuario.getEmail().equals(dados.getEmail())
+                && repository.existsByEmail(dados.getEmail())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "E-mail já cadastrado"
+            );
+        }
+
+        usuario.setNome(dados.getNome());
+        usuario.setEmail(dados.getEmail());
+        usuario.setAtivo(dados.isAtivo());
+
+        if (dados.getGrupo() != null && dados.getGrupo().getId() != null) {
+            usuario.setGrupo(grupoRepository.findById(dados.getGrupo().getId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Grupo não encontrado"
+                    )));
+        }
+
+        // Senha em branco mantém a senha atual
+        if (dados.getSenha() != null && !dados.getSenha().isBlank()) {
+            usuario.setSenha(passwordEncoder.encode(dados.getSenha()));
+        }
+
         return repository.save(usuario);
     }
 }

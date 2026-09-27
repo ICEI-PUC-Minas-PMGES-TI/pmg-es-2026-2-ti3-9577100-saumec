@@ -50,9 +50,7 @@ function ModalNovoUsuario({ fecharModal, salvarNovoUsuario }) {
 
                 <form onSubmit={handleSubmit} className="modal-body">
                     {erro && (
-                        <div style={{ color: '#dc2626', fontSize: '13px', fontWeight: 'bold' }}>
-                            {erro}
-                        </div>
+                        <span className="mensagem-erro">{erro}</span>
                     )}
 
                     {/* Nome Completo */}
@@ -121,10 +119,10 @@ function ModalNovoUsuario({ fecharModal, salvarNovoUsuario }) {
                     </div>
 
                     <div className="modal-actions">
-                        <button type="button" className="btn-cancelar" onClick={fecharModal}>
+                        <button type="button" className="btn-secundario" onClick={fecharModal}>
                             Cancelar
                         </button>
-                        <button type="submit" className="btn-salvar">
+                        <button type="submit" className="btn-confirmar">
                             Cadastrar Usuário
                         </button>
                     </div>
