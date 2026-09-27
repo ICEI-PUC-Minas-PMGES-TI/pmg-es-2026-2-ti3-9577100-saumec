@@ -1,28 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import '../../styles/modalEditarUsuario.css';
 
 function ModalEditarUsuario({ usuario, fecharModal, salvarUsuario }) {
     const [formData, setFormData] = useState({
-        id: '',
-        nome: '',
-        email: '',
-        grupoId: 1,
-        ativo: true,
+        id: usuario.id,
+        nome: usuario.nome || '',
+        email: usuario.email || '',
+        grupoId: usuario.grupo?.id || 1,
+        ativo: usuario.ativo ?? true,
         novaSenha: '',
     });
-
-    useEffect(() => {
-        if (usuario) {
-            setFormData({
-                id: usuario.id,
-                nome: usuario.nome || '',
-                email: usuario.email || '',
-                grupoId: usuario.grupo?.id || 1,
-                ativo: usuario.ativo ?? true,
-                novaSenha: '',
-            });
-        }
-    }, [usuario]);
 
     function handleChange(campo, valor) {
         setFormData((prev) => ({
@@ -113,10 +100,10 @@ function ModalEditarUsuario({ usuario, fecharModal, salvarUsuario }) {
                     </div>
 
                     <div className="modal-actions">
-                        <button type="button" className="btn-cancelar" onClick={fecharModal}>
+                        <button type="button" className="btn-secundario" onClick={fecharModal}>
                             Cancelar
                         </button>
-                        <button type="submit" className="btn-salvar">
+                        <button type="submit" className="btn-confirmar">
                             Salvar Alterações
                         </button>
                     </div>

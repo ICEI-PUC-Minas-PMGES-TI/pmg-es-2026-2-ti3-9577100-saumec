@@ -1,4 +1,4 @@
-package br.com.saumec.Grupo;
+package br.com.saumec.grupo;
 
 import java.util.List;
 

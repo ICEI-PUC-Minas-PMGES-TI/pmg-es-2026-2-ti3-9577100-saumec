@@ -8,42 +8,18 @@
 /* Container Principal do Pop-up Dropdown */
 .perfil-dropdown {
     position: absolute;
-    top: calc(100% + 10px);
+    top: calc(100% + 6px);
     right: 0;
-    width: 280px;
-    background-color: #243447; /* Azul escuro idêntico à imagem */
-    border-radius: 8px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    border: 1px solid #38485c;
+    width: 220px;
+    background-color: #ffffff;
+    border: 1px solid #bdbdbd;
     z-index: 1000;
-    color: #ffffff;
-    font-family: inherit;
-    padding: 12px 0;
+    padding: 8px 0;
 }
 
-/* Cabeçalho do Usuário com Foto e Dados */
+/* Cabeçalho do Usuário com os Dados */
 .perfil-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 16px;
-}
-
-.avatar-circle {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background-color: #1b2735;
-    border: 2px solid #4a5c70;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.avatar-icon {
-    font-size: 20px;
-    opacity: 0.6;
+    padding: 4px 12px;
 }
 
 .perfil-info {
@@ -53,23 +29,23 @@
 }
 
 .perfil-nome {
-    font-size: 15px;
+    font-size: 12px;
     font-weight: bold;
-    color: #ffffff;
+    color: #222222;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .perfil-grupo {
-    font-size: 12px;
-    color: #9ab0c7;
+    font-size: 10px;
+    color: #555555;
     margin-top: 2px;
 }
 
 .perfil-email {
-    font-size: 11px;
-    color: #8397ad;
+    font-size: 10px;
+    color: #777777;
     margin-top: 1px;
     white-space: nowrap;
     overflow: hidden;
@@ -78,48 +54,28 @@
 
 .perfil-divisor {
     border: none;
-    border-top: 1px solid #38485c;
-    margin: 10px 0;
+    border-top: 1px solid #dddddd;
+    margin: 8px 0;
 }
 
 /* Lista de Opções */
 .perfil-menu {
     list-style: none;
-    margin: 0;
-    padding: 0 8px;
-}
-
-.perfil-menu li {
-    margin-bottom: 2px;
+    padding: 0 6px;
 }
 
 .perfil-menu button {
     width: 100%;
     background: transparent;
     border: none;
-    color: #d1dbe5;
-    padding: 8px 12px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
+    color: #444444;
+    padding: 6px 8px;
+    font-size: 11px;
     cursor: pointer;
     text-align: left;
-    transition: background-color 0.2s, color 0.2s;
 }
 
 .perfil-menu button:hover {
-    background-color: #314357; /* Destaque azul claro ao passar o mouse */
-    color: #ffffff;
-}
-
-.perfil-menu button .icon {
-    font-size: 14px;
-    opacity: 0.8;
-}
-
-.perfil-menu .btn-sair:hover {
-    background-color: #3d2730;
-    color: #f87171;
+    background-color: #eeeeee;
+    color: #222222;
 }

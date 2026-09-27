@@ -8,10 +8,12 @@ import {
 } from "../services/solicitacoesApi";
 import "../styles/loginCadastro.css";
 
+// Senha dos usuários de teste criados pelo data.sql do backend.
+const SENHA_DE_TESTE = "123123";
+
 function LoginCadastro({
   irParaRecuperarSenha,
   navegarComoFuncionario,
-  navegarComoCompras,
 }) {
   const [dadosLogin, setDadosLogin] = useState({
     email: "",
@@ -52,23 +54,35 @@ function LoginCadastro({
     }));
   }
 
-  async function submeterLogin() {
+  async function entrarNoSistema(credenciais) {
     try {
       setErroLogin("");
-      
-      // Realiza o login na API
-      const usuarioLogado = await logarUsuario(dadosLogin);
 
-      // Salva o usuário logado
-      localStorage.setItem("usuario", JSON.stringify(usuarioLogado));
+      // Realiza o login na API
+      const resposta = await logarUsuario(credenciais);
+
+      // Salva o usuário logado e o token que a API pede nas próximas chamadas
+      localStorage.setItem("usuario", JSON.stringify(resposta.usuario));
+      localStorage.setItem("token", resposta.token);
 
       // MANDA DIRETO PARA A TELA DE PAINEL
       navegarComoFuncionario();
 
     } catch (erro) {
-      console.error(erro);
-      setErroLogin("E-mail ou senha inválidos.");
+      if (erro.response?.status === 403) {
+        setErroLogin("Usuário desativado.");
+      } else {
+        setErroLogin("E-mail ou senha inválidos.");
+      }
     }
+  }
+
+  function submeterLogin() {
+    entrarNoSistema(dadosLogin);
+  }
+
+  function entrarComoUsuarioDeTeste(email) {
+    entrarNoSistema({ email, senha: SENHA_DE_TESTE });
   }
 
   function limparCadastro() {
@@ -156,7 +170,7 @@ function LoginCadastro({
         <button
           type="button"
           className="link-auth"
-          onClick={navegarComoFuncionario}
+          onClick={() => entrarComoUsuarioDeTeste("joao@empresa.com")}
         >
           Entrar como Funcionário
         </button>
@@ -164,9 +178,17 @@ function LoginCadastro({
         <button
           type="button"
           className="link-auth"
-          onClick={navegarComoCompras}
+          onClick={() => entrarComoUsuarioDeTeste("maria@empresa.com")}
         >
           Entrar como Compras
+        </button>
+
+        <button
+          type="button"
+          className="link-auth"
+          onClick={() => entrarComoUsuarioDeTeste("admin@empresa.com")}
+        >
+          Entrar como Administrador
         </button>
       </div>
     </section>

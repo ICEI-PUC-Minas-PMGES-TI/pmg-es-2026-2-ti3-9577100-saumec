@@ -2,12 +2,11 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-bottom: 20px;
-    gap: 15px;
+    margin-bottom: 12px;
+    gap: 12px;
     background: #ffffff;
-    padding: 15px;
-    border: 1px solid #e0e0e0;
-    border-radius: 4px;
+    padding: 12px;
+    border: 1px solid #cccccc;
 }
 
 .busca-box {
@@ -18,67 +17,73 @@
 }
 
 .busca-box label {
-    font-size: 11px;
-    font-weight: bold;
-    color: #555;
-    margin-bottom: 5px;
+    font-size: 9px;
+    color: #666666;
+    margin-bottom: 4px;
 }
 
 .busca-box input {
-    padding: 8px 12px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 14px;
+    height: 28px;
+    padding: 4px 7px;
+    border: 1px solid #bdbdbd;
+    color: #333333;
+    font-family: inherit;
+    font-size: 11px;
+}
+
+.busca-box input:focus {
+    outline: none;
+    border-color: #777777;
 }
 
 .botoes-topo {
     display: flex;
-    gap: 10px;
+    gap: 8px;
 }
 
-.btn-novo-usuario {
-    background-color: #10b981;
-    color: white;
-    border: none;
-    padding: 9px 16px;
-    border-radius: 4px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s;
+/* Largura das colunas da tabela de usuários */
+.tabela-usuarios th:nth-child(1),
+.tabela-usuarios td:nth-child(1) {
+    width: 60px;
 }
 
-.btn-novo-usuario:hover {
-    background-color: #059669;
+.tabela-usuarios th:nth-child(2),
+.tabela-usuarios td:nth-child(2) {
+    width: 45px;
 }
 
-.btn-exportar {
-    background-color: #f3f4f6;
-    color: #374151;
-    border: 1px solid #d1d5db;
-    padding: 9px 16px;
-    border-radius: 4px;
-    font-weight: 500;
-    cursor: pointer;
+.tabela-usuarios th:nth-child(3),
+.tabela-usuarios td:nth-child(3),
+.tabela-usuarios th:nth-child(4),
+.tabela-usuarios td:nth-child(4) {
+    width: auto;
 }
 
-.btn-exportar:hover {
-    background-color: #e5e7eb;
+.tabela-usuarios th:nth-child(5),
+.tabela-usuarios td:nth-child(5) {
+    width: 110px;
 }
 
-/* Bolinha Verde / Vermelha do Status */
+.tabela-usuarios th:nth-child(6),
+.tabela-usuarios td:nth-child(6),
+.tabela-usuarios th:nth-child(7),
+.tabela-usuarios td:nth-child(7) {
+    width: 60px;
+}
+
+/* Bolinha preenchida (ativo) / vazada (inativo) do Status */
 .indicador-status {
     display: inline-block;
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
+    border: 1px solid #333333;
     border-radius: 50%;
 }
 
 .indicador-status.ativo {
-    background-color: #10b981;
-    box-shadow: 0 0 5px rgba(16, 185, 129, 0.5);
+    background-color: #333333;
 }
 
 .indicador-status.inativo {
-    background-color: #ef4444;
-    box-shadow: 0 0 5px rgba(239, 68, 68, 0.5);
+    background-color: #ffffff;
 }

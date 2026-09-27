@@ -1,4 +1,14 @@
 function Sidebar({ onNavegar, paginaAtual }) {
+    const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+    const ehComprador = usuario?.grupo?.nome === 'Comprador';
+    const ehAdministrador = usuario?.grupo?.nome === 'Administrador';
+
+    function sair() {
+        localStorage.removeItem('usuario');
+        localStorage.removeItem('token');
+        onNavegar('login');
+    }
+
     return (
         <aside className="sidebar">
 
@@ -39,6 +49,18 @@ function Sidebar({ onNavegar, paginaAtual }) {
                 >
                     Orçamentos
                 </button>
+
+                {ehComprador && (
+                    <button
+                        type="button"
+                        className={
+                            paginaAtual === 'compras' ? 'active' : ''
+                        }
+                        onClick={() => onNavegar('compras')}
+                    >
+                        Compras
+                    </button>
+                )}
                 
             
 
@@ -50,17 +72,19 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     Projetos
                 </button>
 
-                <button 
-                    type="button"
-                    className={paginaAtual === 'usuarios' ? 'ativo' : ''}
-                    onClick={() => onNavegar('usuarios')}
-                    >
-                    Usuários
-                </button>
+                {ehAdministrador && (
+                    <button
+                        type="button"
+                        className={paginaAtual === 'usuarios' ? 'active' : ''}
+                        onClick={() => onNavegar('usuarios')}
+                        >
+                        Usuários
+                    </button>
+                )}
 
                 <button 
                     type="button"
-                    onClick={() => onNavegar('login')}
+                    onClick={sair}
                 >
                     Sair
                 </button>

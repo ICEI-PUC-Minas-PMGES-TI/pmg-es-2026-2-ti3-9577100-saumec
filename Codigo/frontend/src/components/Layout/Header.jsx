@@ -3,31 +3,28 @@ import "../../styles/Header.css";
 
 function Header({ onSair }) {
     const [menuAberto, setMenuAberto] = useState(false);
-    const [usuario, setUsuario] = useState({
-        nome: 'João Silva',
-        email: 'usuario@saumec.com.br',
-        grupo: 'TECNOLOGIA'
+    const [usuario] = useState(() => {
+        // Carrega os dados do usuário salvo no localStorage
+        const usuarioSalvo = localStorage.getItem('usuario');
+
+        if (!usuarioSalvo) {
+            return {
+                nome: 'João Silva',
+                email: 'usuario@saumec.com.br',
+                grupo: 'TECNOLOGIA'
+            };
+        }
+
+        const dados = JSON.parse(usuarioSalvo);
+
+        return {
+            nome: dados.nome || 'Usuário',
+            email: dados.email || 'sem-email@saumec.com.br',
+            grupo: dados.grupo?.nome || dados.grupo || 'GERAL'
+        };
     });
 
     const dropdownRef = useRef(null);
-
-    useEffect(() => {
-        // Carrega os dados do usuário salvo no localStorage
-        const usuarioSalvo = localStorage.getItem('usuario');
-        
-        if (usuarioSalvo) {
-            try {
-                const dados = JSON.parse(usuarioSalvo);
-                setUsuario({
-                    nome: dados.nome || 'Usuário',
-                    email: dados.email || 'sem-email@saumec.com.br',
-                    grupo: dados.grupo?.nome || dados.grupo || 'GERAL'
-                });
-            } catch (erro) {
-                console.error('Erro ao ler dados do usuário logado:', erro);
-            }
-        }
-    }, []);
 
     // Fecha o menu se o usuário clicar fora dele
     useEffect(() => {
@@ -42,6 +39,7 @@ function Header({ onSair }) {
 
     function handleLogout() {
         localStorage.removeItem('usuario');
+        localStorage.removeItem('token');
         setMenuAberto(false);
         if (onSair) {
             onSair();
@@ -72,11 +70,8 @@ function Header({ onSair }) {
                 {/* Popover / Dropdown de Perfil */}
                 {menuAberto && (
                     <div className="perfil-dropdown">
-                        {/* Topo do Card com Foto/Ícone e Informações */}
+                        {/* Topo do Card com as Informações */}
                         <div className="perfil-header">
-                            <div className="avatar-circle">
-                                <span className="avatar-icon">📷</span>
-                            </div>
                             <div className="perfil-info">
                                 <strong className="perfil-nome">{usuario.nome}</strong>
                                 <span className="perfil-grupo">Grupo: {usuario.grupo}</span>
@@ -90,22 +85,22 @@ function Header({ onSair }) {
                         <ul className="perfil-menu">
                             <li>
                                 <button type="button" onClick={() => setMenuAberto(false)}>
-                                    <span className="icon">👤</span> Profile
+                                    Meu perfil
                                 </button>
                             </li>
                             <li>
                                 <button type="button" onClick={() => setMenuAberto(false)}>
-                                    <span className="icon">⚙️</span> Settings
+                                    Configurações
                                 </button>
                             </li>
                             <li>
                                 <button type="button" onClick={() => setMenuAberto(false)}>
-                                    <span className="icon">❓</span> FAQ
+                                    Ajuda
                                 </button>
                             </li>
                             <li>
-                                <button type="button" className="btn-sair" onClick={handleLogout}>
-                                    <span className="icon">↪</span> Sair
+                                <button type="button" onClick={handleLogout}>
+                                    Sair
                                 </button>
                             </li>
                         </ul>

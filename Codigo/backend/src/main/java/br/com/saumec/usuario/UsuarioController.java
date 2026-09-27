@@ -27,8 +27,10 @@ public class UsuarioController {
     }
 
     @PostMapping("/login")
-    public Usuario login(@RequestBody Map<String, String> corpo) {
-        return service.login(corpo.get("email"), corpo.get("senha"));
+    public Map<String, Object> login(@RequestBody Map<String, String> corpo) {
+        Usuario usuario = service.login(corpo.get("email"), corpo.get("senha"));
+
+        return Map.of("usuario", usuario, "token", usuario.getToken());
     }
 
     @GetMapping
@@ -39,6 +41,11 @@ public class UsuarioController {
     @GetMapping("/{id}")
     public Usuario buscarPorId(@PathVariable Long id) {
         return service.buscarPorId(id);
+    }
+
+    @PutMapping("/{id}")
+    public Usuario atualizar(@PathVariable Long id, @RequestBody Usuario usuario) {
+        return service.atualizar(id, usuario);
     }
 
     @PutMapping("/{id}/senha")
