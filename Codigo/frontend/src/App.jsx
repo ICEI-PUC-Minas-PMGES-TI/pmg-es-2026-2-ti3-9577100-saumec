@@ -6,6 +6,7 @@ import LoginCadastro from './pages/LoginCadastro';
 import PainelSolicitacoes from './pages/PainelSolicitacoes';
 import SolicitacaoMaterial from './pages/SolicitacaoMaterial';
 import CotacaoPage from './pages/Cotacao/CotacaoPage';
+import UsuariosPage from './pages/UsuariosPage';
 
 import { dadosPainelSolicitacoes } from './data/dadosPainelSolicitacoes';
 
@@ -146,31 +147,20 @@ function App() {
             )}
 
             {paginaAtual === 'solicitacao-material' ? (
-
-                <SolicitacaoMaterial
-                    voltarParaPainel={() =>
-                        setPaginaAtual('painel')
-                    }
-                    adicionarSolicitacao={
-                        adicionarSolicitacao
-                    }
-                />
-
-            ) : paginaAtual === 'cotacao' ? (
-
-                <CotacaoPage
-                    solicitacao={solicitacaoSelecionada}
-                />
-
-            ) : (
-
-                <PainelSolicitacoes
-                    solicitacoes={solicitacoes}
-                    salvarCotacao={salvarCotacao}
-                    abrirPaginaCotacao={
-                        abrirPaginaCotacao
-                    }
-                />
+    <SolicitacaoMaterial
+        voltarParaPainel={() => setPaginaAtual('painel')}
+        adicionarSolicitacao={adicionarSolicitacao}
+    />
+) : paginaAtual === 'cotacao' ? (
+    <CotacaoPage solicitacao={solicitacaoSelecionada} />
+) : paginaAtual === 'usuarios' ? (
+    <UsuariosPage />
+) : (
+    <PainelSolicitacoes
+        solicitacoes={solicitacoes}
+        salvarCotacao={salvarCotacao}
+        abrirPaginaCotacao={abrirPaginaCotacao}
+    />
 
             )}
 

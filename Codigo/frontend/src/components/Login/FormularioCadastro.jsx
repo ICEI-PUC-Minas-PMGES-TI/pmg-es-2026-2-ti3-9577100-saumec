@@ -1,7 +1,8 @@
-const PERFIS_DISPONIVEIS = [
-    { valor: 'FUNCIONARIO', rotulo: 'Funcionário' },
-    { valor: 'COMPRAS', rotulo: 'Compras' },
-    { valor: 'ADMINISTRADOR', rotulo: 'Administrador' },
+const GRUPOS_DISPONIVEIS = [
+    { valor: '1', rotulo: 'Funcionário' },
+    { valor: '2', rotulo: 'Comprador' },
+    { valor: '3', rotulo: 'Administrador' },
+    { valor: '4', rotulo: 'Almoxarifado' },
 ];
 
 function FormularioCadastro({
@@ -38,9 +39,9 @@ function FormularioCadastro({
                 <label htmlFor="cadastro-nome">NOME COMPLETO</label>
                 <input
                     id="cadastro-nome"
-                    name="nomeCompleto"
+                    name="nome"
                     type="text"
-                    value={dados.nomeCompleto}
+                    value={dados.nome}
                     onChange={aoAlterarCampo}
                     placeholder="Maria Souza"
                     required
@@ -61,28 +62,27 @@ function FormularioCadastro({
             </div>
 
             <div className="campo-formulario">
-                <label htmlFor="cadastro-perfil">PERFIL</label>
+                <label htmlFor="cadastro-grupo">GRUPO / SETOR</label>
                 <select
-                    id="cadastro-perfil"
-                    name="perfil"
-                    value={dados.perfil}
+                    id="cadastro-grupo"
+                    name="grupo"
+                    value={dados.grupo}
                     onChange={aoAlterarCampo}
                     required
                 >
                     <option value="">
-                        Funcionário / Compras / Administrador
+                        Selecione um grupo
                     </option>
 
-                    {PERFIS_DISPONIVEIS.map((perfil) => (
-                        <option key={perfil.valor} value={perfil.valor}>
-                            {perfil.rotulo}
+                    {GRUPOS_DISPONIVEIS.map((g) => (
+                        <option key={g.valor} value={g.valor}>
+                            {g.rotulo}
                         </option>
                     ))}
                 </select>
             </div>
 
             <div className="linha-formulario">
-
                 <div className="campo-formulario">
                     <label htmlFor="cadastro-senha">SENHA</label>
                     <input
@@ -110,7 +110,6 @@ function FormularioCadastro({
                         required
                     />
                 </div>
-
             </div>
 
             {erro && (

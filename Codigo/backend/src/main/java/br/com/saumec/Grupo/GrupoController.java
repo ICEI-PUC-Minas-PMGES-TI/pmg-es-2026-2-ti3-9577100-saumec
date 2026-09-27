@@ -1,0 +1,30 @@
+package br.com.saumec.Grupo;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/grupos")
+public class GrupoController {
+
+    private final GrupoService service;
+
+    public GrupoController(GrupoService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    public Grupo criar(@RequestBody Grupo grupo) {
+        return service.criar(grupo);
+    }
+
+    @GetMapping
+    public List<Grupo> listarTodos() {
+        return service.listarTodos();
+    }
+}
