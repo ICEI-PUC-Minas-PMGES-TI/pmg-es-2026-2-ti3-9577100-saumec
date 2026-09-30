@@ -19,6 +19,7 @@ function TabelaPainelSolicitacoes({
             'Aguardando aprovação': 'aguardando-aprovacao',
             'Compra realizada': 'compra-realizada',
             Recebido: 'recebido',
+            Entregue: 'entregue',
             Finalizado: 'finalizado',
         };
 
@@ -152,7 +153,9 @@ function TabelaPainelSolicitacoes({
                                                 solicitacao.status ===
                                                     'Finalizado' ||
                                                 solicitacao.status ===
-                                                    'Recebido'
+                                                    'Recebido' ||
+                                                solicitacao.status ===
+                                                    'Entregue'
                                             }
                                         >
                                             Cotar
