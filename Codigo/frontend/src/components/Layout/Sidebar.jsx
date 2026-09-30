@@ -2,6 +2,7 @@ function Sidebar({ onNavegar, paginaAtual }) {
     const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
     const ehComprador = usuario?.grupo?.nome === 'Comprador';
     const ehAdministrador = usuario?.grupo?.nome === 'Administrador';
+    const ehAlmoxarifado = usuario?.grupo?.nome === 'Almoxarifado';
 
     function sair() {
         localStorage.removeItem('usuario');
@@ -86,9 +87,17 @@ function Sidebar({ onNavegar, paginaAtual }) {
                 
             
 
-                <button type="button">
-                    Estoque
-                </button>
+                {ehAlmoxarifado && (
+                    <button
+                        type="button"
+                        className={
+                            paginaAtual === 'recebimento-materiais' ? 'active' : ''
+                        }
+                        onClick={() => onNavegar('recebimento-materiais')}
+                    >
+                        Recebimento
+                    </button>
+                )}
 
                 <button type="button">
                     Projetos
