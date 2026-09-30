@@ -9,7 +9,7 @@ import CotacaoPage from './pages/Cotacao/CotacaoPage';
 import CompraPage from './pages/Compra/CompraPage';
 import UsuariosPage from './pages/UsuariosPage';
 import FornecedoresPage from './pages/FornecedoresPage';
-
+import CatalogoMateriaisPage from './pages/CatalogoMateriaisPage';
 
 import { dadosPainelSolicitacoes } from './data/dadosPainelSolicitacoes';
 
@@ -164,6 +164,8 @@ function App() {
     <CompraPage atualizarSolicitacao={trocarSolicitacao} />
 ) : paginaAtual === 'fornecedores' ? (
     <FornecedoresPage />
+) : paginaAtual === 'catalogo-materiais' ? (
+    <CatalogoMateriaisPage />
 ) : paginaAtual === 'usuarios' ? (
     <UsuariosPage />
 ) : (
