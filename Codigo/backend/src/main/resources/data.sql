@@ -32,6 +32,11 @@ VALUES
 (3, 'Luvas nitrílicas', 'Luvas de proteção nitrílicas para manutenção.', 'pares', 'EPI', TRUE, 'Priorizar tamanhos M e G.'),
 (4, 'Parafuso sextavado zincado', 'Parafuso sextavado zincado para montagem e fixação.', 'unidades', 'Ferramentas', TRUE, 'Conferir medida antes da compra.');
 
+INSERT INTO compra
+(id, numero_pedido, data_pedido, confirmacao_fornecedor, valor_unitario_final, valor_total, previsao_entrega, observacao, justificativa_divergencia, solicitacao_id)
+VALUES
+(1, 'PC-2026-0001', '2026-09-26', 'Pedido confirmado por e-mail', 31.00, 930.00, '2026-10-03', 'Compra criada para teste de recebimento.', NULL, 19);
+
 
 INSERT INTO grupo (id, nome) VALUES
 (1, 'Funcionário'),
@@ -54,3 +59,5 @@ ALTER TABLE grupo ALTER COLUMN id RESTART WITH 5;
 ALTER TABLE fornecedor ALTER COLUMN id RESTART WITH 4;
 
 ALTER TABLE material_catalogo ALTER COLUMN id RESTART WITH 5;
+
+ALTER TABLE compra ALTER COLUMN id RESTART WITH 2;
