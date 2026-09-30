@@ -17,6 +17,21 @@ VALUES
 (25, 'Luvas de proteção', 'Luvas nitrílicas para manutenção', 'EPI', 'Ana Reis', 'Almoxarifado', 40, 'pares', 'Média', 'Aprovado', '2026-09-18', '', 'Fornecedor D', 7.80, 3, 'À vista', '2026-09-25'),
 (26, 'Cimento CP-II', 'Cimento Portland CP-II', 'Construção', 'Carlos Lima', 'Linha de Montagem', 40, 'sacos', 'Média', 'Aprovado', '2026-09-15', '', 'Fornecedor B', 31.00, 7, '28 dias', '2026-09-24');
 
+INSERT INTO fornecedor
+(id, nome, cnpj, telefone, email, categoria, ativo, observacao)
+VALUES
+(1, 'Eletro Sul Materiais', '12.345.678/0001-90', '(31) 3333-1000', 'compras@eletrosul.com', 'Elétrica', TRUE, 'Fornecedor recorrente de cabos e disjuntores.'),
+(2, 'Construminas Atacado', '23.456.789/0001-01', '(31) 3333-2000', 'vendas@construminas.com', 'Construção', TRUE, 'Prazo médio de entrega de 7 dias.'),
+(3, 'Protec EPI', '34.567.890/0001-12', '(31) 3333-3000', 'atendimento@protecepi.com', 'EPI', FALSE, 'Manter inativo até nova avaliação comercial.');
+
+INSERT INTO material_catalogo
+(id, nome, descricao, unidade_medida, categoria, ativo, observacao)
+VALUES
+(1, 'Cabo elétrico 10 mm²', 'Cabo elétrico flexível para instalações industriais.', 'metros', 'Elétrica', TRUE, 'Usado em reformas e manutenção predial.'),
+(2, 'Cimento CP-II', 'Cimento Portland CP-II para obras e reparos.', 'sacos', 'Construção', TRUE, 'Saco de 50 kg.'),
+(3, 'Luvas nitrílicas', 'Luvas de proteção nitrílicas para manutenção.', 'pares', 'EPI', TRUE, 'Priorizar tamanhos M e G.'),
+(4, 'Parafuso sextavado zincado', 'Parafuso sextavado zincado para montagem e fixação.', 'unidades', 'Ferramentas', TRUE, 'Conferir medida antes da compra.');
+
 
 INSERT INTO grupo (id, nome) VALUES
 (1, 'Funcionário'),
@@ -35,3 +50,7 @@ VALUES
 ALTER TABLE solicitacao ALTER COLUMN id RESTART WITH 27;
 
 ALTER TABLE grupo ALTER COLUMN id RESTART WITH 5;
+
+ALTER TABLE fornecedor ALTER COLUMN id RESTART WITH 4;
+
+ALTER TABLE material_catalogo ALTER COLUMN id RESTART WITH 5;
