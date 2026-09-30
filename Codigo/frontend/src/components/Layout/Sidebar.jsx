@@ -43,6 +43,16 @@ function Sidebar({ onNavegar, paginaAtual }) {
                 <button
                     type="button"
                     className={
+                        paginaAtual === 'catalogo-materiais' ? 'active' : ''
+                    }
+                    onClick={() => onNavegar('catalogo-materiais')}
+                >
+                    Catálogo de materiais
+                </button>
+
+                <button
+                    type="button"
+                    className={
                         paginaAtual === 'cotacao' ? 'active' : ''
                     }
                     onClick={() => onNavegar('cotacao')}
