@@ -42,6 +42,15 @@
   font-size: 9px;
 }
 
+.menu-perfil {
+  margin: 0 9px 10px;
+  padding: 6px 7px;
+  border: 1px solid #d0d0d0;
+  background: #f7f7f7;
+  color: #555555;
+  font-size: 10px;
+}
+
 .sidebar nav {
   display: flex;
   flex-direction: column;
