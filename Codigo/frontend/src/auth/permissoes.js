@@ -1,0 +1,81 @@
+const paginasPorPerfil = {
+    Funcionário: [
+        'painel',
+        'solicitacao-material',
+        'catalogo-materiais',
+    ],
+    Comprador: [
+        'painel',
+        'catalogo-materiais',
+        'cotacao',
+        'compras',
+        'fornecedores',
+    ],
+    Almoxarifado: [
+        'painel',
+        'catalogo-materiais',
+        'recebimento-materiais',
+    ],
+    Administrador: [
+        'painel',
+        'catalogo-materiais',
+        'usuarios',
+    ],
+};
+
+export function obterPerfilUsuario(usuario) {
+    return usuario?.grupo?.nome || '';
+}
+
+export function obterPaginasPermitidas(usuario) {
+    const perfil = obterPerfilUsuario(usuario);
+
+    return paginasPorPerfil[perfil] || [];
+}
+
+export function usuarioPodeAcessar(usuario, pagina) {
+    if (pagina === 'login') {
+        return true;
+    }
+
+    return obterPaginasPermitidas(usuario).includes(pagina);
+}
+
+export function obterPaginaInicial(usuario) {
+    return obterPaginasPermitidas(usuario)[0] || 'login';
+}
+
+export const itensMenu = [
+    {
+        pagina: 'painel',
+        texto: 'Solicitações',
+    },
+    {
+        pagina: 'solicitacao-material',
+        texto: 'Nova solicitação',
+    },
+    {
+        pagina: 'catalogo-materiais',
+        texto: 'Catálogo de materiais',
+    },
+    {
+        pagina: 'cotacao',
+        texto: 'Orçamentos',
+    },
+    {
+        pagina: 'compras',
+        texto: 'Compras',
+    },
+    {
+        pagina: 'fornecedores',
+        texto: 'Fornecedores',
+    },
+    {
+        pagina: 'recebimento-materiais',
+        texto: 'Recebimento',
+    },
+    {
+        pagina: 'usuarios',
+        texto: 'Usuários',
+    },
+];
