@@ -11,6 +11,10 @@ import UsuariosPage from './pages/UsuariosPage';
 import FornecedoresPage from './pages/FornecedoresPage';
 import CatalogoMateriaisPage from './pages/CatalogoMateriaisPage';
 import RecebimentoMateriaisPage from './pages/RecebimentoMateriaisPage';
+import {
+    obterPaginaInicial,
+    usuarioPodeAcessar
+} from './auth/permissoes';
 
 import { dadosPainelSolicitacoes } from './data/dadosPainelSolicitacoes';
 
@@ -20,7 +24,17 @@ import {
 } from './services/solicitacoesApi';
 
 function App() {
-    const [paginaAtual, setPaginaAtual] = useState('login');
+    const [usuarioLogado, setUsuarioLogado] = useState(() =>
+        JSON.parse(localStorage.getItem('usuario') || 'null')
+    );
+    const [paginaAtual, setPaginaAtual] = useState(() => {
+        const usuarioSalvo =
+            JSON.parse(localStorage.getItem('usuario') || 'null');
+
+        return usuarioSalvo
+            ? obterPaginaInicial(usuarioSalvo)
+            : 'login';
+    });
 
     const [solicitacoes, setSolicitacoes] = useState([]);
 
@@ -113,10 +127,9 @@ function App() {
         setPaginaAtual('cotacao');
     }
 
-    function entrar() {
-        // Backend de autenticação ainda não existe: por enquanto
-        // qualquer envio do formulário libera o acesso ao painel.
-        setPaginaAtual('painel');
+    function navegarAposLogin(usuario) {
+        setUsuarioLogado(usuario);
+        setPaginaAtual(obterPaginaInicial(usuario));
     }
 
     function cadastrarUsuario() {
@@ -129,15 +142,17 @@ function App() {
         // Fluxo de recuperação de senha ainda não implementado.
     }
 
-    if (paginaAtual === 'login') {
+    const paginaRenderizada =
+        estaLogado && !usuarioPodeAcessar(usuarioLogado, paginaAtual)
+            ? obterPaginaInicial(usuarioLogado)
+            : paginaAtual;
+
+    if (paginaRenderizada === 'login') {
         return (
             <LoginCadastro
-                entrar={entrar}
                 cadastrarUsuario={cadastrarUsuario}
                 irParaRecuperarSenha={irParaRecuperarSenha}
-                navegarComoFuncionario={() =>
-                    setPaginaAtual('painel')
-                }
+                navegarAposLogin={navegarAposLogin}
             />
         );
     }
@@ -145,7 +160,7 @@ function App() {
     return (
         <Layout
             onNavegar={setPaginaAtual}
-            paginaAtual={paginaAtual}
+            paginaAtual={paginaRenderizada}
         >
 
             {modoDemonstracao && (
@@ -154,22 +169,22 @@ function App() {
                 </p>
             )}
 
-            {paginaAtual === 'solicitacao-material' ? (
+            {paginaRenderizada === 'solicitacao-material' ? (
     <SolicitacaoMaterial
         voltarParaPainel={() => setPaginaAtual('painel')}
         adicionarSolicitacao={adicionarSolicitacao}
     />
-) : paginaAtual === 'cotacao' ? (
+) : paginaRenderizada === 'cotacao' ? (
     <CotacaoPage solicitacao={solicitacaoSelecionada} />
-) : paginaAtual === 'compras' ? (
+) : paginaRenderizada === 'compras' ? (
     <CompraPage atualizarSolicitacao={trocarSolicitacao} />
-) : paginaAtual === 'fornecedores' ? (
+) : paginaRenderizada === 'fornecedores' ? (
     <FornecedoresPage />
-) : paginaAtual === 'catalogo-materiais' ? (
+) : paginaRenderizada === 'catalogo-materiais' ? (
     <CatalogoMateriaisPage />
-) : paginaAtual === 'recebimento-materiais' ? (
+) : paginaRenderizada === 'recebimento-materiais' ? (
     <RecebimentoMateriaisPage />
-) : paginaAtual === 'usuarios' ? (
+) : paginaRenderizada === 'usuarios' ? (
     <UsuariosPage />
 ) : (
     <PainelSolicitacoes
