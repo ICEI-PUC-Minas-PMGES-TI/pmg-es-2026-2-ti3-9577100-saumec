@@ -13,7 +13,7 @@ const SENHA_DE_TESTE = "123123";
 
 function LoginCadastro({
   irParaRecuperarSenha,
-  navegarComoFuncionario,
+  navegarAposLogin,
 }) {
   const [dadosLogin, setDadosLogin] = useState({
     email: "",
@@ -65,8 +65,7 @@ function LoginCadastro({
       localStorage.setItem("usuario", JSON.stringify(resposta.usuario));
       localStorage.setItem("token", resposta.token);
 
-      // MANDA DIRETO PARA A TELA DE PAINEL
-      navegarComoFuncionario();
+      navegarAposLogin(resposta.usuario);
 
     } catch (erro) {
       if (erro.response?.status === 403) {
@@ -189,6 +188,14 @@ function LoginCadastro({
           onClick={() => entrarComoUsuarioDeTeste("admin@empresa.com")}
         >
           Entrar como Administrador
+        </button>
+
+        <button
+          type="button"
+          className="link-auth"
+          onClick={() => entrarComoUsuarioDeTeste("carlos@empresa.com")}
+        >
+          Entrar como Almoxarifado
         </button>
       </div>
     </section>
