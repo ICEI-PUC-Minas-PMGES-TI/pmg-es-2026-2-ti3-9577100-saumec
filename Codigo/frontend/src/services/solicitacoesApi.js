@@ -96,6 +96,25 @@ export async function excluirFornecedor(id) {
     await api.delete(`/fornecedores/${id}`);
 }
 
+export async function buscarMateriaisCatalogo() {
+    const response = await api.get('/materiais');
+    return response.data;
+}
+
+export async function cadastrarMaterialCatalogo(dados) {
+    const response = await api.post('/materiais', dados);
+    return response.data;
+}
+
+export async function atualizarMaterialCatalogo(id, dados) {
+    const response = await api.put(`/materiais/${id}`, dados);
+    return response.data;
+}
+
+export async function excluirMaterialCatalogo(id) {
+    await api.delete(`/materiais/${id}`);
+}
+
 export async function logarUsuario(dadosLogin) {
     const resposta = await api.post('/usuarios/login', {
         email: dadosLogin.email,
