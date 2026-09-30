@@ -248,6 +248,12 @@ td:nth-child(8) {
   color: #008080;
 }
 
+.status.entregue {
+  background: #e7f6ec;
+
+  color: #20603d;
+}
+
 .status.finalizado {
   background: #d9ead3;
 
