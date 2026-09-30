@@ -33,6 +33,14 @@ public class Compra {
 
     private String justificativaDivergencia;
 
+    private Integer quantidadeRecebida;
+
+    private LocalDate dataRecebimento;
+
+    private String statusRecebimento;
+
+    private String observacaoRecebimento;
+
     @OneToOne
     @JoinColumn(name = "solicitacao_id", unique = true)
     private Solicitacao solicitacao;
@@ -107,6 +115,38 @@ public class Compra {
 
     public void setJustificativaDivergencia(String justificativaDivergencia) {
         this.justificativaDivergencia = justificativaDivergencia;
+    }
+
+    public Integer getQuantidadeRecebida() {
+        return quantidadeRecebida;
+    }
+
+    public void setQuantidadeRecebida(Integer quantidadeRecebida) {
+        this.quantidadeRecebida = quantidadeRecebida;
+    }
+
+    public LocalDate getDataRecebimento() {
+        return dataRecebimento;
+    }
+
+    public void setDataRecebimento(LocalDate dataRecebimento) {
+        this.dataRecebimento = dataRecebimento;
+    }
+
+    public String getStatusRecebimento() {
+        return statusRecebimento;
+    }
+
+    public void setStatusRecebimento(String statusRecebimento) {
+        this.statusRecebimento = statusRecebimento;
+    }
+
+    public String getObservacaoRecebimento() {
+        return observacaoRecebimento;
+    }
+
+    public void setObservacaoRecebimento(String observacaoRecebimento) {
+        this.observacaoRecebimento = observacaoRecebimento;
     }
 
     public Solicitacao getSolicitacao() {
