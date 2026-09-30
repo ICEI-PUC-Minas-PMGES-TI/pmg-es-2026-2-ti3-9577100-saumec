@@ -77,6 +77,13 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             );
         }
 
+        if (caminho.startsWith("/api/fornecedores") && !grupo.equals("Comprador")) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Apenas o Comprador pode usar esta funcao."
+            );
+        }
+
         if (caminho.startsWith("/api/recebimentos") && !grupo.equals("Almoxarifado")) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
