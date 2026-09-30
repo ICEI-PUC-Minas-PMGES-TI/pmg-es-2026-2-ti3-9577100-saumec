@@ -50,6 +50,7 @@ function FiltroPainelSolicitacoes({
                             Compra realizada
                         </option>
                         <option value="Recebido">Recebido</option>
+                        <option value="Entregue">Entregue</option>
                         <option value="Finalizado">Finalizado</option>
                     </select>
                 </div>
