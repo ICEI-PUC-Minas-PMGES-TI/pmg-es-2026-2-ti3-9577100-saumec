@@ -77,6 +77,25 @@ export async function registrarCompra(dados) {
     return response.data;
 }
 
+export async function buscarFornecedores() {
+    const response = await api.get('/fornecedores');
+    return response.data;
+}
+
+export async function cadastrarFornecedor(dados) {
+    const response = await api.post('/fornecedores', dados);
+    return response.data;
+}
+
+export async function atualizarFornecedor(id, dados) {
+    const response = await api.put(`/fornecedores/${id}`, dados);
+    return response.data;
+}
+
+export async function excluirFornecedor(id) {
+    await api.delete(`/fornecedores/${id}`);
+}
+
 export async function logarUsuario(dadosLogin) {
     const resposta = await api.post('/usuarios/login', {
         email: dadosLogin.email,
