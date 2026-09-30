@@ -51,15 +51,27 @@ function Sidebar({ onNavegar, paginaAtual }) {
                 </button>
 
                 {ehComprador && (
-                    <button
-                        type="button"
-                        className={
-                            paginaAtual === 'compras' ? 'active' : ''
-                        }
-                        onClick={() => onNavegar('compras')}
-                    >
-                        Compras
-                    </button>
+                    <>
+                        <button
+                            type="button"
+                            className={
+                                paginaAtual === 'compras' ? 'active' : ''
+                            }
+                            onClick={() => onNavegar('compras')}
+                        >
+                            Compras
+                        </button>
+
+                        <button
+                            type="button"
+                            className={
+                                paginaAtual === 'fornecedores' ? 'active' : ''
+                            }
+                            onClick={() => onNavegar('fornecedores')}
+                        >
+                            Fornecedores
+                        </button>
+                    </>
                 )}
                 
             

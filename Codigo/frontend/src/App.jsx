@@ -8,6 +8,8 @@ import SolicitacaoMaterial from './pages/SolicitacaoMaterial';
 import CotacaoPage from './pages/Cotacao/CotacaoPage';
 import CompraPage from './pages/Compra/CompraPage';
 import UsuariosPage from './pages/UsuariosPage';
+import FornecedoresPage from './pages/FornecedoresPage';
+
 
 import { dadosPainelSolicitacoes } from './data/dadosPainelSolicitacoes';
 
@@ -110,13 +112,13 @@ function App() {
         setPaginaAtual('cotacao');
     }
 
-    function entrar(dadosLogin) {
+    function entrar() {
         // Backend de autenticação ainda não existe: por enquanto
         // qualquer envio do formulário libera o acesso ao painel.
         setPaginaAtual('painel');
     }
 
-    function cadastrarUsuario(dadosCadastro) {
+    function cadastrarUsuario() {
         // Backend de cadastro ainda não existe: por enquanto só
         // volta para a tela de login após "cadastrar".
         setPaginaAtual('login');
@@ -160,6 +162,8 @@ function App() {
     <CotacaoPage solicitacao={solicitacaoSelecionada} />
 ) : paginaAtual === 'compras' ? (
     <CompraPage atualizarSolicitacao={trocarSolicitacao} />
+) : paginaAtual === 'fornecedores' ? (
+    <FornecedoresPage />
 ) : paginaAtual === 'usuarios' ? (
     <UsuariosPage />
 ) : (
