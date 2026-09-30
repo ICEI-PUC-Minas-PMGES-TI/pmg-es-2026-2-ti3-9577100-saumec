@@ -1,5 +1,6 @@
 function Sidebar({ onNavegar, paginaAtual }) {
     const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+    const ehFuncionario = usuario?.grupo?.nome === 'Funcionário';
     const ehComprador = usuario?.grupo?.nome === 'Comprador';
     const ehAdministrador = usuario?.grupo?.nome === 'Administrador';
     const ehAlmoxarifado = usuario?.grupo?.nome === 'Almoxarifado';
@@ -19,10 +20,6 @@ function Sidebar({ onNavegar, paginaAtual }) {
 
             <nav>
 
-                <button type="button" onClick={() => onNavegar('painel')}>
-                    Dashboard
-                </button>
-
                 <button
                     type="button"
                     className={paginaAtual === 'painel' ? 'active' : ''}
@@ -31,15 +28,17 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     Solicitações
                 </button>
 
-                <button
-                    type="button"
-                    className={
-                        paginaAtual === 'solicitacao-material' ? 'active' : ''
-                    }
-                    onClick={() => onNavegar('solicitacao-material')}
-                >
-                    Nova solicitação
-                </button>
+                {ehFuncionario && (
+                    <button
+                        type="button"
+                        className={
+                            paginaAtual === 'solicitacao-material' ? 'active' : ''
+                        }
+                        onClick={() => onNavegar('solicitacao-material')}
+                    >
+                        Nova solicitação
+                    </button>
+                )}
 
                 <button
                     type="button"
@@ -51,23 +50,19 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     Catálogo de materiais
                 </button>
 
-                <button
-                    type="button"
-                    className={
-                        paginaAtual === 'cotacao' ? 'active' : ''
-                    }
-                    onClick={() => onNavegar('cotacao')}
-                >
-                    Orçamentos
-                </button>
-
                 {ehComprador && (
                     <>
                         <button
                             type="button"
-                            className={
-                                paginaAtual === 'compras' ? 'active' : ''
-                            }
+                            className={paginaAtual === 'cotacao' ? 'active' : ''}
+                            onClick={() => onNavegar('cotacao')}
+                        >
+                            Orçamentos
+                        </button>
+
+                        <button
+                            type="button"
+                            className={paginaAtual === 'compras' ? 'active' : ''}
                             onClick={() => onNavegar('compras')}
                         >
                             Compras
@@ -75,17 +70,13 @@ function Sidebar({ onNavegar, paginaAtual }) {
 
                         <button
                             type="button"
-                            className={
-                                paginaAtual === 'fornecedores' ? 'active' : ''
-                            }
+                            className={paginaAtual === 'fornecedores' ? 'active' : ''}
                             onClick={() => onNavegar('fornecedores')}
                         >
                             Fornecedores
                         </button>
                     </>
                 )}
-                
-            
 
                 {ehAlmoxarifado && (
                     <button
@@ -99,16 +90,12 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     </button>
                 )}
 
-                <button type="button">
-                    Projetos
-                </button>
-
                 {ehAdministrador && (
                     <button
                         type="button"
                         className={paginaAtual === 'usuarios' ? 'active' : ''}
                         onClick={() => onNavegar('usuarios')}
-                        >
+                    >
                         Usuários
                     </button>
                 )}
