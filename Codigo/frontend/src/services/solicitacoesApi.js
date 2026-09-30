@@ -115,6 +115,19 @@ export async function excluirMaterialCatalogo(id) {
     await api.delete(`/materiais/${id}`);
 }
 
+export async function buscarComprasPendentesRecebimento() {
+    const response = await api.get('/recebimentos/pendentes');
+    return response.data;
+}
+
+export async function confirmarRecebimento(idCompra, dados) {
+    const response = await api.post(
+        `/recebimentos/${idCompra}/confirmar`,
+        dados
+    );
+    return response.data;
+}
+
 export async function logarUsuario(dadosLogin) {
     const resposta = await api.post('/usuarios/login', {
         email: dadosLogin.email,
