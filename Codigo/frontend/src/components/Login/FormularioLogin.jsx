@@ -33,7 +33,7 @@ function FormularioLogin({
                     value={dados.email}
                     onChange={aoAlterarCampo}
                     placeholder="joao.silva@empresa.com"
-                    // required
+                    required
                 />
             </div>
 
@@ -46,7 +46,7 @@ function FormularioLogin({
                     value={dados.senha}
                     onChange={aoAlterarCampo}
                     placeholder="********"
-                    // required
+                    required
                 />
             </div>
 
