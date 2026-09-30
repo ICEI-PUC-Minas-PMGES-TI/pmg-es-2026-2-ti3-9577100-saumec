@@ -77,6 +77,13 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             );
         }
 
+        if (caminho.startsWith("/api/recebimentos") && !grupo.equals("Almoxarifado")) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Apenas o Almoxarifado pode usar esta funcao."
+            );
+        }
+
         return true;
     }
 
