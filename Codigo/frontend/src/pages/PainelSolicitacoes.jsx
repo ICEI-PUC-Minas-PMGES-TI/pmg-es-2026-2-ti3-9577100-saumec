@@ -25,6 +25,12 @@ function PainelSolicitacoes({
 
     const [tipoModal, setTipoModal] = useState(null);
 
+    const usuarioLogado = JSON.parse(localStorage.getItem('usuario'));
+
+    const podeCotar =
+    usuarioLogado?.grupo?.nome === 'Comprador' ||
+    usuarioLogado?.grupo?.nome === 'Administrador';
+
     const itensPorPagina = 6;
 
     const solicitacoesFiltradas = useMemo(() => {
@@ -150,6 +156,7 @@ function PainelSolicitacoes({
                     abrirPaginaCotacao={
                         abrirPaginaCotacao
                     }
+                    podeCotar={podeCotar}
                 />
 
                 <div className="rodape-tabela">

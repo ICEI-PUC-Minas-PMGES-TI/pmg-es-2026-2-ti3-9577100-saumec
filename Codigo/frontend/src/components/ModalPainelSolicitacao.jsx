@@ -55,45 +55,70 @@ function ModalPainelSolicitacao({
 
                         <div className="detalhe">
                             <strong>Solicitante</strong>
-                            <span>{solicitacao.solicitante}</span>
+                            <span>
+                                {solicitacao.solicitante?.nome || '-'}
+                            </span>
                         </div>
 
                         <div className="detalhe">
                             <strong>Setor / Projeto</strong>
-                            <span>{solicitacao.setorProjeto}</span>
+                            <span>
+                                {solicitacao.setorProjeto || '-'}
+                            </span>
                         </div>
 
                         <div className="detalhe">
-                            <strong>Data da solicitação</strong>
-                            <span>{formatarData(solicitacao.dataSolicitacao)}</span>
+                            <strong>Solicitada em</strong>
+                            <span>
+                                {formatarData(
+                                    solicitacao.dataSolicitacao
+                                )}
+                            </span>
+                        </div>
+
+                        <div className="detalhe">
+                            <strong>Necessária para</strong>
+                            <span>
+                                {formatarData(
+                                    solicitacao.dataNecessidade
+                                )}
+                            </span>
                         </div>
 
                         <div className="detalhe">
                             <strong>Quantidade</strong>
                             <span>
-                                {solicitacao.quantidade} {solicitacao.unidade}
+                                {solicitacao.quantidade}{' '}
+                                {solicitacao.unidade}
                             </span>
                         </div>
 
                         <div className="detalhe">
                             <strong>Prioridade</strong>
-                            <span>{solicitacao.prioridade}</span>
+                            <span>
+                                {solicitacao.prioridade || '-'}
+                            </span>
                         </div>
 
                         <div className="detalhe">
                             <strong>Status atual</strong>
-                            <span>{solicitacao.status}</span>
+                            <span>
+                                {solicitacao.status || '-'}
+                            </span>
                         </div>
 
                         <div className="detalhe detalhe-completo">
                             <strong>Descrição</strong>
-                            <span>{solicitacao.descricao}</span>
+                            <span>
+                                {solicitacao.descricao || '-'}
+                            </span>
                         </div>
 
                         <div className="detalhe detalhe-completo">
                             <strong>Observações</strong>
                             <span>
-                                {solicitacao.observacao || 'Nenhuma observação.'}
+                                {solicitacao.observacao ||
+                                    'Nenhuma observação.'}
                             </span>
                         </div>
 
@@ -101,28 +126,51 @@ function ModalPainelSolicitacao({
 
                     {solicitacao.cotacao && (
                         <>
-                            <p className="modal-aviso">Dados da cotação</p>
+                            <p className="modal-aviso">
+                                Dados da cotação
+                            </p>
 
                             <div className="lista-detalhes">
 
                                 <div className="detalhe">
                                     <strong>Fornecedor</strong>
-                                    <span>{solicitacao.cotacao.fornecedor}</span>
+                                    <span>
+                                        {solicitacao.cotacao.fornecedor}
+                                    </span>
                                 </div>
 
                                 <div className="detalhe">
                                     <strong>Valor</strong>
                                     <span>
-                                        R$ {solicitacao.cotacao.valor.toFixed(2)}
+                                        R${' '}
+                                        {Number(
+                                            solicitacao.cotacao.valor
+                                        ).toFixed(2)}
                                     </span>
                                 </div>
 
                                 <div className="detalhe">
                                     <strong>Prazo de entrega</strong>
                                     <span>
-                                        {solicitacao.cotacao.prazoEntrega} dias
+                                        {solicitacao.cotacao.prazoEntrega}{' '}
+                                        dias
                                     </span>
                                 </div>
+
+                                {solicitacao.cotacao.observacao && (
+                                    <div className="detalhe detalhe-completo">
+                                        <strong>
+                                            Observação da cotação
+                                        </strong>
+
+                                        <span>
+                                            {
+                                                solicitacao.cotacao
+                                                    .observacao
+                                            }
+                                        </span>
+                                    </div>
+                                )}
 
                             </div>
                         </>
@@ -143,26 +191,36 @@ function ModalPainelSolicitacao({
 
                     <p className="modal-aviso">
                         Você está realizando a cotação do material:{' '}
-                        <strong>{solicitacao.material}</strong>
+                        <strong>
+                            {solicitacao.material}
+                        </strong>
                     </p>
 
                     <div className="formulario-coluna">
 
                         <div className="campo-formulario">
-                            <label htmlFor="fornecedor">Fornecedor *</label>
+                            <label htmlFor="fornecedor">
+                                Fornecedor *
+                            </label>
+
                             <input
                                 id="fornecedor"
                                 type="text"
                                 placeholder="Nome do fornecedor"
                                 value={fornecedor}
                                 onChange={(event) =>
-                                    setFornecedor(event.target.value)
+                                    setFornecedor(
+                                        event.target.value
+                                    )
                                 }
                             />
                         </div>
 
                         <div className="campo-formulario">
-                            <label htmlFor="valor">Valor da cotação (R$) *</label>
+                            <label htmlFor="valor">
+                                Valor da cotação (R$) *
+                            </label>
+
                             <input
                                 id="valor"
                                 type="number"
@@ -170,7 +228,9 @@ function ModalPainelSolicitacao({
                                 step="0.01"
                                 placeholder="0,00"
                                 value={valor}
-                                onChange={(event) => setValor(event.target.value)}
+                                onChange={(event) =>
+                                    setValor(event.target.value)
+                                }
                             />
                         </div>
 
@@ -178,6 +238,7 @@ function ModalPainelSolicitacao({
                             <label htmlFor="prazoEntrega">
                                 Prazo de entrega (dias) *
                             </label>
+
                             <input
                                 id="prazoEntrega"
                                 type="number"
@@ -185,20 +246,27 @@ function ModalPainelSolicitacao({
                                 placeholder="Ex.: 10"
                                 value={prazoEntrega}
                                 onChange={(event) =>
-                                    setPrazoEntrega(event.target.value)
+                                    setPrazoEntrega(
+                                        event.target.value
+                                    )
                                 }
                             />
                         </div>
 
                         <div className="campo-formulario">
-                            <label htmlFor="observacaoCotacao">Observação</label>
+                            <label htmlFor="observacaoCotacao">
+                                Observação
+                            </label>
+
                             <textarea
                                 id="observacaoCotacao"
                                 rows="3"
                                 placeholder="Informações adicionais..."
                                 value={observacao}
                                 onChange={(event) =>
-                                    setObservacao(event.target.value)
+                                    setObservacao(
+                                        event.target.value
+                                    )
                                 }
                             />
                         </div>
@@ -206,6 +274,7 @@ function ModalPainelSolicitacao({
                     </div>
 
                     <div className="modal-rodape">
+
                         <button
                             type="button"
                             className="btn-secundario"
@@ -214,9 +283,13 @@ function ModalPainelSolicitacao({
                             Cancelar
                         </button>
 
-                        <button type="submit" className="btn-confirmar">
+                        <button
+                            type="submit"
+                            className="btn-confirmar"
+                        >
                             Salvar cotação
                         </button>
+
                     </div>
 
                 </form>

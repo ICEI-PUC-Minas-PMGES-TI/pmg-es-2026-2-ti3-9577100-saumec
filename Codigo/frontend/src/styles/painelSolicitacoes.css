@@ -151,51 +151,72 @@ tbody tr:hover {
   background: #f5f5f5;
 }
 
-
 /* =========================================
    LARGURA DAS COLUNAS
 ========================================= */
 
 th:nth-child(1),
 td:nth-child(1) {
+
   width: 45px;
+
 }
 
 th:nth-child(2),
 td:nth-child(2) {
+
   width: 110px;
+
 }
 
 th:nth-child(3),
 td:nth-child(3) {
+
   width: 90px;
+
 }
 
 th:nth-child(4),
 td:nth-child(4) {
+
   width: 105px;
+
 }
 
 th:nth-child(5),
 td:nth-child(5) {
-  width: 75px;
+
+  width: 85px;
+
 }
 
 th:nth-child(6),
 td:nth-child(6) {
-  width: 75px;
+
+  width: 85px;
+
 }
 
 th:nth-child(7),
 td:nth-child(7) {
-  width: 130px;
+
+  width: 75px;
+
 }
 
 th:nth-child(8),
 td:nth-child(8) {
+
   width: 100px;
+
 }
 
+th:nth-child(9),
+td:nth-child(9) {
+
+  width: 120px;
+
+}
 
 /* =========================================
    STATUS

@@ -1,124 +1,318 @@
-/* Estilos da caixa de modal (components/Modal.jsx).
-   Servem para qualquer modal do sistema, entao evite mexer aqui
-   para ajustar uma tela especifica. */
 
-/* Fundo escuro que cobre a tela inteira. */
+
 .modal-fundo {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.4);
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.45);
 }
 
 /* Caixa branca do modal. */
+
 .modal-caixa {
-  width: 100%;
-  max-width: 560px;
-  max-height: 100%;
-  overflow-y: auto;
-  background: #ffffff;
-  border: 1px solid #bdbdbd;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    background: #ffffff;
+    border: 1px solid #c8c8c8;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
+/* Cabeçalho */
+
 .modal-topo {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px;
-  border-bottom: 1px solid #dddddd;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 16px;
+    padding: 16px 18px;
+
+    background: #f7f7f7;
+    border-bottom: 1px solid #d8d8d8;
 }
 
 .modal-topo h2 {
-  color: #222222;
-  font-size: 14px;
+    margin: 0;
+
+    color: #222222;
+    font-size: 15px;
+    font-weight: 600;
 }
 
 .modal-topo p {
-  margin-top: 3px;
-  color: #777777;
-  font-size: 10px;
+    margin-top: 4px;
+
+    color: #777777;
+    font-size: 11px;
 }
 
 .btn-fechar {
-  padding: 0 4px;
-  background: transparent;
-  border: 0;
-  color: #777777;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 24px;
+    height: 24px;
+
+    padding: 0;
+
+    background: transparent;
+    border: 1px solid transparent;
+
+    color: #777777;
+    font-size: 18px;
+    line-height: 1;
+
+    cursor: pointer;
 }
 
 .btn-fechar:hover {
-  color: #222222;
+    background: #eeeeee;
+    border-color: #d0d0d0;
+    color: #222222;
 }
+
+/* Corpo */
 
 .modal-corpo {
-  padding: 12px;
+    padding: 18px;
 }
 
-/* Linha de botoes no fim do modal. */
+/* Linha de botões no fim do modal. */
+
 .modal-rodape {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid #dddddd;
+    display: flex;
+    justify-content: flex-end;
+
+    gap: 8px;
+
+    margin-top: 18px;
+    padding-top: 14px;
+
+    border-top: 1px solid #dddddd;
 }
 
-/* Aviso cinza de destaque dentro do modal. */
+/* Aviso / destaque */
+
 .modal-aviso {
-  margin-bottom: 12px;
-  padding: 8px;
-  background: #f4f4f4;
-  border: 1px solid #dddddd;
-  color: #444444;
-  font-size: 11px;
+    margin-bottom: 16px;
+    padding: 10px 12px;
+
+    background: #f5f5f5;
+    border: 1px solid #dddddd;
+    border-left: 3px solid #777777;
+
+    color: #444444;
+    font-size: 11px;
+    line-height: 1.5;
 }
 
-/* Lista de "rotulo + valor" usada para exibir dados so de leitura. */
-.lista-detalhes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+.modal-aviso strong {
+    color: #222222;
 }
+
+/* Lista de informações */
+
+.lista-detalhes {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 0;
+
+    border: 1px solid #dddddd;
+}
+
+/* Cada informação */
 
 .detalhe {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    min-height: 55px;
+    padding: 9px 11px;
+
+    background: #ffffff;
+    border-right: 1px solid #dddddd;
+    border-bottom: 1px solid #dddddd;
+}
+
+.detalhe:nth-child(even) {
+    border-right: 0;
 }
 
 .detalhe strong {
-  color: #555555;
-  font-size: 10px;
+    color: #777777;
+
+    font-size: 9px;
+    font-weight: 600;
+
+    text-transform: uppercase;
 }
 
 .detalhe span {
-  color: #333333;
-  font-size: 11px;
+    color: #333333;
+
+    font-size: 11px;
+    line-height: 1.4;
 }
 
-/* Ocupa a linha inteira da lista. */
+/* Linhas que ocupam toda a largura */
+
 .detalhe-completo {
-  grid-column: 1 / -1;
+    grid-column: 1 / -1;
+
+    border-right: 0;
 }
+
+/* Último item não precisa de borda inferior */
+
+.detalhe:last-child {
+    border-bottom: 0;
+}
+
+/* Formulário de cotação */
+
+.formulario-coluna {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.campo-formulario {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.campo-formulario label {
+    color: #555555;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.campo-formulario input,
+.campo-formulario textarea {
+    width: 100%;
+
+    padding: 8px 9px;
+
+    background: #ffffff;
+    border: 1px solid #bdbdbd;
+
+    color: #333333;
+
+    font-family: inherit;
+    font-size: 11px;
+
+    box-sizing: border-box;
+}
+
+.campo-formulario input {
+    height: 32px;
+}
+
+.campo-formulario textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.campo-formulario input:focus,
+.campo-formulario textarea:focus {
+    outline: none;
+
+    border-color: #777777;
+    box-shadow: 0 0 0 1px #777777;
+}
+
+.campo-formulario input::placeholder,
+.campo-formulario textarea::placeholder {
+    color: #999999;
+}
+
+/* Botões */
+
+.btn-secundario,
+.btn-confirmar {
+    padding: 7px 12px;
+
+    border: 1px solid #aaaaaa;
+
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.btn-secundario {
+    background: #eeeeee;
+    color: #444444;
+}
+
+.btn-secundario:hover {
+    background: #e2e2e2;
+}
+
+.btn-confirmar {
+    background: #444444;
+    border-color: #444444;
+
+    color: #ffffff;
+}
+
+.btn-confirmar:hover {
+    background: #333333;
+    border-color: #333333;
+}
+
+/* Responsividade */
 
 @media (max-width: 640px) {
-  .lista-detalhes {
-    grid-template-columns: 1fr;
-  }
 
-  .modal-rodape {
-    flex-direction: column-reverse;
-  }
+    .modal-fundo {
+        padding: 10px;
+    }
+
+    .modal-caixa {
+        max-height: 95vh;
+    }
+
+    .modal-corpo {
+        padding: 14px;
+    }
+
+    .lista-detalhes {
+        grid-template-columns: 1fr;
+    }
+
+    .detalhe,
+    .detalhe:nth-child(even) {
+        border-right: 0;
+    }
+
+    .modal-rodape {
+        flex-direction: column-reverse;
+    }
+
+    .btn-secundario,
+    .btn-confirmar {
+        width: 100%;
+    }
 }
