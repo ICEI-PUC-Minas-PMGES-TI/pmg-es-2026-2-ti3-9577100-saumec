@@ -1,12 +1,14 @@
 package br.com.saumec.solicitacao;
 
+import br.com.saumec.usuario.Usuario;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import java.time.LocalDate;
-
 
 @Entity
 public class Solicitacao {
@@ -21,7 +23,9 @@ public class Solicitacao {
 
     private String categoria;
 
-    private String solicitante;
+    @ManyToOne
+    @JoinColumn(name = "solicitante_id", nullable = false)
+    private Usuario solicitante;
 
     private String setorProjeto;
 
@@ -78,11 +82,11 @@ public class Solicitacao {
         this.categoria = categoria;
     }
 
-    public String getSolicitante() {
+    public Usuario getSolicitante() {
         return solicitante;
     }
 
-    public void setSolicitante(String solicitante) {
+    public void setSolicitante(Usuario solicitante) {
         this.solicitante = solicitante;
     }
 
@@ -173,5 +177,4 @@ public class Solicitacao {
     public void setCotacao(Cotacao cotacao) {
         this.cotacao = cotacao;
     }
-
 }

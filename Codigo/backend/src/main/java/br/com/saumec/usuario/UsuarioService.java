@@ -96,6 +96,22 @@ public class UsuarioService {
                 ));
     }
 
+    public Usuario buscarPorToken(String token) {
+
+    if (token == null || token.isBlank()) {
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Token não informado"
+        );
+    }
+
+    return repository.findByToken(token)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Token inválido"
+            ));
+}
+
     public Usuario alterarSenha(Long id, String senhaAtual, String novaSenha) {
         Usuario usuario = buscarPorId(id);
 

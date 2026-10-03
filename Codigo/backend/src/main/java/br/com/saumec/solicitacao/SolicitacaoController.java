@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 
 @RestController
@@ -26,16 +27,29 @@ public class SolicitacaoController {
 
     @GetMapping
     public List<Solicitacao> listar(
+            @RequestHeader("Authorization") String authorization,
             @RequestParam(required = false) String pesquisa,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String prioridade,
             @RequestParam(required = false) String setorProjeto,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicial,
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dataInicial,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFinal) {
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate dataFinal) {
 
-        return service.listar(pesquisa, status, prioridade, setorProjeto, dataInicial, dataFinal);
+        String token = extrairToken(authorization);
+
+        return service.listar(
+                token,
+                pesquisa,
+                status,
+                prioridade,
+                setorProjeto,
+                dataInicial,
+                dataFinal
+        );
     }
 
     @GetMapping("/{id}")
@@ -44,8 +58,13 @@ public class SolicitacaoController {
     }
 
     @PostMapping
-    public Solicitacao criar(@RequestBody Solicitacao solicitacao) {
-        return service.criar(solicitacao);
+    public Solicitacao criar(
+            @RequestHeader("Authorization") String authorization,
+            @RequestBody Solicitacao solicitacao) {
+
+        String token = extrairToken(authorization);
+
+        return service.criar(token, solicitacao);
     }
 
     @PostMapping("/{id}/cotacoes")
@@ -53,8 +72,7 @@ public class SolicitacaoController {
         return service.cotar(id, cotacao);
     }
 
-    // Recebe um JSON simples: { "status": "Em analise" }
-    @PutMapping("/{id}/status")
+       @PutMapping("/{id}/status")
     public Solicitacao atualizarStatus(
             @PathVariable Long id,
             @RequestBody Map<String, String> corpo) {
@@ -62,4 +80,16 @@ public class SolicitacaoController {
         return service.atualizarStatus(id, corpo.get("status"));
     }
 
+    private String extrairToken(String authorization) {
+
+        if (authorization == null
+                || !authorization.startsWith("Bearer ")) {
+
+            throw new IllegalArgumentException(
+                    "Token de autenticação inválido."
+            );
+        }
+
+        return authorization.substring(7);
+    }
 }
