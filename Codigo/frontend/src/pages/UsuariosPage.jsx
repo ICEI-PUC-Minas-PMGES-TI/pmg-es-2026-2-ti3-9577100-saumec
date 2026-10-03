@@ -1,11 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
-import { atualizarUsuario, buscarTodosUsuarios, cadastrarUsuario } from '../services/solicitacoesApi';
+
+import {
+    atualizarUsuario,
+    buscarTodosUsuarios,
+    cadastrarUsuario,
+    buscarTodosGrupos,
+} from '../services/solicitacoesApi';
+
 import ModalEditarUsuario from '../components/modal/ModalEditarUsuario';
 import ModalNovoUsuario from '../components/modal/ModalNovoUsuario';
+
 import '../styles/usuariosPage.css';
 
 function UsuariosPage() {
     const [usuarios, setUsuarios] = useState([]);
+    const [grupos, setGrupos] = useState([]);
+
     const [pesquisa, setPesquisa] = useState('');
     const [carregando, setCarregando] = useState(true);
 
@@ -14,6 +24,8 @@ function UsuariosPage() {
     const [modalNovoAberto, setModalNovoAberto] = useState(false);
 
     useEffect(() => {
+
+        // Busca todos os usuários
         buscarTodosUsuarios()
             .then((dados) => {
                 setUsuarios(dados);
@@ -24,11 +36,24 @@ function UsuariosPage() {
             .finally(() => {
                 setCarregando(false);
             });
+
+        // Busca todos os grupos cadastrados no backend
+        buscarTodosGrupos()
+            .then((dados) => {
+                setGrupos(dados);
+            })
+            .catch(() => {
+                alert('Não foi possível carregar os grupos.');
+            });
+
     }, []);
 
     const usuariosFiltrados = useMemo(() => {
         const termo = pesquisa.toLowerCase().trim();
-        if (!termo) return usuarios;
+
+        if (!termo) {
+            return usuarios;
+        }
 
         return usuarios.filter(
             (u) =>
@@ -43,48 +68,69 @@ function UsuariosPage() {
     async function handleCadastrarNovoUsuario(novoUsuario) {
         try {
             const usuarioCriado = await cadastrarUsuario(novoUsuario);
+
             // Atualiza a lista na tela imediatamente
             setUsuarios((prev) => [...prev, usuarioCriado]);
+
             setModalNovoAberto(false);
+
             alert('Usuário cadastrado com sucesso!');
+
         } catch (erro) {
+
             if (erro.response?.status === 409) {
                 alert('Este e-mail já está cadastrado.');
             } else {
                 alert('Não foi possível realizar o cadastro.');
             }
+
         }
     }
 
     async function handleSalvarEdicao(dadosAtualizados) {
         try {
-            const usuarioAtualizado = await atualizarUsuario(dadosAtualizados.id, {
-                nome: dadosAtualizados.nome,
-                email: dadosAtualizados.email,
-                ativo: dadosAtualizados.ativo,
-                grupo: { id: dadosAtualizados.grupoId },
-                senha: dadosAtualizados.novaSenha,
-            });
+
+            const usuarioAtualizado = await atualizarUsuario(
+                dadosAtualizados.id,
+                {
+                    nome: dadosAtualizados.nome,
+                    email: dadosAtualizados.email,
+                    ativo: dadosAtualizados.ativo,
+                    grupo: {
+                        id: dadosAtualizados.grupoId
+                    },
+                    senha: dadosAtualizados.novaSenha,
+                }
+            );
 
             // Atualiza a lista na tela com o que o backend salvou
             setUsuarios((prev) =>
-                prev.map((u) => (u.id === usuarioAtualizado.id ? usuarioAtualizado : u))
+                prev.map((u) =>
+                    u.id === usuarioAtualizado.id
+                        ? usuarioAtualizado
+                        : u
+                )
             );
 
             setUsuarioSelecionado(null);
+
         } catch (erro) {
+
             if (erro.response?.status === 409) {
                 alert('Este e-mail já está cadastrado.');
             } else {
                 alert('Não foi possível salvar as alterações.');
             }
+
         }
     }
 
     // Baixa um arquivo CSV (abre no Excel) com os usuários exibidos na tabela
     function exportarUsuarios() {
+
         const linhas = [
             ['ID', 'Nome completo', 'E-mail', 'Grupo', 'Ativo'],
+
             ...usuariosFiltrados.map((u) => [
                 u.id,
                 u.nome,
@@ -96,16 +142,30 @@ function UsuariosPage() {
 
         const conteudo = linhas
             .map((linha) =>
-                linha.map((valor) => `"${String(valor ?? '').replace(/"/g, '""')}"`).join(';')
+                linha
+                    .map((valor) =>
+                        `"${String(valor ?? '').replace(/"/g, '""')}"`
+                    )
+                    .join(';')
             )
             .join('\n');
 
-        // O caractere BOM (código 0xFEFF) no início faz o Excel reconhecer os acentos
-        const arquivo = new Blob([String.fromCharCode(0xfeff) + conteudo], { type: 'text/csv;charset=utf-8' });
+        // O caractere BOM (código 0xFEFF)
+        // faz o Excel reconhecer os acentos
+        const arquivo = new Blob(
+            [
+                String.fromCharCode(0xfeff) + conteudo
+            ],
+            {
+                type: 'text/csv;charset=utf-8'
+            }
+        );
+
         const link = document.createElement('a');
 
         link.href = URL.createObjectURL(arquivo);
         link.download = 'usuarios.csv';
+
         link.click();
 
         URL.revokeObjectURL(link.href);
@@ -113,13 +173,16 @@ function UsuariosPage() {
 
     return (
         <section className="painel-principal">
+
             <div className="titulo-pagina">
                 <h1>Gerenciamento de Usuários</h1>
             </div>
 
             <div className="barra-acoes-usuarios">
+
                 <div className="busca-box">
                     <label>BUSCA RÁPIDA</label>
+
                     <input
                         type="text"
                         placeholder="Buscar por ID, Nome, E-mail ou Grupo..."
@@ -129,27 +192,31 @@ function UsuariosPage() {
                 </div>
 
                 <div className="botoes-topo">
-                    <button 
-                        type="button" 
+
+                    <button
+                        type="button"
                         className="btn-secundario"
                         onClick={exportarUsuarios}
                     >
                         Exportar CSV
                     </button>
-                    
-                    {/* ABRIR POPUP DE NOVO USUÁRIO */}
-                    <button 
-                        type="button" 
+
+                    <button
+                        type="button"
                         className="btn-confirmar"
                         onClick={() => setModalNovoAberto(true)}
                     >
                         + Novo Usuário
                     </button>
+
                 </div>
+
             </div>
 
             <div className="table-container">
+
                 <table className="tabela-usuarios">
+
                     <thead>
                         <tr>
                             <th>Ações</th>
@@ -158,73 +225,154 @@ function UsuariosPage() {
                             <th>E-mail</th>
                             <th>Grupo</th>
                             <th>Ativo</th>
-                            <th style={{ textAlign: 'center' }}>Status</th>
+                            <th style={{ textAlign: 'center' }}>
+                                Status
+                            </th>
                         </tr>
                     </thead>
+
                     <tbody>
+
                         {carregando ? (
+
                             <tr>
-                                <td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>
+                                <td
+                                    colSpan="7"
+                                    style={{
+                                        textAlign: 'center',
+                                        padding: '20px'
+                                    }}
+                                >
                                     Carregando usuários...
                                 </td>
                             </tr>
+
                         ) : usuariosFiltrados.length === 0 ? (
+
                             <tr>
-                                <td colSpan="7" style={{ textAlign: 'center', padding: '20px' }}>
+                                <td
+                                    colSpan="7"
+                                    style={{
+                                        textAlign: 'center',
+                                        padding: '20px'
+                                    }}
+                                >
                                     Nenhum usuário encontrado.
                                 </td>
                             </tr>
+
                         ) : (
+
                             usuariosFiltrados.map((u) => (
+
                                 <tr key={u.id}>
+
                                     <td>
+
                                         <button
                                             type="button"
                                             className="btn-view"
-                                            onClick={() => setUsuarioSelecionado(u)}
+                                            onClick={() =>
+                                                setUsuarioSelecionado(u)
+                                            }
                                         >
                                             Editar
                                         </button>
+
                                     </td>
-                                    <td>#{u.id}</td>
-                                    <td><strong>{u.nome || 'Sem Nome'}</strong></td>
-                                    <td>{u.email}</td>
-                                    <td>{u.grupo?.nome || 'Sem Grupo'}</td>
-                                    <td>{u.ativo ? 'Sim' : 'Não'}</td>
+
+                                    <td>
+                                        #{u.id}
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            {u.nome || 'Sem Nome'}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        {u.email}
+                                    </td>
+
+                                    <td>
+                                        {u.grupo?.nome || 'Sem Grupo'}
+                                    </td>
+
+                                    <td>
+                                        {u.ativo ? 'Sim' : 'Não'}
+                                    </td>
+
                                     <td style={{ textAlign: 'center' }}>
-                                        <span 
-                                            className={`indicador-status ${u.ativo ? 'ativo' : 'inativo'}`}
-                                            title={u.ativo ? 'Usuário Ativo' : 'Usuário Inativo'}
+
+                                        <span
+                                            className={`indicador-status ${
+                                                u.ativo
+                                                    ? 'ativo'
+                                                    : 'inativo'
+                                            }`}
+                                            title={
+                                                u.ativo
+                                                    ? 'Usuário Ativo'
+                                                    : 'Usuário Inativo'
+                                            }
                                         />
+
                                     </td>
+
                                 </tr>
+
                             ))
+
                         )}
+
                     </tbody>
+
                 </table>
+
             </div>
 
             <div className="rodape-tabela">
-                <span>Exibindo {usuariosFiltrados.length} usuários</span>
-                <span>● ativo ○ inativo</span>
+
+                <span>
+                    Exibindo {usuariosFiltrados.length} usuários
+                </span>
+
+                <span>
+                    ● ativo ○ inativo
+                </span>
+
             </div>
 
             {/* Modal para Editar Usuário Existente */}
             {usuarioSelecionado && (
+
                 <ModalEditarUsuario
                     usuario={usuarioSelecionado}
-                    fecharModal={() => setUsuarioSelecionado(null)}
+                    grupos={grupos}
+                    fecharModal={() =>
+                        setUsuarioSelecionado(null)
+                    }
                     salvarUsuario={handleSalvarEdicao}
                 />
+
             )}
 
             {/* Modal para Cadastrar Novo Usuário */}
             {modalNovoAberto && (
+
                 <ModalNovoUsuario
-                    fecharModal={() => setModalNovoAberto(false)}
-                    salvarNovoUsuario={handleCadastrarNovoUsuario}
+                    grupos={grupos}
+                    fecharModal={() =>
+                        setModalNovoAberto(false)
+                    }
+                    salvarNovoUsuario={
+                        handleCadastrarNovoUsuario
+                    }
                 />
+
             )}
+
         </section>
     );
 }

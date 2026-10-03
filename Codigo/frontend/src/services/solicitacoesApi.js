@@ -67,6 +67,11 @@ export async function criarCotacao(idSolicitacao, dados) {
     return response.data;
 }
 
+export async function buscarTodosGrupos() {
+    const resposta = await api.get('/grupos');
+    return resposta.data;
+}
+
 export async function buscarOrcamentosAprovados() {
     const response = await api.get('/compras/orcamentos-aprovados');
     return response.data;
