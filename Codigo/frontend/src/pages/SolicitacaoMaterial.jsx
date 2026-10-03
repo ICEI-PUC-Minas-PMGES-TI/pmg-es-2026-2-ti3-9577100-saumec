@@ -68,9 +68,6 @@ function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
             descricao: dados.justificativa,
             observacao: dados.observacoes,
             quantidade: Number(dados.quantidade),
-            status: 'Pendente',
-            solicitante: 'João Silva',
-            dataSolicitacao: new Date().toISOString().slice(0, 10),
             anexo: dados.anexo?.name || null,
         };
 

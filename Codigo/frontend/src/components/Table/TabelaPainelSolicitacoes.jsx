@@ -85,7 +85,7 @@ function TabelaPainelSolicitacoes({
                                 </td>
 
                                 <td>
-                                    {solicitacao.solicitante}
+                                    {solicitacao.solicitante?.nome}
                                 </td>
 
                                 <td>

@@ -1,5 +1,8 @@
 package br.com.saumec.solicitacao;
 
+import br.com.saumec.usuario.Usuario;
+import br.com.saumec.usuario.UsuarioService;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,60 +12,92 @@ import org.springframework.stereotype.Service;
 @Service
 public class SolicitacaoService {
 
-    private final SolicitacaoRepository repository;
+private final SolicitacaoRepository repository;
+private final UsuarioService usuarioService;
 
-    public SolicitacaoService(SolicitacaoRepository repository) {
+    public SolicitacaoService(
+            SolicitacaoRepository repository,
+            UsuarioService usuarioService) {
+
         this.repository = repository;
+        this.usuarioService = usuarioService;
     }
 
     public List<Solicitacao> listar(
-            String pesquisa,
-            String status,
-            String prioridade,
-            String setorProjeto,
-            LocalDate dataInicial,
-            LocalDate dataFinal) {
+        String token,
+        String pesquisa,
+        String status,
+        String prioridade,
+        String setorProjeto,
+        LocalDate dataInicial,
+        LocalDate dataFinal) {
 
-        List<Solicitacao> encontradas = new ArrayList<>();
+    Usuario usuarioLogado =
+            usuarioService.buscarPorToken(token);
 
-        for (Solicitacao solicitacao : repository.findAll()) {
+    List<Solicitacao> solicitacoes;
 
-            if (!combinaComPesquisa(solicitacao, pesquisa)) {
-                continue;
-            }
+   if (usuarioLogado.getGrupo() != null
+        && ("Comprador".equals(usuarioLogado.getGrupo().getNome())
+        || "Administrador".equals(usuarioLogado.getGrupo().getNome()))) {
+        solicitacoes = repository.findAll();
 
-            if (preenchido(status) && !status.equals(solicitacao.getStatus())) {
-                continue;
-            }
+    } else {
 
-            if (preenchido(prioridade) && !prioridade.equals(solicitacao.getPrioridade())) {
-                continue;
-            }
+        solicitacoes =
+                repository.findBySolicitanteId(
+                        usuarioLogado.getId()
+                );
+    }
 
-            if (preenchido(setorProjeto) && !setorProjeto.equals(solicitacao.getSetorProjeto())) {
-                continue;
-            }
+    List<Solicitacao> encontradas = new ArrayList<>();
 
-            LocalDate dataDaSolicitacao = solicitacao.getDataSolicitacao();
+    for (Solicitacao solicitacao : solicitacoes) {
 
-            if (dataInicial != null
-                    && (dataDaSolicitacao == null || dataDaSolicitacao.isBefore(dataInicial))) {
-                continue;
-            }
-
-            if (dataFinal != null
-                    && (dataDaSolicitacao == null || dataDaSolicitacao.isAfter(dataFinal))) {
-                continue;
-            }
-
-            encontradas.add(solicitacao);
+        if (!combinaComPesquisa(solicitacao, pesquisa)) {
+            continue;
         }
 
-        // As mais novas aparecem primeiro, como no painel.
-        encontradas.sort((uma, outra) -> outra.getId().compareTo(uma.getId()));
+        if (preenchido(status)
+                && !status.equals(solicitacao.getStatus())) {
+            continue;
+        }
 
-        return encontradas;
+        if (preenchido(prioridade)
+                && !prioridade.equals(solicitacao.getPrioridade())) {
+            continue;
+        }
+
+        if (preenchido(setorProjeto)
+                && !setorProjeto.equals(solicitacao.getSetorProjeto())) {
+            continue;
+        }
+
+        LocalDate dataDaSolicitacao =
+                solicitacao.getDataSolicitacao();
+
+        if (dataInicial != null
+                && (dataDaSolicitacao == null
+                || dataDaSolicitacao.isBefore(dataInicial))) {
+            continue;
+        }
+
+        if (dataFinal != null
+                && (dataDaSolicitacao == null
+                || dataDaSolicitacao.isAfter(dataFinal))) {
+            continue;
+        }
+
+        encontradas.add(solicitacao);
     }
+
+    encontradas.sort(
+            (uma, outra) ->
+                    outra.getId().compareTo(uma.getId())
+    );
+
+    return encontradas;
+}
 
     public Solicitacao buscarPorId(Long id) {
         return repository.findById(id)
@@ -71,7 +106,12 @@ public class SolicitacaoService {
     }
 
 
-    public Solicitacao criar(Solicitacao solicitacao) {
+    public Solicitacao criar(
+            String token,
+            Solicitacao solicitacao) {
+
+        Usuario usuarioLogado =
+                usuarioService.buscarPorToken(token);
 
         exigir(solicitacao.getMaterial(), "material");
         exigir(solicitacao.getCategoria(), "categoria");
@@ -80,25 +120,33 @@ public class SolicitacaoService {
         exigir(solicitacao.getPrioridade(), "prioridade");
         exigir(solicitacao.getJustificativa(), "justificativa");
 
-        if (solicitacao.getQuantidade() == null || solicitacao.getQuantidade() <= 0) {
-            throw new IllegalArgumentException("Informe uma quantidade maior que zero.");
+        if (solicitacao.getQuantidade() == null
+                || solicitacao.getQuantidade() <= 0) {
+
+            throw new IllegalArgumentException(
+                    "Informe uma quantidade maior que zero."
+            );
         }
 
         if (solicitacao.getDataNecessidade() == null) {
-            throw new IllegalArgumentException("O campo data de necessidade e obrigatorio.");
+            throw new IllegalArgumentException(
+                    "O campo data de necessidade e obrigatorio."
+            );
         }
 
         solicitacao.setId(null);
+
+        // O usuário vem do token, e não do frontend.
+        solicitacao.setSolicitante(usuarioLogado);
+
         solicitacao.setStatus("Pendente");
         solicitacao.setDataSolicitacao(LocalDate.now());
         solicitacao.setCotacao(null);
 
         if (!preenchido(solicitacao.getDescricao())) {
-            solicitacao.setDescricao(solicitacao.getJustificativa());
-        }
-
-        if (!preenchido(solicitacao.getSolicitante())) {
-            solicitacao.setSolicitante("Nao informado");
+            solicitacao.setDescricao(
+                    solicitacao.getJustificativa()
+            );
         }
 
         return repository.save(solicitacao);
@@ -138,17 +186,25 @@ public class SolicitacaoService {
     }
 
 
-    private boolean combinaComPesquisa(Solicitacao solicitacao, String pesquisa) {
+    private boolean combinaComPesquisa(
+        Solicitacao solicitacao,
+        String pesquisa) {
 
-        if (!preenchido(pesquisa)) {
-            return true;
-        }
+    if (!preenchido(pesquisa)) {
+        return true;
+    }
 
-        String texto = pesquisa.toLowerCase().trim();
+    String texto = pesquisa.toLowerCase().trim();
 
-        return String.valueOf(solicitacao.getId()).contains(texto)
-                || textoSeguro(solicitacao.getMaterial()).contains(texto)
-                || textoSeguro(solicitacao.getSolicitante()).contains(texto);
+    return String.valueOf(solicitacao.getId())
+            .contains(texto)
+
+            || textoSeguro(solicitacao.getMaterial())
+                    .contains(texto)
+
+            || textoSeguro(
+                    solicitacao.getSolicitante().getNome()
+            ).contains(texto);
     }
 
     private String textoSeguro(String texto) {

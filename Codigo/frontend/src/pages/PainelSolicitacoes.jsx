@@ -40,7 +40,7 @@ function PainelSolicitacoes({
                 solicitacao.material
                     .toLowerCase()
                     .includes(pesquisa) ||
-                solicitacao.solicitante
+                solicitacao.solicitante?.nome
                     .toLowerCase()
                     .includes(pesquisa);
 
