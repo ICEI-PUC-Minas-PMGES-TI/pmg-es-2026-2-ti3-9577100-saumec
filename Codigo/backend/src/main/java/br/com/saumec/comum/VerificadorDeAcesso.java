@@ -91,6 +91,16 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             );
         }
 
+        if (caminho.startsWith("/api/estoque")
+                && !grupo.equals("Comprador")
+                && !grupo.equals("Almoxarifado")
+                && !grupo.equals("Administrador")) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Apenas Compras, Almoxarifado e Administrador podem consultar o estoque."
+            );
+        }
+
         return true;
     }
 
