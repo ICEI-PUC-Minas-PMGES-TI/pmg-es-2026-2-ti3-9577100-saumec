@@ -28,7 +28,7 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     Solicitações
                 </button>
 
-                {ehFuncionario && (
+                {(ehFuncionario || ehAdministrador) && (
                     <button
                         type="button"
                         className={
@@ -50,7 +50,7 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     Catálogo de materiais
                 </button>
 
-                {ehComprador && (
+                {(ehComprador || ehAdministrador) && (
                     <>
                         <button
                             type="button"
@@ -78,7 +78,17 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     </>
                 )}
 
-                {ehAlmoxarifado && (
+                {(ehComprador || ehAlmoxarifado || ehAdministrador) && (
+                    <button
+                        type="button"
+                        className={paginaAtual === 'estoque' ? 'active' : ''}
+                        onClick={() => onNavegar('estoque')}
+                    >
+                        Estoque
+                    </button>
+                )}
+
+                {(ehAlmoxarifado || ehAdministrador) && (
                     <button
                         type="button"
                         className={

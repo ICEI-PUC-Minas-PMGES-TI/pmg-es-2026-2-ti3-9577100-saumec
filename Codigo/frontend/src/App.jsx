@@ -11,6 +11,7 @@ import UsuariosPage from './pages/UsuariosPage';
 import FornecedoresPage from './pages/FornecedoresPage';
 import CatalogoMateriaisPage from './pages/CatalogoMateriaisPage';
 import RecebimentoMateriaisPage from './pages/RecebimentoMateriaisPage';
+import EstoquePage from './pages/EstoquePage';
 import {
     obterPaginaInicial,
     usuarioPodeAcessar
@@ -184,6 +185,8 @@ function App() {
     <CatalogoMateriaisPage />
 ) : paginaRenderizada === 'recebimento-materiais' ? (
     <RecebimentoMateriaisPage />
+) : paginaRenderizada === 'estoque' ? (
+    <EstoquePage />
 ) : paginaRenderizada === 'usuarios' ? (
     <UsuariosPage />
 ) : (
