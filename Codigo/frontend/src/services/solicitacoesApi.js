@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Endereço da API Java.
 const api = axios.create({
-    baseURL: 'http://localhost:8080/api',
+    baseURL: '/api',
     timeout: 3000,
     headers: {
         'Content-Type': 'application/json',
