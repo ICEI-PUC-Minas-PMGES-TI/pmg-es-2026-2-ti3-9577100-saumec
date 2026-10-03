@@ -1,0 +1,112 @@
+.formulario-login {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 22px;
+}
+
+.campo-formulario {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+.campo-formulario label {
+    color: #30434d;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.campo-formulario input {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 13px 15px;
+
+    border: 1px solid #d9e2e5;
+    border-radius: 9px;
+
+    outline: none;
+
+    color: #253842;
+    background: #ffffff;
+
+    font-size: 14px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.campo-formulario input::placeholder {
+    color: #a5b0b5;
+}
+
+.campo-formulario input:focus {
+    border-color: #1f3c88;
+
+    box-shadow: 0 0 0 3px rgba(21, 156, 156, 0.10);
+}
+
+.mensagem-erro {
+    margin-top: -8px;
+
+    color: #c0392b;
+
+    font-size: 13px;
+}
+
+.botao-primario {
+    width: 100%;
+
+    margin-top: 2px;
+
+    padding: 13px 18px;
+
+    border: none;
+    border-radius: 9px;
+
+    color: #ffffff;
+    background: #1f3c88;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.1s ease;
+}
+
+.botao-primario:hover {
+    background: #1f3c81;
+}
+
+.botao-primario:active {
+    transform: translateY(1px);
+}
+
+.link-auth {
+    align-self: center;
+
+    padding: 0;
+
+    border: none;
+
+    color: #168d8d;
+    background: transparent;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+.link-auth:hover {
+    text-decoration: underline;
+}

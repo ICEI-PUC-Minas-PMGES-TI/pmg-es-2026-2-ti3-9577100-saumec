@@ -3,7 +3,6 @@ function FormularioLogin({
     erro,
     atualizarCampo,
     submeter,
-    irParaCadastro,
     irParaRecuperarSenha,
 }) {
     function aoAlterarCampo(evento) {
@@ -26,6 +25,7 @@ function FormularioLogin({
 
             <div className="campo-formulario">
                 <label htmlFor="login-email">E-MAIL</label>
+
                 <input
                     id="login-email"
                     name="email"
@@ -39,6 +39,7 @@ function FormularioLogin({
 
             <div className="campo-formulario">
                 <label htmlFor="login-senha">SENHA</label>
+
                 <input
                     id="login-senha"
                     name="senha"
@@ -51,14 +52,19 @@ function FormularioLogin({
             </div>
 
             {erro && (
-                <span className="mensagem-erro">{erro}</span>
+                <span className="mensagem-erro">
+                    {erro}
+                </span>
             )}
 
-            <button type="submit" className="botao-primario">
+            <button
+                type="submit"
+                className="botao-primario"
+            >
                 Entrar
             </button>
 
-            <div className="links-auth">
+            {/* <div className="links-auth">
                 <button
                     type="button"
                     className="link-auth"
@@ -66,15 +72,7 @@ function FormularioLogin({
                 >
                     Esqueci minha senha
                 </button>
-
-                <button
-                    type="button"
-                    className="link-auth"
-                    onClick={irParaCadastro}
-                >
-                    Criar conta
-                </button>
-            </div>
+            </div> */}
 
         </form>
     );
