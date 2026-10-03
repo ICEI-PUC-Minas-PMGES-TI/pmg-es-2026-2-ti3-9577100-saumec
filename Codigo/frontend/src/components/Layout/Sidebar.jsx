@@ -28,7 +28,7 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     Solicitações
                 </button>
 
-                {ehFuncionario && (
+                {(ehFuncionario || ehAdministrador) && (
                     <button
                         type="button"
                         className={
@@ -50,7 +50,7 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     Catálogo de materiais
                 </button>
 
-                {ehComprador && (
+                {(ehComprador || ehAdministrador) && (
                     <>
                         <button
                             type="button"
@@ -88,7 +88,7 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     </button>
                 )}
 
-                {ehAlmoxarifado && (
+                {(ehAlmoxarifado || ehAdministrador) && (
                     <button
                         type="button"
                         className={

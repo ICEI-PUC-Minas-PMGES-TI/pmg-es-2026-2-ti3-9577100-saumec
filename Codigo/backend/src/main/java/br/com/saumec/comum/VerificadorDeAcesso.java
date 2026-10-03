@@ -63,6 +63,11 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
 
         String grupo = usuario.getGrupo() == null ? "" : usuario.getGrupo().getNome();
 
+        // O Administrador pode usar todas as partes do sistema.
+        if (grupo.equals("Administrador")) {
+            return true;
+        }
+
         if (rotaDoAdministrador(caminho, metodo) && !grupo.equals("Administrador")) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
