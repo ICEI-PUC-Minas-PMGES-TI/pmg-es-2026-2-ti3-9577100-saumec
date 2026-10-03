@@ -4,6 +4,7 @@ import br.com.saumec.compra.Compra;
 import br.com.saumec.compra.CompraRepository;
 import br.com.saumec.estoque.EstoqueItem;
 import br.com.saumec.estoque.EstoqueItemRepository;
+import br.com.saumec.estoque.EstoqueService;
 import br.com.saumec.solicitacao.Solicitacao;
 import br.com.saumec.solicitacao.SolicitacaoRepository;
 
@@ -19,15 +20,18 @@ public class RecebimentoService {
     private final CompraRepository compraRepository;
     private final SolicitacaoRepository solicitacaoRepository;
     private final EstoqueItemRepository estoqueRepository;
+    private final EstoqueService estoqueService;
 
     public RecebimentoService(
             CompraRepository compraRepository,
             SolicitacaoRepository solicitacaoRepository,
-            EstoqueItemRepository estoqueRepository
+            EstoqueItemRepository estoqueRepository,
+            EstoqueService estoqueService
     ) {
         this.compraRepository = compraRepository;
         this.solicitacaoRepository = solicitacaoRepository;
         this.estoqueRepository = estoqueRepository;
+        this.estoqueService = estoqueService;
     }
 
     public List<Compra> listarPendentes() {
@@ -71,6 +75,11 @@ public class RecebimentoService {
         solicitacaoRepository.save(solicitacao);
 
         registrarEntradaEstoque(solicitacao, recebimento.getQuantidadeRecebida());
+
+        estoqueService.registrarEntrada(
+                solicitacao.getMaterial(),
+                recebimento.getQuantidadeRecebida(),
+                "Recebimento do pedido " + compra.getNumeroPedido());
 
         return compraRepository.save(compra);
     }

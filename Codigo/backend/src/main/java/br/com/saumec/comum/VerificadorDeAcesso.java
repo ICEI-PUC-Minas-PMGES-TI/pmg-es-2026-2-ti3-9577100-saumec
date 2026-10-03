@@ -63,6 +63,11 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
 
         String grupo = usuario.getGrupo() == null ? "" : usuario.getGrupo().getNome();
 
+        // O Administrador pode usar todas as partes do sistema.
+        if (grupo.equals("Administrador")) {
+            return true;
+        }
+
         if (rotaDoAdministrador(caminho, metodo) && !grupo.equals("Administrador")) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
@@ -88,6 +93,16 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Apenas o Almoxarifado pode usar esta funcao."
+            );
+        }
+
+        if (caminho.startsWith("/api/estoque")
+                && !grupo.equals("Comprador")
+                && !grupo.equals("Almoxarifado")
+                && !grupo.equals("Administrador")) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Apenas Compras, Almoxarifado e Administrador podem consultar o estoque."
             );
         }
 

@@ -1,0 +1,75 @@
+.busca-estoque .filtro {
+  max-width: 420px;
+}
+
+/* Largura das colunas da tabela de estoque */
+.tabela-estoque th:nth-child(1),
+.tabela-estoque td:nth-child(1) {
+  width: auto;
+}
+
+.tabela-estoque th:nth-child(2),
+.tabela-estoque td:nth-child(2) {
+  width: 130px;
+}
+
+.tabela-estoque th:nth-child(3),
+.tabela-estoque td:nth-child(3) {
+  width: 100px;
+}
+
+.tabela-estoque th:nth-child(4),
+.tabela-estoque td:nth-child(4) {
+  width: 110px;
+}
+
+.tabela-estoque th:nth-child(5),
+.tabela-estoque td:nth-child(5) {
+  width: 150px;
+}
+
+.tabela-estoque .coluna-numero {
+  text-align: right;
+}
+
+/* Cabecalho clicavel para ordenar a coluna */
+.btn-ordenar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-ordenar:hover {
+  text-decoration: underline;
+}
+
+.seta-ordenacao {
+  min-width: 8px;
+  font-size: 8px;
+}
+
+.saldo-positivo {
+  color: #222222;
+  font-weight: bold;
+}
+
+.saldo-zero {
+  color: #777777;
+}
+
+.estoque-aviso {
+  padding: 16px 7px;
+  color: #777777;
+  text-align: center;
+}
+
+.estoque-aviso .btn-secundario {
+  margin-left: 8px;
+}

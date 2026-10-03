@@ -115,6 +115,14 @@ export async function excluirMaterialCatalogo(id) {
     await api.delete(`/materiais/${id}`);
 }
 
+// Devolve só uma página: { itens, total, pagina, totalPaginas }.
+export async function buscarEstoque(parametros) {
+    const response = await api.get('/estoque', {
+        params: parametros,
+    });
+    return response.data;
+}
+
 export async function buscarComprasPendentesRecebimento() {
     const response = await api.get('/recebimentos/pendentes');
     return response.data;
