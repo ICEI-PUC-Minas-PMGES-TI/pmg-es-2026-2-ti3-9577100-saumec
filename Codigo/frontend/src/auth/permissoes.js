@@ -10,15 +10,18 @@ const paginasPorPerfil = {
         'cotacao',
         'compras',
         'fornecedores',
+        'estoque',
     ],
     Almoxarifado: [
         'painel',
         'catalogo-materiais',
+        'estoque',
         'recebimento-materiais',
     ],
     Administrador: [
         'painel',
         'catalogo-materiais',
+        'estoque',
         'usuarios',
     ],
 };
@@ -69,6 +72,10 @@ export const itensMenu = [
     {
         pagina: 'fornecedores',
         texto: 'Fornecedores',
+    },
+    {
+        pagina: 'estoque',
+        texto: 'Estoque',
     },
     {
         pagina: 'recebimento-materiais',

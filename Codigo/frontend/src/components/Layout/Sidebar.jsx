@@ -78,6 +78,16 @@ function Sidebar({ onNavegar, paginaAtual }) {
                     </>
                 )}
 
+                {(ehComprador || ehAlmoxarifado || ehAdministrador) && (
+                    <button
+                        type="button"
+                        className={paginaAtual === 'estoque' ? 'active' : ''}
+                        onClick={() => onNavegar('estoque')}
+                    >
+                        Estoque
+                    </button>
+                )}
+
                 {ehAlmoxarifado && (
                     <button
                         type="button"
