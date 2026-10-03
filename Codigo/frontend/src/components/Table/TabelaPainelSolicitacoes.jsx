@@ -2,6 +2,7 @@ function TabelaPainelSolicitacoes({
     solicitacoes,
     abrirModal,
     abrirPaginaCotacao,
+    podeCotar,
 }) {
     function formatarData(data) {
         if (!data) return '-';
@@ -45,7 +46,8 @@ function TabelaPainelSolicitacoes({
                         <th>Material</th>
                         <th>Solicitante</th>
                         <th>Projeto / Setor</th>
-                        <th>Data</th>
+                        <th>Solicitada em</th>
+                        <th>Necessária para</th>
                         <th>Prioridade</th>
                         <th>Status</th>
                         <th>Ações</th>
@@ -58,7 +60,7 @@ function TabelaPainelSolicitacoes({
 
                         <tr>
                             <td
-                                colSpan="8"
+                                colSpan="9"
                                 className="sem-resultados"
                             >
                                 Nenhuma solicitação encontrada.
@@ -95,6 +97,12 @@ function TabelaPainelSolicitacoes({
                                 <td>
                                     {formatarData(
                                         solicitacao.dataSolicitacao
+                                    )}
+                                </td>
+
+                                <td>
+                                    {formatarData(
+                                        solicitacao.dataNecessidade
                                     )}
                                 </td>
 
@@ -141,25 +149,27 @@ function TabelaPainelSolicitacoes({
                                         </button>
 
                                         {/* Abrir CotacaoPage */}
-                                        <button
-                                            type="button"
-                                            className="btn-quote"
-                                            onClick={() =>
-                                                abrirPaginaCotacao(
-                                                    solicitacao
-                                                )
-                                            }
-                                            disabled={
-                                                solicitacao.status ===
-                                                    'Finalizado' ||
-                                                solicitacao.status ===
-                                                    'Recebido' ||
-                                                solicitacao.status ===
-                                                    'Entregue'
-                                            }
-                                        >
-                                            Cotar
-                                        </button>
+                                        {podeCotar && (
+                                            <button
+                                                type="button"
+                                                className="btn-quote"
+                                                onClick={() =>
+                                                    abrirPaginaCotacao(
+                                                        solicitacao
+                                                    )
+                                                }
+                                                disabled={
+                                                    solicitacao.status ===
+                                                        'Finalizado' ||
+                                                    solicitacao.status ===
+                                                        'Recebido' ||
+                                                    solicitacao.status ===
+                                                        'Entregue'
+                                                }
+                                            >
+                                                Cotar
+                                            </button>
+                                        )}
 
                                     </div>
 
