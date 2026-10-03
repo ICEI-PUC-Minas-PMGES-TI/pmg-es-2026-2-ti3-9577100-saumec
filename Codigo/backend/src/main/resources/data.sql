@@ -61,3 +61,48 @@ ALTER TABLE fornecedor ALTER COLUMN id RESTART WITH 4;
 ALTER TABLE material_catalogo ALTER COLUMN id RESTART WITH 5;
 
 ALTER TABLE compra ALTER COLUMN id RESTART WITH 2;
+
+-- =====================================================================
+-- EXEMPLO T6 (Consulta de estoque) - dados de exemplo, podem ser apagados.
+-- Para remover: apague daqui ate o fim do arquivo.
+-- Materiais 5 a 13 e todas as movimentacoes marcadas com 'Exemplo T6'.
+-- Os materiais 1, 4 e 13 ficam sem movimentacao (saldo 0).
+-- =====================================================================
+INSERT INTO material_catalogo
+(id, nome, descricao, unidade_medida, categoria, ativo, observacao)
+VALUES
+(5, 'Cabo elétrico 2,5 mm²', 'Cabo elétrico flexível 2,5 mm² para circuitos de tomadas.', 'metros', 'Elétrica', TRUE, 'Exemplo T6'),
+(6, 'Disjuntor 40A', 'Disjuntor bipolar de 40 amperes.', 'unidades', 'Elétrica', TRUE, 'Exemplo T6'),
+(7, 'Lâmpada LED 20W', 'Lâmpada LED tubular de 20W.', 'unidades', 'Elétrica', TRUE, 'Exemplo T6'),
+(8, 'Tinta acrílica branca', 'Tinta acrílica branca para parede, lata de 18 L.', 'latas', 'Construção', TRUE, 'Exemplo T6'),
+(9, 'Tubo PVC 25 mm', 'Tubo de PVC soldável de 25 mm.', 'metros', 'Hidráulica', TRUE, 'Exemplo T6'),
+(10, 'Registro de esfera 3/4"', 'Registro de esfera em PVC de 3/4 de polegada.', 'unidades', 'Hidráulica', TRUE, 'Exemplo T6'),
+(11, 'Detergente industrial', 'Detergente neutro para limpeza industrial.', 'litros', 'Limpeza', TRUE, 'Exemplo T6'),
+(12, 'Óculos de segurança', 'Óculos de proteção com lente incolor.', 'unidades', 'EPI', TRUE, 'Exemplo T6'),
+(13, 'Chave combinada 13 mm', 'Chave combinada de 13 mm em aço cromo-vanádio.', 'unidades', 'Ferramentas', TRUE, 'Exemplo T6');
+
+INSERT INTO movimentacao_estoque
+(id, material_id, tipo, quantidade, data_movimentacao, observacao)
+VALUES
+(1, 2, 'Entrada', 20, '2026-09-20', 'Exemplo T6'),
+(2, 2, 'Baixa', 8, '2026-09-25', 'Exemplo T6'),
+(3, 3, 'Entrada', 30, '2026-09-15', 'Exemplo T6'),
+(4, 3, 'Baixa', 12, '2026-09-22', 'Exemplo T6'),
+(5, 5, 'Entrada', 150, '2026-09-12', 'Exemplo T6'),
+(6, 5, 'Baixa', 30, '2026-10-03', 'Exemplo T6'),
+(7, 6, 'Entrada', 10, '2026-09-10', 'Exemplo T6'),
+(8, 7, 'Entrada', 25, '2026-09-01', 'Exemplo T6'),
+(9, 7, 'Baixa', 17, '2026-09-05', 'Exemplo T6'),
+(10, 8, 'Entrada', 10, '2026-09-08', 'Exemplo T6'),
+(11, 8, 'Baixa', 6, '2026-09-15', 'Exemplo T6'),
+(12, 9, 'Entrada', 1500, '2026-09-10', 'Exemplo T6'),
+(13, 9, 'Baixa', 250, '2026-09-30', 'Exemplo T6'),
+(14, 10, 'Entrada', 5, '2026-09-18', 'Exemplo T6'),
+(15, 10, 'Baixa', 5, '2026-09-28', 'Exemplo T6'),
+(16, 11, 'Entrada', 40, '2026-09-20', 'Exemplo T6'),
+(17, 12, 'Entrada', 24, '2026-09-14', 'Exemplo T6'),
+(18, 12, 'Baixa', 4, '2026-09-29', 'Exemplo T6');
+
+ALTER TABLE material_catalogo ALTER COLUMN id RESTART WITH 14;
+
+ALTER TABLE movimentacao_estoque ALTER COLUMN id RESTART WITH 19;
