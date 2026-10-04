@@ -8,6 +8,7 @@ function PainelSolicitacoes({
     solicitacoes,
     salvarCotacao,
     abrirPaginaCotacao,
+    abrirPaginaCompra,
 }) {
     const [filtros, setFiltros] = useState({
         pesquisa: '',
@@ -28,8 +29,8 @@ function PainelSolicitacoes({
     const usuarioLogado = JSON.parse(localStorage.getItem('usuario'));
 
     const podeCotar =
-    usuarioLogado?.grupo?.nome === 'Comprador' ||
-    usuarioLogado?.grupo?.nome === 'Administrador';
+        usuarioLogado?.grupo?.nome === 'Comprador' ||
+        usuarioLogado?.grupo?.nome === 'Administrador';
 
     const itensPorPagina = 6;
 
@@ -156,7 +157,9 @@ function PainelSolicitacoes({
                     abrirPaginaCotacao={
                         abrirPaginaCotacao
                     }
+                    abrirPaginaCompra={abrirPaginaCompra}
                     podeCotar={podeCotar}
+                    podeRegistrarCompra={podeCotar}
                 />
 
                 <div className="rodape-tabela">
