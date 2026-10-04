@@ -69,6 +69,16 @@ VALUES
  'Pendente', '2026-09-12',
  'Material necessário para a reforma.');
 
+INSERT INTO solicitacao
+(id, material, descricao, categoria, solicitante_id, setor_projeto,
+ quantidade, unidade, prioridade, status, data_solicitacao, observacao,
+ fornecedor, valor, prazo_entrega, condicao_pagamento, data_aprovacao)
+VALUES
+(24, 'Item de teste', 'Solicitação aprovada para testar o registro de compra.',
+ 'Geral', 2, 'Teste', 1, 'unidade', 'Média',
+ 'Aprovado', '2026-09-20', '', 'Fornecedor de teste', 10.00, 5,
+ 'À vista', '2026-09-26');
+
 
 INSERT INTO fornecedor
 (id, nome, cnpj, telefone, email, categoria, ativo, observacao)

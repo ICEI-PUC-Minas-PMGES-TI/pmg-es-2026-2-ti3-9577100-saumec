@@ -1,6 +1,26 @@
 // Dados simulados enquanto o backend Java não está conectado.
 export const dadosPainelSolicitacoes = [
     {
+        id: 24,
+        material: 'Item de teste',
+        descricao: 'Solicitação aprovada para testar o registro de compra.',
+        solicitante: { nome: 'João Silva' },
+        setorProjeto: 'Teste',
+        dataSolicitacao: '2026-09-20',
+        prioridade: 'Média',
+        status: 'Aprovado',
+        quantidade: 1,
+        unidade: 'unidade',
+        observacao: '',
+        cotacao: {
+            fornecedor: 'Fornecedor de teste',
+            valor: 10,
+            prazoEntrega: 5,
+            condicaoPagamento: 'À vista',
+            dataAprovacao: '2026-09-26',
+        },
+    },
+    {
         id: 23,
         material: 'Cabo elétrico',
         descricao: 'Cabo elétrico flexível 2,5 mm²',
