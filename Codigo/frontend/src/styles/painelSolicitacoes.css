@@ -251,6 +251,12 @@ td:nth-child(9) {
   color: #25608a;
 }
 
+.status.aprovado {
+  background: #d9ead3;
+
+  color: #38761d;
+}
+
 .status.aguardando-aprovacao {
   background: #fce4d6;
 
@@ -307,10 +313,12 @@ td:nth-child(9) {
   display: flex;
 
   gap: 4px;
+  flex-wrap: wrap;
 }
 
 .btn-view,
-.btn-quote {
+.btn-quote,
+.btn-purchase {
   padding: 5px 9px;
 
   border: 1px solid #aaaaaa;
@@ -327,6 +335,18 @@ td:nth-child(9) {
 .btn-view:hover,
 .btn-quote:hover {
   background: #dcdcdc;
+}
+
+.btn-purchase {
+  background: #000000;
+
+  border-color: #000000;
+
+  color: #ffffff;
+}
+
+.btn-purchase:hover {
+  background: #333333;
 }
 
 .btn-quote {

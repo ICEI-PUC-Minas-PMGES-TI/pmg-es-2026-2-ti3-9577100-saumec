@@ -2,7 +2,9 @@ function TabelaPainelSolicitacoes({
     solicitacoes,
     abrirModal,
     abrirPaginaCotacao,
+    abrirPaginaCompra,
     podeCotar,
+    podeRegistrarCompra,
 }) {
     function formatarData(data) {
         if (!data) return '-';
@@ -18,6 +20,7 @@ function TabelaPainelSolicitacoes({
             'Em análise': 'em-analise',
             Cotado: 'cotado',
             'Aguardando aprovação': 'aguardando-aprovacao',
+            Aprovado: 'aprovado',
             'Compra realizada': 'compra-realizada',
             Recebido: 'recebido',
             Entregue: 'entregue',
@@ -170,6 +173,21 @@ function TabelaPainelSolicitacoes({
                                                 Cotar
                                             </button>
                                         )}
+
+                                        {podeRegistrarCompra &&
+                                            solicitacao.status === 'Aprovado' && (
+                                                <button
+                                                    type="button"
+                                                    className="btn-purchase"
+                                                    onClick={() =>
+                                                        abrirPaginaCompra?.(
+                                                            solicitacao
+                                                        )
+                                                    }
+                                                >
+                                                    Registrar Compra
+                                                </button>
+                                            )}
 
                                     </div>
 
