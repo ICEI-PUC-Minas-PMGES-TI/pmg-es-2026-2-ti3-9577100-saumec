@@ -1,76 +1,306 @@
 .recebimento-page {
-    color: #222222;
+    width: 100%;
+    min-height: calc(100vh - 100px);
+    padding: 22px;
+    border-radius: 10px;
+    background:
+        linear-gradient(135deg, rgba(31, 60, 122, 0.08), rgba(239, 125, 0, 0.05)),
+        #f6f8fb;
+    color: #172b4d;
+}
+
+.recebimento-page .quote-header {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-height: 126px;
+    margin-bottom: 18px;
+    padding: 28px 30px;
+    overflow: hidden;
+    border-radius: 10px;
+    background:
+        radial-gradient(circle at 88% 18%, rgba(102, 210, 203, 0.24), transparent 28%),
+        linear-gradient(145deg, #162d62 0%, #1f3c7a 58%, #142957 100%);
+    box-shadow: 0 18px 36px rgba(31, 60, 122, 0.18);
+    color: #ffffff;
+}
+
+.recebimento-page .quote-header::before {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 0.7px, transparent 0.7px);
+    background-size: 22px 22px;
+    content: "";
+    opacity: 0.18;
+    pointer-events: none;
+}
+
+.recebimento-page .quote-header::after {
+    position: absolute;
+    right: 30px;
+    bottom: 24px;
+    width: 86px;
+    height: 5px;
+    border-radius: 999px;
+    background: #EF7D00;
+    content: "";
+    box-shadow: 0 0 0 6px rgba(239, 125, 0, 0.12);
+}
+
+.recebimento-page .quote-header > div {
+    position: relative;
+    z-index: 1;
+}
+
+.recebimento-page .quote-page-label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 12px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.recebimento-page .quote-page-label::before {
+    width: 28px;
+    height: 2px;
+    background: #EF7D00;
+    content: "";
+}
+
+.recebimento-page .quote-header h1 {
+    max-width: 620px;
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 700;
+    line-height: 1.08;
 }
 
 .recebimento-grid {
     display: grid;
-    grid-template-columns: 1fr minmax(320px, 420px);
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
     gap: 18px;
     align-items: start;
 }
 
+.recebimento-page .quote-section {
+    overflow: hidden;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 14px 34px rgba(31, 60, 122, 0.1);
+}
+
+.recebimento-page .quote-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 18px;
+    border-bottom: 1px solid #e4e9ef;
+    background: linear-gradient(90deg, #ffffff 0%, #f2f6fb 100%);
+    color: #1f3c7a;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.recebimento-page .quote-section-title::before {
+    width: 6px;
+    height: 24px;
+    border-radius: 999px;
+    background: #EF7D00;
+    content: "";
+}
+
 .recebimento-lista-topo {
-    padding: 12px;
-    border-bottom: 1px solid #c9c9c9;
+    padding: 16px 18px;
+    border-bottom: 1px solid #e4e9ef;
+    background: #f8fafc;
+}
+
+.recebimento-lista-topo .busca-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.recebimento-lista-topo label,
+.recebimento-page .quote-field label {
+    color: #526174;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.recebimento-lista-topo input,
+.recebimento-page .quote-field input,
+.recebimento-page .quote-field textarea {
+    width: 100%;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    outline: none;
+    padding: 11px 12px;
+    background: #ffffff;
+    color: #25364a;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.recebimento-lista-topo input:focus,
+.recebimento-page .quote-field input:focus,
+.recebimento-page .quote-field textarea:focus {
+    border-color: #1f3c7a;
+    box-shadow: 0 0 0 3px rgba(31, 60, 122, 0.11), inset 4px 0 0 #EF7D00;
+}
+
+.recebimento-page .quote-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.recebimento-page .quote-field textarea {
+    resize: vertical;
+}
+
+.recebimento-page .quote-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.recebimento-page .quote-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.recebimento-page .quote-table th,
+.recebimento-page .quote-table td {
+    padding: 12px 13px;
+    border-bottom: 1px solid #e4e9ef;
+    color: #25364a;
+    font-size: 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.recebimento-page .quote-table th {
+    background: #f2f6fb;
+    color: #1f3c7a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.recebimento-page .quote-table tbody tr {
+    transition: background 160ms ease;
+}
+
+.recebimento-page .quote-table tbody tr:hover {
+    background: #f7fbff;
+}
+
+.recebimento-page .quote-table tbody tr:hover td:first-child,
+.recebimento-linha-selecionada td:first-child {
+    box-shadow: inset 4px 0 0 #EF7D00;
 }
 
 .recebimento-table th:first-child,
 .recebimento-table td:first-child {
-    width: 90px;
+    width: 96px;
 }
 
-.recebimento-table td {
-    vertical-align: top;
+.recebimento-table th:nth-child(2),
+.recebimento-table td:nth-child(2),
+.recebimento-table th:nth-child(5),
+.recebimento-table td:nth-child(5),
+.recebimento-table th:nth-child(6),
+.recebimento-table td:nth-child(6) {
+    width: 126px;
 }
 
 .recebimento-descricao {
     display: block;
-    margin-top: 4px;
-    color: #666666;
+    margin-top: 5px;
+    color: #718096;
     white-space: normal;
+    line-height: 1.4;
 }
 
 .recebimento-linha-selecionada {
-    background: #f1f1f1;
+    background: #fff8f1;
 }
 
 .recebimento-empty {
-    padding: 20px !important;
+    padding: 26px !important;
     text-align: center !important;
-    color: #666666;
+    color: #718096 !important;
+}
+
+.recebimento-page .quote-form {
+    padding: 18px;
 }
 
 .recebimento-placeholder {
-    padding: 18px;
-    color: #666666;
-    font-size: 12px;
+    padding: 24px 18px;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.recebimento-placeholder::before {
+    display: block;
+    width: 44px;
+    height: 5px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    background: #EF7D00;
+    content: "";
 }
 
 .recebimento-resumo {
     display: grid;
-    grid-template-columns: 120px 1fr;
-    gap: 8px 12px;
-    padding: 12px;
-    border: 1px solid #d0d0d0;
-    background: #f7f7f7;
-    font-size: 12px;
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 10px 14px;
+    padding: 15px;
+    border: 1px solid #dce3eb;
+    border-left: 5px solid #EF7D00;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: 13px;
 }
 
 .recebimento-resumo span {
-    color: #666666;
+    color: #718096;
+    font-weight: 700;
+}
+
+.recebimento-resumo strong {
+    color: #1f3c7a;
+    font-weight: 800;
 }
 
 .recebimento-spaced-field {
-    margin-top: 15px;
+    margin-top: 16px;
 }
 
 .recebimento-alerta {
-    margin-top: 10px;
-    padding: 8px 10px;
-    border: 1px solid #c9b36b;
-    background: #fff8dc;
-    color: #5f4f14;
-    font-size: 12px;
+    margin-top: 12px;
+    padding: 12px 13px;
+    border: 1px solid rgba(239, 125, 0, 0.24);
+    border-left: 5px solid #EF7D00;
+    border-radius: 8px;
+    background: #fff8f1;
+    color: #6f3c00;
+    font-size: 13px;
+    font-weight: 700;
 }
 
 .recebimento-previa-status {
@@ -78,19 +308,113 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: 15px;
-    padding: 10px 12px;
-    border: 1px solid #d0d0d0;
-    background: #f7f7f7;
+    margin-top: 16px;
+    padding: 13px 14px;
+    border: 1px solid #dce3eb;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #526174;
     font-size: 12px;
+    font-weight: 800;
+}
+
+.recebimento-previa-status strong {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(25, 161, 161, 0.13);
+    color: #117574;
 }
 
 .recebimento-actions {
+    display: flex;
+    justify-content: flex-end;
     gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #e4e9ef;
+}
+
+.recebimento-page .quote-button {
+    min-height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 7px;
+    background: #1f3c7a;
+    box-shadow: 0 7px 14px rgba(31, 60, 122, 0.16);
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.recebimento-page .quote-button:hover {
+    transform: translateY(-1px);
+    background: #192f62;
+    box-shadow: 0 10px 18px rgba(31, 60, 122, 0.22);
+}
+
+.recebimento-page .quote-button-secondary {
+    border: 1px solid #dce3eb;
+    background: #ffffff;
+    box-shadow: none;
+    color: #526174;
+}
+
+.recebimento-page .quote-button-secondary:hover {
+    background: #fff7ef;
+    border-color: rgba(239, 125, 0, 0.42);
+    color: #9a5200;
+    box-shadow: none;
+}
+
+.recebimento-page .quote-button-small {
+    min-height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
+}
+
+.mensagem-formulario {
+    margin-bottom: 16px;
+    padding: 13px 15px;
+    border: 1px solid rgba(239, 125, 0, 0.24);
+    border-left: 5px solid #EF7D00;
+    border-radius: 8px;
+    background: #fff8f1;
+    color: #6f3c00;
+    font-size: 13px;
+    font-weight: 700;
 }
 
 @media (max-width: 1100px) {
     .recebimento-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .recebimento-page {
+        padding: 14px;
+    }
+
+    .recebimento-page .quote-header {
+        min-height: 112px;
+        padding: 22px;
+    }
+
+    .recebimento-resumo {
+        grid-template-columns: 1fr;
+    }
+
+    .recebimento-actions {
+        flex-direction: column;
+    }
+
+    .recebimento-page .quote-button {
+        width: 100%;
     }
 }
