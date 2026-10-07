@@ -301,7 +301,7 @@ function CatalogoMateriaisPage({ usuario }) {
 
                         <div className="quote-form-row catalogo-form-row">
                             <div className="quote-field">
-                                <label htmlFor="unidadeMedida">Unidade de medida *</label>
+                                <label htmlFor="unidadeMedida">Unidade *</label>
                                 <select
                                     id="unidadeMedida"
                                     name="unidadeMedida"

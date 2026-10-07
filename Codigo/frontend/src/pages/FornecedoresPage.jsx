@@ -454,7 +454,7 @@ function FornecedoresPage() {
                                             <td>{fornecedor.cnpj}</td>
                                             <td>{fornecedor.categoria}</td>
                                             <td>
-                                                <span>{fornecedor.telefone || '-'}</span>
+                                                <span className="fornecedor-telefone">{fornecedor.telefone || '-'}</span>
                                                 <span className="fornecedor-email">
                                                     {fornecedor.email || '-'}
                                                 </span>

@@ -83,7 +83,7 @@
 
 .catalogo-grid {
     display: grid;
-    grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
     gap: 18px;
     align-items: start;
 }
@@ -258,12 +258,18 @@
 
 .catalogo-materiais-page .quote-table {
     width: 100%;
+    /* Abaixo desta largura a tabela rola na horizontal em vez de espremer as colunas. */
+    min-width: 720px;
     border-collapse: collapse;
     table-layout: fixed;
 }
 
 .catalogo-materiais-page .quote-table th,
 .catalogo-materiais-page .quote-table td {
+    /* A regra geral de .quote-table (cotacao.css) impede a quebra de linha;
+       com colunas de largura fixa o texto invadia a coluna ao lado. */
+    white-space: normal;
+    overflow-wrap: anywhere;
     padding: 12px 13px;
     border-bottom: 1px solid #e4e9ef;
     color: #25364a;
@@ -295,22 +301,32 @@
 
 .catalogo-table th:first-child,
 .catalogo-table td:first-child {
-    width: 132px;
+    width: 168px;
 }
 
 .catalogo-table th:nth-child(4),
 .catalogo-table td:nth-child(4),
-.catalogo-table th:nth-child(5),
-.catalogo-table td:nth-child(5),
 .catalogo-table th:nth-child(6),
 .catalogo-table td:nth-child(6) {
-    width: 102px;
+    width: 90px;
 }
 
+.catalogo-table th:nth-child(5),
+.catalogo-table td:nth-child(5) {
+    width: 104px;
+}
+
+/* A descrição é o texto mais longo: fica com a maior parte do espaço livre. */
+.catalogo-table th:nth-child(3),
+.catalogo-table td:nth-child(3) {
+    width: 34%;
+}
+
+/* Editar e Excluir lado a lado, sem empilhar. */
 .catalogo-table-actions {
     display: flex;
     gap: 7px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
 }
 
 .catalogo-descricao {
@@ -401,4 +417,37 @@
 /* Perfis que só consultam o catálogo (Funcionário): sem o formulário. */
 .catalogo-grid.catalogo-somente-consulta {
     grid-template-columns: 1fr;
+}
+
+/* Cabeçalhos e etiquetas curtas não quebram no meio da palavra. */
+.catalogo-materiais-page .quote-table th {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.catalogo-somente-consulta .catalogo-table th:first-child,
+.catalogo-somente-consulta .catalogo-table td:first-child,
+.catalogo-somente-consulta .catalogo-table th:nth-child(6),
+.catalogo-somente-consulta .catalogo-table td:nth-child(6) {
+    width: auto;
+}
+
+.catalogo-somente-consulta .catalogo-table th:nth-child(2),
+.catalogo-somente-consulta .catalogo-table td:nth-child(2) {
+    width: 40%;
+}
+
+.catalogo-somente-consulta .catalogo-table th:nth-child(3),
+.catalogo-somente-consulta .catalogo-table td:nth-child(3) {
+    width: 96px;
+}
+
+/* Unidade, categoria e status são curtos: não quebram no meio. */
+.catalogo-table td:nth-child(n+4) {
+    overflow-wrap: normal;
+}
+
+/* Campos lado a lado alinhados pela base, mesmo se um rótulo quebrar linha. */
+.catalogo-form-row {
+    align-items: end;
 }

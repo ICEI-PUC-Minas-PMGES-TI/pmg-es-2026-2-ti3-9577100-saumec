@@ -83,7 +83,7 @@
 
 .fornecedores-grid {
     display: grid;
-    grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
     gap: 18px;
     align-items: start;
 }
@@ -255,12 +255,18 @@
 
 .fornecedores-page .quote-table {
     width: 100%;
+    /* Abaixo desta largura a tabela rola na horizontal em vez de espremer as colunas. */
+    min-width: 760px;
     border-collapse: collapse;
     table-layout: fixed;
 }
 
 .fornecedores-page .quote-table th,
 .fornecedores-page .quote-table td {
+    /* A regra geral de .quote-table (cotacao.css) impede a quebra de linha;
+       com colunas de largura fixa o texto invadia a coluna ao lado. */
+    white-space: normal;
+    overflow-wrap: anywhere;
     padding: 12px 13px;
     border-bottom: 1px solid #e4e9ef;
     color: #25364a;
@@ -292,25 +298,38 @@
 
 .fornecedores-table th:first-child,
 .fornecedores-table td:first-child {
-    width: 132px;
+    width: 168px;
 }
 
+/* CNPJ formatado cabe inteiro em uma linha. */
 .fornecedores-table th:nth-child(3),
 .fornecedores-table td:nth-child(3) {
-    width: 128px;
+    width: 150px;
+    white-space: nowrap;
+    overflow-wrap: normal;
 }
 
 .fornecedores-table th:nth-child(4),
-.fornecedores-table td:nth-child(4),
-.fornecedores-table th:nth-child(6),
-.fornecedores-table td:nth-child(6) {
-    width: 102px;
+.fornecedores-table td:nth-child(4) {
+    width: 104px;
 }
 
+/* Contato: telefone em uma linha e e-mail com espaço para ficar inteiro. */
+.fornecedores-table th:nth-child(5),
+.fornecedores-table td:nth-child(5) {
+    width: 30%;
+}
+
+.fornecedores-table th:nth-child(6),
+.fornecedores-table td:nth-child(6) {
+    width: 90px;
+}
+
+/* Editar e Excluir lado a lado, sem empilhar. */
 .fornecedores-table-actions {
     display: flex;
     gap: 7px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
 }
 
 .fornecedor-email {
@@ -397,4 +416,15 @@
     .fornecedores-page .quote-button {
         width: 100%;
     }
+}
+
+/* Cabeçalhos e etiquetas curtas não quebram no meio da palavra. */
+.fornecedores-page .quote-table th {
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.fornecedor-telefone {
+    display: block;
+    white-space: nowrap;
 }
