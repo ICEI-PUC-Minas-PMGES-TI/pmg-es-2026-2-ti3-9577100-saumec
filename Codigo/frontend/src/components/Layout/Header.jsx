@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import "../../styles/Header.css";
+import logoSaumec from '../../assets/logo-saumec.png';
+
 
 function Header({ onSair }) {
     const [menuAberto, setMenuAberto] = useState(false);
@@ -51,7 +53,7 @@ function Header({ onSair }) {
     return (
         <header className="header">
             <div className="logo">
-                SAUMEC
+            <img src={logoSaumec} alt="SAUMEC" />
             </div>
 
             <div className="user-box" ref={dropdownRef}>
