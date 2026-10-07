@@ -1,16 +1,116 @@
 .fornecedores-page {
+    width: 100%;
+    color: #333333;
+}
+
+.fornecedores-page .quote-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #EF7D00;
+}
+
+.fornecedores-page .quote-page-label {
+    display: block;
+    margin-bottom: 4px;
+    color: #EF7D00;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.fornecedores-page .quote-header h1 {
+    margin: 0;
     color: #222222;
+    font-size: 21px;
+    font-weight: 600;
 }
 
 .fornecedores-grid {
     display: grid;
     grid-template-columns: minmax(320px, 420px) 1fr;
-    gap: 18px;
+    gap: 14px;
     align-items: start;
 }
 
+.fornecedores-page .quote-section {
+    margin-bottom: 14px;
+    background: #ffffff;
+    border: 1px solid #999999;
+}
+
+.fornecedores-page .quote-section-title {
+    padding: 10px 12px;
+    background: #e5e5e5;
+    border-bottom: 1px solid #bcbcbc;
+    color: #333333;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.fornecedores-page .quote-section-title::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 14px;
+    margin-right: 8px;
+    background: #EF7D00;
+    vertical-align: -2px;
+}
+
+.fornecedores-page .quote-form {
+    padding: 14px;
+}
+
 .fornecedores-form-row {
+    display: grid;
     grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.fornecedores-page .quote-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.fornecedores-page .quote-field label,
+.fornecedor-checkbox,
+.fornecedores-lista-topo label {
+    color: #666666;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.fornecedores-page .quote-field input,
+.fornecedores-page .quote-field select,
+.fornecedores-page .quote-field textarea,
+.fornecedores-lista-topo input {
+    width: 100%;
+    padding: 8px 9px;
+    background: #ffffff;
+    border: 1px solid #bdbdbd;
+    border-radius: 0;
+    color: #333333;
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+}
+
+.fornecedores-page .quote-field input:focus,
+.fornecedores-page .quote-field select:focus,
+.fornecedores-page .quote-field textarea:focus,
+.fornecedores-lista-topo input:focus {
+    border-color: #EF7D00;
+    box-shadow: inset 3px 0 0 #EF7D00;
+}
+
+.fornecedores-page .quote-field textarea {
+    resize: vertical;
 }
 
 .fornecedor-checkbox {
@@ -18,56 +118,145 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 38px;
-    color: #555555;
-    font-size: 12px;
+    min-height: 34px;
+    text-transform: none;
 }
 
 .fornecedor-checkbox input {
     width: auto;
+    accent-color: #EF7D00;
 }
 
 .fornecedores-actions {
-    gap: 10px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #d6d6d6;
+}
+
+.fornecedores-page .quote-button {
+    min-height: 32px;
+    padding: 0 13px;
+    border: 1px solid #EF7D00;
+    background: #EF7D00;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fornecedores-page .quote-button:hover {
+    background: #cf6900;
+    border-color: #cf6900;
+}
+
+.fornecedores-page .quote-button-secondary {
+    background: #eeeeee;
+    border-color: #aaaaaa;
+    color: #333333;
+}
+
+.fornecedores-page .quote-button-secondary:hover {
+    background: #dcdcdc;
+    border-color: #999999;
+}
+
+.fornecedores-page .quote-button-small {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 11px;
 }
 
 .fornecedores-lista-topo {
     padding: 12px;
-    border-bottom: 1px solid #c9c9c9;
+    border-bottom: 1px solid #cccccc;
+    background: #ffffff;
+}
+
+.fornecedores-lista-topo .busca-box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.fornecedores-page .quote-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.fornecedores-page .quote-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.fornecedores-page .quote-table th,
+.fornecedores-page .quote-table td {
+    padding: 7px 8px;
+    border: 1px solid #cccccc;
+    color: #444444;
+    font-size: 11px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.fornecedores-page .quote-table th {
+    background: #e5e5e5;
+    border-color: #bcbcbc;
+    color: #333333;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.fornecedores-page .quote-table tbody tr:hover {
+    background: #fff7ef;
 }
 
 .fornecedores-table th:first-child,
 .fornecedores-table td:first-child {
-    width: 140px;
+    width: 132px;
 }
 
-.fornecedores-table td {
-    vertical-align: top;
+.fornecedores-table th:nth-child(3),
+.fornecedores-table td:nth-child(3) {
+    width: 126px;
+}
+
+.fornecedores-table th:nth-child(4),
+.fornecedores-table td:nth-child(4),
+.fornecedores-table th:nth-child(6),
+.fornecedores-table td:nth-child(6) {
+    width: 96px;
 }
 
 .fornecedores-table-actions {
     display: flex;
     gap: 6px;
+    flex-wrap: wrap;
 }
 
 .fornecedor-email {
     display: block;
     margin-top: 4px;
     color: #666666;
+    white-space: normal;
 }
 
 .fornecedor-status {
     display: inline-block;
     min-width: 52px;
-    padding: 4px 8px;
+    padding: 3px 7px;
     border: 1px solid #999999;
     text-align: center;
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .fornecedor-status.ativo {
-    background: #eeeeee;
-    color: #222222;
+    background: #fff2cc;
+    border-color: #efc46a;
+    color: #8a6500;
 }
 
 .fornecedor-status.inativo {
@@ -85,14 +274,15 @@
     padding: 10px 12px;
     border-top: 1px solid #d6d6d6;
     color: #666666;
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .mensagem-formulario {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     padding: 9px 12px;
-    border: 1px solid #d0d0d0;
-    background: #f7f7f7;
+    border: 1px solid #efc46a;
+    border-left: 4px solid #EF7D00;
+    background: #fff7ef;
     color: #333333;
     font-size: 12px;
 }
@@ -108,7 +298,12 @@
         grid-template-columns: 1fr;
     }
 
-    .fornecedores-table-actions {
+    .fornecedores-table-actions,
+    .fornecedores-actions {
         flex-direction: column;
+    }
+
+    .fornecedores-page .quote-button {
+        width: 100%;
     }
 }
