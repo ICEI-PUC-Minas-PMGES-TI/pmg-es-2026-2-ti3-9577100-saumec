@@ -15,22 +15,7 @@ A coluna “Prioridade” separa o que é obrigatório para a meta (**Must**), o
 pronto (**Should**) e o que fica para a Sprint 4 se faltar tempo (**Could**). Os responsáveis ficam a definir no
 planejamento da equipe.
 
-## 2. Correções que entram antes de tudo
-
-Itens do plano de reparos que bloqueiam a meta ou são falhas de segurança.
-
-| # | Itens do plano | O que muda para o usuário | Prioridade | Esforço |
-| --- | --- | --- | :---: | :---: |
-| C1 | B01, B02 | Só o Administrador cria usuários; Funcionário não consegue cotar, aprovar, mudar status nem alterar o catálogo pela API. | Must | M |
-| C2 | F01, F02 | A tela Compras abre e registra a compra; o botão “Registrar Compra” do painel leva direto ao formulário. | Must | P |
-| C3 | B03, F05, F06 | Lista única de status (alinhada ao RF27) com transições válidas; não é mais possível recotar item já comprado. | Must | M |
-| C4 | F04 | Erros da API aparecem como mensagem; nada é “salvo” só na tela. | Must | M |
-| C5 | B05, F12, B06 | A nova solicitação escolhe o material do catálogo; todo recebimento entra no estoque. | Must | G |
-| C6 | B10 | Perfil de produção com banco persistente e backup diário (RNF10). | Must | M |
-| C7 | B07, B08, F08 | Exclusão de material com movimentação bloqueada com mensagem; senha vazia recusada; painel sempre atualizado. | Should | P |
-| C8 | Demais itens do plano (onda 3) | Acabamento, consistência e testes. | Could | — |
-
-## 3. Requisitos funcionais
+## 2. Requisitos funcionais
 
 | # | Tela / entrega | Requisitos | Descrição | Perfis | Prioridade | Esforço |
 | --- | --- | --- | --- | --- | :---: | :---: |
@@ -46,7 +31,7 @@ Itens do plano de reparos que bloqueiam a meta ou são falhas de segurança.
 | T19 | Priorização da fila | RF24 | O comprador ordena a fila por prioridade e data de necessidade e pode ajustar a prioridade de uma solicitação. | Comprador, Administrador | Could | P |
 | T20 | Rascunho recuperável | UC02 | O rascunho da nova solicitação é recarregado ao voltar à tela e pode ser descartado (F07). | Funcionário | Could | P |
 
-## 4. Requisitos não funcionais e técnicos
+## 3. Requisitos não funcionais e técnicos
 
 | # | Requisito | Descrição | Prioridade |
 | --- | --- | --- | :---: |
@@ -58,7 +43,7 @@ Itens do plano de reparos que bloqueiam a meta ou são falhas de segurança.
 | N6 | Qualidade | Teste automatizado do fluxo completo e um teste para cada falha corrigida (B14). | Should |
 | N7 | RNF14 | Mensagens de erro padronizadas e log dos erros internos (B13). | Could |
 
-## 5. Entregas de documentação (21/10/2026)
+## 4. Entregas de documentação (21/10/2026)
 
 | Entrega | O que atualizar |
 | --- | --- |
@@ -69,14 +54,14 @@ Itens do plano de reparos que bloqueiam a meta ou são falhas de segurança.
 | Planejamento da Sprint 4 (28/10) | Ver seção 6. |
 | Retrospectiva da Sprint 3 (28/10) | O que funcionou, o que travou e o que mudar. |
 
-## 6. Fora da Sprint 3 (previsão)
+## 5. Fora da Sprint 3 (previsão)
 
 | Sprint | Escopo previsto | Requisitos |
 | --- | --- | --- |
 | 4 (28/10 a 11/11) | Bloco 2: painel Kanban com as seis etapas, campos obrigatórios por etapa, registro de mudança de etapa, clientes, projetos e OS, lista de materiais por projeto, vínculo material–projeto, anexos; casos de uso descritivos. | RF05, RF09–RF14, RF18–RF20 |
 | 5 (11/11 a 25/11) | Bloco 3 e fechamento: leads, orçamento comercial e desfecho, contrato de venda, apontamento e consolidação de horas, entrega ao cliente, garantia, indicadores e exportação. | RF06, RF15–RF17, RF35–RF42, RF44 |
 
-## 7. Critérios de pronto da Sprint 3
+## 6. Critérios de pronto da Sprint 3
 
 - Ciclo completo pela interface, sem chamadas manuais à API: solicitação (material do catálogo) → cotação → aprovação → compra → recebimento → saldo atualizado → baixa.
 - Nenhuma falha crítica ou alta do plano de reparos aberta.
