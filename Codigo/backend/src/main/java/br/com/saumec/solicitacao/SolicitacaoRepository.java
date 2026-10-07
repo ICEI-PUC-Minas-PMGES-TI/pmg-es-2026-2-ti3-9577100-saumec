@@ -7,4 +7,6 @@ public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> 
 
     List<Solicitacao> findBySolicitanteId(Long solicitanteId);
 
+    boolean existsByMaterialCatalogoId(Long materialId);
+
 }

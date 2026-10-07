@@ -1,3 +1,5 @@
+import { formatarMoeda } from '../../utils/formatacao';
+
 function Compra({ orcamento }) {
     const numero = String(orcamento.id).padStart(3, '0');
 
@@ -11,7 +13,7 @@ function Compra({ orcamento }) {
                 <div className="quote-summary-item">
                     <span>Solicitação</span>
                     <strong>
-                        #{numero} · {orcamento.solicitante}
+                        #{numero} · {orcamento.solicitante?.nome || '-'}
                     </strong>
                 </div>
 
@@ -39,7 +41,7 @@ function Compra({ orcamento }) {
 
                 <div className="quote-summary-item">
                     <span>Valor unitário</span>
-                    <strong>R$ {orcamento.cotacao.valor.toFixed(2)}</strong>
+                    <strong>{formatarMoeda(orcamento.cotacao.valor)}</strong>
                 </div>
 
                 <div className="quote-summary-item">

@@ -11,4 +11,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     Optional<Usuario> findByToken(String token);
 
+    long countByAtivoTrueAndGrupoNome(String nomeGrupo);
+
 }

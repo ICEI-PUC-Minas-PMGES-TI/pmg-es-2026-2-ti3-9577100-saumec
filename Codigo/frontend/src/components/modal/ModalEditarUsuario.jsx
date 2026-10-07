@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import '../../styles/modalEditarUsuario.css';
 
-function ModalEditarUsuario({ usuario, fecharModal, salvarUsuario }) {
+// Os grupos vêm da API (mesma lista do cadastro), inclusive os criados depois.
+function ModalEditarUsuario({ usuario, grupos, fecharModal, salvarUsuario }) {
     const [formData, setFormData] = useState({
         id: usuario.id,
         nome: usuario.nome || '',
         email: usuario.email || '',
-        grupoId: usuario.grupo?.id || 1,
+        grupoId: usuario.grupo?.id || '',
         ativo: usuario.ativo ?? true,
         novaSenha: '',
     });
@@ -18,9 +19,22 @@ function ModalEditarUsuario({ usuario, fecharModal, salvarUsuario }) {
         }));
     }
 
+    const [erro, setErro] = useState('');
+
     function handleSubmit(e) {
         e.preventDefault();
-        salvarUsuario(formData);
+
+        if (formData.novaSenha && formData.novaSenha.length < 6) {
+            setErro('A nova senha deve ter pelo menos 6 caracteres.');
+            return;
+        }
+
+        setErro('');
+
+        // Se a API recusar, a mensagem volta para a janela.
+        salvarUsuario(formData).then((mensagemErro) => {
+            if (mensagemErro) setErro(mensagemErro);
+        });
     }
 
     return (
@@ -34,6 +48,8 @@ function ModalEditarUsuario({ usuario, fecharModal, salvarUsuario }) {
                 </div>
 
                 <form onSubmit={handleSubmit} className="modal-body">
+                    {erro && <span className="mensagem-erro">{erro}</span>}
+
                     {/* Opção 1: Toggle para Desativar / Ativar */}
                     <div className="form-group row-toggle">
                         <label className="switch-label">
@@ -80,11 +96,14 @@ function ModalEditarUsuario({ usuario, fecharModal, salvarUsuario }) {
                         <select
                             value={formData.grupoId}
                             onChange={(e) => handleChange('grupoId', Number(e.target.value))}
+                            required
                         >
-                            <option value={1}>Funcionário</option>
-                            <option value={2}>Comprador</option>
-                            <option value={3}>Administrador</option>
-                            <option value={4}>Almoxarifado</option>
+                            <option value="">Selecione o grupo</option>
+                            {grupos.map((grupo) => (
+                                <option key={grupo.id} value={grupo.id}>
+                                    {grupo.nome}
+                                </option>
+                            ))}
                         </select>
                     </div>
 

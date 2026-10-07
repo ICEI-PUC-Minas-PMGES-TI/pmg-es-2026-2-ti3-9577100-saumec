@@ -1,5 +1,6 @@
 package br.com.saumec.compra;
 
+import br.com.saumec.fornecedor.Fornecedor;
 import br.com.saumec.solicitacao.Solicitacao;
 
 import jakarta.persistence.Entity;
@@ -7,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import java.time.LocalDate;
 
@@ -44,6 +46,11 @@ public class Compra {
     @OneToOne
     @JoinColumn(name = "solicitacao_id", unique = true)
     private Solicitacao solicitacao;
+
+    // Fornecedor da cotacao aprovada (vazio nas compras antigas).
+    @ManyToOne
+    @JoinColumn(name = "fornecedor_id")
+    private Fornecedor fornecedor;
 
     public Long getId() {
         return id;
@@ -147,6 +154,14 @@ public class Compra {
 
     public void setObservacaoRecebimento(String observacaoRecebimento) {
         this.observacaoRecebimento = observacaoRecebimento;
+    }
+
+    public Fornecedor getFornecedor() {
+        return fornecedor;
+    }
+
+    public void setFornecedor(Fornecedor fornecedor) {
+        this.fornecedor = fornecedor;
     }
 
     public Solicitacao getSolicitacao() {

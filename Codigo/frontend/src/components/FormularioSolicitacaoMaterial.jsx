@@ -1,14 +1,18 @@
 import {
-    categoriasMaterial,
     prioridadesSolicitacao,
     setoresProjetos,
-    unidadesMaterial,
 } from '../data/opcoesSolicitacaoMaterial';
+import { hojeISO } from '../utils/formatacao';
 
 function FormularioSolicitacaoMaterial({
     dados,
+    materiais,
+    materialEscolhido,
+    enviando,
+    temRascunho,
     atualizarCampo,
     salvarRascunho,
+    descartarRascunho,
     enviarSolicitacao,
 }) {
     function atualizarArquivo(event) {
@@ -28,52 +32,46 @@ function FormularioSolicitacaoMaterial({
 
             <div className="formulario-grid">
                 <div className="campo-formulario campo-completo">
-                    <label htmlFor="material">Nome do material *</label>
-                    <input
-                        id="material"
-                        name="material"
-                        type="text"
-                        value={dados.material}
+                    <label htmlFor="materialId">Material (catálogo) *</label>
+                    <select
+                        id="materialId"
+                        name="materialId"
+                        value={dados.materialId}
                         onChange={atualizarCampo}
-                        placeholder="Ex.: Cabo elétrico"
                         required
+                    >
+                        <option value="">Selecione o material</option>
+                        {materiais.map((material) => (
+                            <option key={material.id} value={material.id}>
+                                {material.nome} — {material.unidadeMedida}
+                            </option>
+                        ))}
+                    </select>
+                    <small>
+                        Não encontrou o material? Peça ao Compras ou ao Almoxarifado para cadastrá-lo no catálogo.
+                    </small>
+                </div>
+
+                <div className="campo-formulario">
+                    <label htmlFor="categoria">Categoria</label>
+                    <input
+                        id="categoria"
+                        type="text"
+                        value={materialEscolhido?.categoria || ''}
+                        placeholder="Preenchida pelo catálogo"
+                        readOnly
                     />
                 </div>
 
                 <div className="campo-formulario">
-                    <label htmlFor="categoria">Categoria *</label>
-                    <select
-                        id="categoria"
-                        name="categoria"
-                        value={dados.categoria}
-                        onChange={atualizarCampo}
-                        required
-                    >
-                        <option value="">Selecione</option>
-                        {categoriasMaterial.map((categoria) => (
-                            <option key={categoria} value={categoria}>
-                                {categoria}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-
-                <div className="campo-formulario">
-                    <label htmlFor="setorProjeto">Projeto ou setor *</label>
-                    <select
-                        id="setorProjeto"
-                        name="setorProjeto"
-                        value={dados.setorProjeto}
-                        onChange={atualizarCampo}
-                        required
-                    >
-                        <option value="">Selecione</option>
-                        {setoresProjetos.map((setorProjeto) => (
-                            <option key={setorProjeto} value={setorProjeto}>
-                                {setorProjeto}
-                            </option>
-                        ))}
-                    </select>
+                    <label htmlFor="unidade">Unidade</label>
+                    <input
+                        id="unidade"
+                        type="text"
+                        value={materialEscolhido?.unidadeMedida || ''}
+                        placeholder="Preenchida pelo catálogo"
+                        readOnly
+                    />
                 </div>
 
                 <div className="campo-formulario">
@@ -90,18 +88,18 @@ function FormularioSolicitacaoMaterial({
                 </div>
 
                 <div className="campo-formulario">
-                    <label htmlFor="unidade">Unidade *</label>
+                    <label htmlFor="setorProjeto">Projeto ou setor *</label>
                     <select
-                        id="unidade"
-                        name="unidade"
-                        value={dados.unidade}
+                        id="setorProjeto"
+                        name="setorProjeto"
+                        value={dados.setorProjeto}
                         onChange={atualizarCampo}
                         required
                     >
                         <option value="">Selecione</option>
-                        {unidadesMaterial.map((unidade) => (
-                            <option key={unidade} value={unidade}>
-                                {unidade}
+                        {setoresProjetos.map((setorProjeto) => (
+                            <option key={setorProjeto} value={setorProjeto}>
+                                {setorProjeto}
                             </option>
                         ))}
                     </select>
@@ -131,6 +129,7 @@ function FormularioSolicitacaoMaterial({
                         id="dataNecessidade"
                         name="dataNecessidade"
                         type="date"
+                        min={hojeISO()}
                         value={dados.dataNecessidade}
                         onChange={atualizarCampo}
                         required
@@ -151,7 +150,7 @@ function FormularioSolicitacaoMaterial({
                 </div>
 
                 <div className="campo-formulario campo-completo">
-                    <label htmlFor="observacao">Observações</label>
+                    <label htmlFor="observacoes">Observações</label>
                     <textarea
                         id="observacoes"
                         name="observacoes"
@@ -175,11 +174,16 @@ function FormularioSolicitacaoMaterial({
             </div>
 
             <div className="formulario-acoes">
+                {temRascunho && (
+                    <button type="button" className="btn-secundario" onClick={descartarRascunho}>
+                        Descartar rascunho
+                    </button>
+                )}
                 <button type="button" className="btn-secundario" onClick={salvarRascunho}>
                     Salvar rascunho
                 </button>
-                <button type="submit" className="btn-confirmar">
-                    Enviar solicitação
+                <button type="submit" className="btn-confirmar" disabled={enviando}>
+                    {enviando ? 'Enviando...' : 'Enviar solicitação'}
                 </button>
             </div>
         </form>

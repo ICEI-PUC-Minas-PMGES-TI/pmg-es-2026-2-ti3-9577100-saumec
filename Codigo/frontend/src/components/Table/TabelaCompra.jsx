@@ -1,16 +1,10 @@
+import { formatarData, formatarMoeda } from '../../utils/formatacao';
+
 function TabelaCompra({
     orcamentos,
     orcamentoSelecionado,
     selecionarOrcamento,
 }) {
-    function formatarData(data) {
-        if (!data) return '-';
-
-        const [ano, mes, dia] = data.split('-');
-
-        return `${dia}/${mes}/${ano}`;
-    }
-
     return (
         <section className="quote-section">
             <div className="quote-section-title">
@@ -65,11 +59,7 @@ function TabelaCompra({
                                     <td>{orcamento.material}</td>
                                     <td>{orcamento.cotacao.fornecedor}</td>
                                     <td>
-                                        R${' '}
-                                        {(
-                                            orcamento.cotacao.valor *
-                                            orcamento.quantidade
-                                        ).toFixed(2)}
+                                        {formatarMoeda(orcamento.cotacao.valor * orcamento.quantidade)}
                                     </td>
                                     <td>{orcamento.cotacao.prazoEntrega} dias</td>
                                     <td>

@@ -3,6 +3,7 @@ package br.com.saumec.estoque;
 import br.com.saumec.estoque.MovimentacaoEstoqueRepository.SaldoMaterial;
 import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
+import br.com.saumec.solicitacao.Solicitacao;
 
 import java.text.Collator;
 import java.text.Normalizer;
@@ -94,29 +95,42 @@ public class EstoqueService {
     }
 
     // Chamado quando o almoxarifado confirma um recebimento (T5).
-    // A solicitacao guarda o material como texto, entao procuramos no
-    // catalogo pelo nome, sem diferenciar maiusculas nem acentos.
+    // Usa o material do catalogo escolhido na solicitacao. Solicitacoes antigas,
+    // sem esse vinculo, sao procuradas pelo nome (sem diferenciar maiusculas
+    // nem acentos). Se o material nao existir no catalogo, o recebimento inteiro
+    // e recusado, para o saldo nunca ficar errado.
     @Transactional
-    public void registrarEntrada(String nomeMaterial, Integer quantidade, String observacao) {
+    public MovimentacaoEstoque registrarEntrada(Solicitacao solicitacao, Integer quantidade, String observacao) {
+        MaterialCatalogo material = solicitacao.getMaterialCatalogo() != null
+                ? solicitacao.getMaterialCatalogo()
+                : buscarPeloNome(solicitacao.getMaterial());
+
+        if (material == null) {
+            throw new IllegalStateException("O material \"" + solicitacao.getMaterial()
+                    + "\" não está no catálogo. Cadastre-o no catálogo antes de confirmar o recebimento.");
+        }
+
+        MovimentacaoEstoque entrada = new MovimentacaoEstoque();
+        entrada.setMaterial(material);
+        entrada.setTipo(MovimentacaoEstoque.ENTRADA);
+        entrada.setQuantidade(quantidade);
+        entrada.setDataMovimentacao(LocalDate.now());
+        entrada.setObservacao(observacao);
+
+        return movimentacaoRepository.save(entrada);
+    }
+
+    private MaterialCatalogo buscarPeloNome(String nomeMaterial) {
         String nomeProcurado = normalizar(nomeMaterial);
 
         for (MaterialCatalogo material : materialRepository.findAll()) {
-
             if (normalizar(material.getNome()).equals(nomeProcurado)) {
-                MovimentacaoEstoque entrada = new MovimentacaoEstoque();
-                entrada.setMaterial(material);
-                entrada.setTipo(MovimentacaoEstoque.ENTRADA);
-                entrada.setQuantidade(quantidade);
-                entrada.setDataMovimentacao(LocalDate.now());
-                entrada.setObservacao(observacao);
-
-                movimentacaoRepository.save(entrada);
-                return;
+                return material;
             }
         }
 
-        log.warn("Recebimento de \"{}\" nao entrou no saldo: material nao esta no catalogo.",
-                nomeMaterial);
+        log.warn("Material \"{}\" não encontrado no catálogo.", nomeMaterial);
+        return null;
     }
 
     private Comparator<SaldoEstoque> comparador(String ordenarPor, String direcao) {

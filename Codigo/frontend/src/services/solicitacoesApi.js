@@ -20,8 +20,8 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-// Se a API não reconhecer mais o token (por exemplo, depois de reiniciar o
-// backend), limpa o login salvo e recarrega, voltando para a tela de login.
+// Se a API não reconhecer mais o token (sessão expirada ou backend reiniciado),
+// limpa o login salvo e recarrega, voltando para a tela de login.
 api.interceptors.response.use(
     (resposta) => resposta,
     (erro) => {
@@ -37,15 +37,28 @@ api.interceptors.response.use(
     }
 );
 
+// true quando a API nem respondeu (desligada ou sem rede). Só nesse caso as
+// telas podem usar dados de exemplo; erro de validação ou de permissão
+// sempre vira mensagem.
+export function semResposta(erro) {
+    return !erro?.response;
+}
+
+// Mensagem para mostrar ao usuário: a da API, quando houver.
+export function mensagemDeErro(erro, padrao) {
+    if (semResposta(erro)) {
+        return 'Não foi possível conectar ao servidor. Verifique se o backend está ligado.';
+    }
+
+    return erro.response?.data?.erro || padrao;
+}
+
+// ---------- Solicitações ----------
+
 export async function buscarSolicitacoes(filtros = {}) {
     const response = await api.get('/solicitacoes', {
         params: filtros,
     });
-    return response.data;
-}
-
-export async function buscarSolicitacaoPorId(id) {
-    const response = await api.get(`/solicitacoes/${id}`);
     return response.data;
 }
 
@@ -54,23 +67,27 @@ export async function criarSolicitacao(dados) {
     return response.data;
 }
 
-export async function atualizarSolicitacao(id, dados) {
-    const response = await api.put(`/solicitacoes/${id}`, dados);
+// ---------- Cotações ----------
+
+export async function buscarCotacoes(idSolicitacao) {
+    const response = await api.get(`/solicitacoes/${idSolicitacao}/cotacoes`);
     return response.data;
 }
 
-export async function criarCotacao(idSolicitacao, dados) {
+export async function registrarCotacao(idSolicitacao, dados) {
+    const response = await api.post(`/solicitacoes/${idSolicitacao}/cotacoes`, dados);
+    return response.data;
+}
+
+// Devolve a solicitação já com a cotação aprovada e o status "Aprovado".
+export async function aprovarCotacao(idSolicitacao, idCotacao) {
     const response = await api.post(
-        `/solicitacoes/${idSolicitacao}/cotacoes`,
-        dados
+        `/solicitacoes/${idSolicitacao}/cotacoes/${idCotacao}/aprovar`
     );
     return response.data;
 }
 
-export async function buscarTodosGrupos() {
-    const resposta = await api.get('/grupos');
-    return resposta.data;
-}
+// ---------- Compras ----------
 
 export async function buscarOrcamentosAprovados() {
     const response = await api.get('/compras/orcamentos-aprovados');
@@ -81,6 +98,8 @@ export async function registrarCompra(dados) {
     const response = await api.post('/compras', dados);
     return response.data;
 }
+
+// ---------- Fornecedores ----------
 
 export async function buscarFornecedores() {
     const response = await api.get('/fornecedores');
@@ -101,6 +120,8 @@ export async function excluirFornecedor(id) {
     await api.delete(`/fornecedores/${id}`);
 }
 
+// ---------- Catálogo de materiais ----------
+
 export async function buscarMateriaisCatalogo() {
     const response = await api.get('/materiais');
     return response.data;
@@ -119,6 +140,8 @@ export async function atualizarMaterialCatalogo(id, dados) {
 export async function excluirMaterialCatalogo(id) {
     await api.delete(`/materiais/${id}`);
 }
+
+// ---------- Estoque e recebimento ----------
 
 // Devolve só uma página: { itens, total, pagina, totalPaginas }.
 export async function buscarEstoque(parametros) {
@@ -141,6 +164,8 @@ export async function confirmarRecebimento(idCompra, dados) {
     return response.data;
 }
 
+// ---------- Usuários e grupos ----------
+
 export async function logarUsuario(dadosLogin) {
     const resposta = await api.post('/usuarios/login', {
         email: dadosLogin.email,
@@ -149,14 +174,13 @@ export async function logarUsuario(dadosLogin) {
     return resposta.data;
 }
 
-// CORRIGIDO: Envia o objeto diretamente (com nome, email, senha e objeto grupo)
-export async function cadastrarUsuario(dados) {
-    const response = await api.post('/usuarios/cadastro', dados);
-    return response.data;
+export async function sairDoSistema() {
+    await api.post('/usuarios/logout');
 }
 
-export async function buscarUsuarioPorId(id) {
-    const response = await api.get(`/usuarios/${id}`);
+// Só o Administrador cadastra usuários (envia nome, email, senha e grupo).
+export async function cadastrarUsuario(dados) {
+    const response = await api.post('/usuarios/cadastro', dados);
     return response.data;
 }
 
@@ -170,12 +194,18 @@ export async function atualizarUsuario(id, dadosUsuario) {
     return response.data;
 }
 
+// Troca a senha do próprio usuário logado.
 export async function alterarSenhaUsuario(id, senhaAtual, novaSenha) {
     const response = await api.put(`/usuarios/${id}/senha`, {
         senhaAtual,
         novaSenha,
     });
     return response.data;
+}
+
+export async function buscarTodosGrupos() {
+    const resposta = await api.get('/grupos');
+    return resposta.data;
 }
 
 export default api;

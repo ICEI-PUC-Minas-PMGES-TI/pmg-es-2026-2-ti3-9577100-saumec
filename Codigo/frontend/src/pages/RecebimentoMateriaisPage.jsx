@@ -2,8 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 
 import {
     buscarComprasPendentesRecebimento,
-    confirmarRecebimento
+    confirmarRecebimento,
+    mensagemDeErro,
+    semResposta
 } from '../services/solicitacoesApi';
+
+import { STATUS } from '../data/statusSolicitacao';
+import { formatarData } from '../utils/formatacao';
 
 import '../styles/recebimentoMateriaisPage.css';
 
@@ -64,7 +69,12 @@ function RecebimentoMateriaisPage() {
                 setCompras(dados);
                 setModoDemonstracao(false);
             })
-            .catch(() => {
+            .catch((erro) => {
+                if (!semResposta(erro)) {
+                    setMensagem(mensagemDeErro(erro, 'Não foi possível carregar as compras pendentes.'));
+                    return;
+                }
+
                 setCompras(comprasDemonstracao);
                 setModoDemonstracao(true);
                 setMensagem('Backend desligado: recebimento usando dados de exemplo.');
@@ -85,7 +95,7 @@ function RecebimentoMateriaisPage() {
             compra.numeroPedido?.toLowerCase().includes(termo) ||
             compra.solicitacao?.material?.toLowerCase().includes(termo) ||
             compra.solicitacao?.categoria?.toLowerCase().includes(termo) ||
-            compra.solicitacao?.cotacao?.fornecedor?.toLowerCase().includes(termo)
+            (compra.fornecedor?.nome || compra.solicitacao?.cotacao?.fornecedor || '').toLowerCase().includes(termo)
         );
     }, [compras, pesquisa]);
 
@@ -143,8 +153,7 @@ function RecebimentoMateriaisPage() {
             setMensagem('Recebimento confirmado e estoque atualizado.');
         } catch (erro) {
             setMensagem(
-                erro.response?.data?.erro ||
-                    'Não foi possível confirmar o recebimento. Tente novamente.'
+                mensagemDeErro(erro, 'Não foi possível confirmar o recebimento. Tente novamente.')
             );
         }
     }
@@ -247,12 +256,12 @@ function RecebimentoMateriaisPage() {
                                                     {compra.solicitacao?.descricao}
                                                 </span>
                                             </td>
-                                            <td>{compra.solicitacao?.cotacao?.fornecedor || '-'}</td>
+                                            <td>{compra.fornecedor?.nome || compra.solicitacao?.cotacao?.fornecedor || '-'}</td>
                                             <td>
                                                 {compra.solicitacao?.quantidade}{' '}
                                                 {compra.solicitacao?.unidade}
                                             </td>
-                                            <td>{compra.previsaoEntrega || '-'}</td>
+                                            <td>{formatarData(compra.previsaoEntrega)}</td>
                                         </tr>
                                     ))
                                 )}
@@ -320,9 +329,9 @@ function RecebimentoMateriaisPage() {
                             </div>
 
                             <div className="recebimento-previa-status">
-                                <span>Compra realizada</span>
+                                <span>{STATUS.COMPRA_REALIZADA}</span>
                                 <span>→</span>
-                                <strong>Entregue</strong>
+                                <strong>{STATUS.ENTREGUE}</strong>
                             </div>
 
                             <div className="quote-form-actions recebimento-actions">

@@ -1,220 +1,163 @@
-import { useState } from "react";
+import { useState } from 'react';
+import { formatarMoeda, hojeISO } from '../../utils/formatacao';
 
-function CotacaoForm() {
-    const [formData, setFormData] = useState({
-        fornecedor: "",
-        produto: "",
-        quantidade: "",
-        valorUnitario: "",
-        data: "",
-        prazo: "",
-        pagamento: "",
-        observacao: "",
-        arquivo: null,
-    });
+const condicoesPagamento = ['À vista', '7 dias', '14 dias', '28 dias', '30 dias'];
 
-    function handleChange(event) {
+const formularioInicial = {
+    fornecedorId: '',
+    valorUnitario: '',
+    prazoEntrega: '',
+    condicaoPagamento: '',
+    validade: '',
+    observacao: '',
+};
+
+// Formulário de nova cotação. Os fornecedores vêm do cadastro (só os ativos).
+function CotacaoForm({ fornecedores, quantidade, salvar }) {
+    const [dados, setDados] = useState(formularioInicial);
+    const [salvando, setSalvando] = useState(false);
+
+    const valorTotal = Number(dados.valorUnitario || 0) * Number(quantidade || 0);
+
+    function atualizarCampo(event) {
         const { name, value } = event.target;
-
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
+        setDados((atuais) => ({ ...atuais, [name]: value }));
     }
 
-    function handleFileChange(event) {
-        setFormData((prev) => ({
-            ...prev,
-            arquivo: event.target.files[0],
-        }));
-    }
-
-    function handleSubmit(event) {
+    async function enviar(event) {
         event.preventDefault();
+        setSalvando(true);
 
-        console.log("Nova cotação:", formData);
+        const gravou = await salvar({
+            fornecedor: { id: Number(dados.fornecedorId) },
+            valorUnitario: Number(dados.valorUnitario),
+            prazoEntrega: Number(dados.prazoEntrega),
+            condicaoPagamento: dados.condicaoPagamento,
+            validade: dados.validade || null,
+            observacao: dados.observacao,
+        });
 
-        alert("Cotação cadastrada com sucesso!");
+        setSalvando(false);
+
+        if (gravou) {
+            setDados(formularioInicial);
+        }
     }
 
     return (
         <section className="quote-section">
             <div className="quote-section-title">
-                Formulário de nova cotação
+                Nova cotação
             </div>
 
-            <form onSubmit={handleSubmit} className="quote-form">
+            <form onSubmit={enviar} className="quote-form">
 
                 <div className="quote-form-row">
 
                     <div className="quote-field">
-                        <label htmlFor="fornecedor">
-                            Fornecedor
-                        </label>
-
-                        <input
-                            id="fornecedor"
-                            name="fornecedor"
-                            type="text"
-                            placeholder="Nome do fornecedor"
-                            value={formData.fornecedor}
-                            onChange={handleChange}
-                        />
-                    </div>
-
-                    <div className="quote-field">
-                        <label htmlFor="produto">
-                            Produto / Material
-                        </label>
-
-                        <input
-                            id="produto"
-                            name="produto"
-                            type="text"
-                            placeholder="Produto"
-                            value={formData.produto}
-                            onChange={handleChange}
-                        />
-                    </div>
-
-                    <div className="quote-field">
-                        <label htmlFor="quantidade">
-                            Quantidade
-                        </label>
-
-                        <input
-                            id="quantidade"
-                            name="quantidade"
-                            type="number"
-                            min="1"
-                            placeholder="Quantidade"
-                            value={formData.quantidade}
-                            onChange={handleChange}
-                        />
-                    </div>
-                </div>
-
-                <div className="quote-form-row">
-
-                    <div className="quote-field">
-                        <label htmlFor="valorUnitario">
-                            Valor unitário
-                        </label>
-
-                        <input
-                            id="valorUnitario"
-                            name="valorUnitario"
-                            type="text"
-                            placeholder="R$ 0,00"
-                            value={formData.valorUnitario}
-                            onChange={handleChange}
-                        />
-                    </div>
-
-                    <div className="quote-field">
-                        <label htmlFor="data">
-                            Data da cotação
-                        </label>
-
-                        <input
-                            id="data"
-                            name="data"
-                            type="date"
-                            value={formData.data}
-                            onChange={handleChange}
-                        />
-                    </div>
-
-                    <div className="quote-field">
-                        <label htmlFor="prazo">
-                            Prazo de entrega
-                        </label>
-
-                        <input
-                            id="prazo"
-                            name="prazo"
-                            type="text"
-                            placeholder="Ex.: 5 dias"
-                            value={formData.prazo}
-                            onChange={handleChange}
-                        />
-                    </div>
-                </div>
-
-                <div className="quote-form-row">
-
-                    <div className="quote-field">
-                        <label htmlFor="pagamento">
-                            Condição de pagamento
-                        </label>
-
+                        <label htmlFor="fornecedorId">Fornecedor *</label>
                         <select
-                            id="pagamento"
-                            name="pagamento"
-                            value={formData.pagamento}
-                            onChange={handleChange}
+                            id="fornecedorId"
+                            name="fornecedorId"
+                            value={dados.fornecedorId}
+                            onChange={atualizarCampo}
+                            required
                         >
-                            <option value="">
-                                Selecione
-                            </option>
-
-                            <option value="avista">
-                                À vista
-                            </option>
-
-                            <option value="7dias">
-                                7 dias
-                            </option>
-
-                            <option value="14dias">
-                                14 dias
-                            </option>
-
-                            <option value="28dias">
-                                28 dias
-                            </option>
-
-                            <option value="30dias">
-                                30 dias
-                            </option>
+                            <option value="">Selecione</option>
+                            {fornecedores.map((fornecedor) => (
+                                <option key={fornecedor.id} value={fornecedor.id}>
+                                    {fornecedor.nome} — {fornecedor.categoria}
+                                </option>
+                            ))}
                         </select>
                     </div>
 
-                    <div className="quote-field quote-file-field">
-                        <label htmlFor="arquivo">
-                            Anexar arquivo
-                        </label>
-
+                    <div className="quote-field">
+                        <label htmlFor="valorUnitario">Valor unitário (R$) *</label>
                         <input
-                            id="arquivo"
-                            name="arquivo"
-                            type="file"
-                            onChange={handleFileChange}
+                            id="valorUnitario"
+                            name="valorUnitario"
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="0,00"
+                            value={dados.valorUnitario}
+                            onChange={atualizarCampo}
+                            required
+                        />
+                    </div>
+
+                    <div className="quote-field">
+                        <label htmlFor="valorTotalCotacao">Valor total</label>
+                        <input
+                            id="valorTotalCotacao"
+                            type="text"
+                            value={formatarMoeda(valorTotal)}
+                            readOnly
+                        />
+                    </div>
+                </div>
+
+                <div className="quote-form-row">
+
+                    <div className="quote-field">
+                        <label htmlFor="prazoEntrega">Prazo de entrega (dias) *</label>
+                        <input
+                            id="prazoEntrega"
+                            name="prazoEntrega"
+                            type="number"
+                            min="0"
+                            placeholder="Ex.: 5"
+                            value={dados.prazoEntrega}
+                            onChange={atualizarCampo}
+                            required
+                        />
+                    </div>
+
+                    <div className="quote-field">
+                        <label htmlFor="condicaoPagamento">Condição de pagamento *</label>
+                        <select
+                            id="condicaoPagamento"
+                            name="condicaoPagamento"
+                            value={dados.condicaoPagamento}
+                            onChange={atualizarCampo}
+                            required
+                        >
+                            <option value="">Selecione</option>
+                            {condicoesPagamento.map((condicao) => (
+                                <option key={condicao} value={condicao}>{condicao}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="quote-field">
+                        <label htmlFor="validade">Validade da proposta</label>
+                        <input
+                            id="validade"
+                            name="validade"
+                            type="date"
+                            min={hojeISO()}
+                            value={dados.validade}
+                            onChange={atualizarCampo}
                         />
                     </div>
                 </div>
 
                 <div className="quote-field">
-                    <label htmlFor="observacao">
-                        Observação
-                    </label>
-
+                    <label htmlFor="observacaoCotacao">Observação</label>
                     <textarea
-                        id="observacao"
+                        id="observacaoCotacao"
                         name="observacao"
-                        rows="4"
-                        placeholder="Digite informações adicionais sobre a cotação..."
-                        value={formData.observacao}
-                        onChange={handleChange}
+                        rows="3"
+                        placeholder="Frete, garantia, condições da proposta..."
+                        value={dados.observacao}
+                        onChange={atualizarCampo}
                     />
                 </div>
 
                 <div className="quote-form-actions">
-                    <button
-                        type="submit"
-                        className="quote-button"
-                    >
-                        Salvar cotação
+                    <button type="submit" className="quote-button" disabled={salvando}>
+                        {salvando ? 'Salvando...' : 'Salvar cotação'}
                     </button>
                 </div>
 

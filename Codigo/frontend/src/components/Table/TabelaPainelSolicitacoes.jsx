@@ -1,35 +1,14 @@
+import { STATUS, aceitaCotacao, classeDoStatus } from '../../data/statusSolicitacao';
+import { formatarData } from '../../utils/formatacao';
+
 function TabelaPainelSolicitacoes({
     solicitacoes,
-    abrirModal,
+    abrirDetalhes,
     abrirPaginaCotacao,
     abrirPaginaCompra,
     podeCotar,
     podeRegistrarCompra,
 }) {
-    function formatarData(data) {
-        if (!data) return '-';
-
-        const [ano, mes, dia] = data.split('-');
-
-        return `${dia}/${mes}/${ano}`;
-    }
-
-    function obterClasseStatus(status) {
-        const classes = {
-            Pendente: 'pendente',
-            'Em análise': 'em-analise',
-            Cotado: 'cotado',
-            'Aguardando aprovação': 'aguardando-aprovacao',
-            Aprovado: 'aprovado',
-            'Compra realizada': 'compra-realizada',
-            Recebido: 'recebido',
-            Entregue: 'entregue',
-            Finalizado: 'finalizado',
-        };
-
-        return classes[status] || '';
-    }
-
     function obterClassePrioridade(prioridade) {
         if (!prioridade) return '';
 
@@ -62,10 +41,7 @@ function TabelaPainelSolicitacoes({
                     {solicitacoes.length === 0 ? (
 
                         <tr>
-                            <td
-                                colSpan="9"
-                                className="sem-resultados"
-                            >
+                            <td colSpan="9" className="sem-resultados">
                                 Nenhuma solicitação encontrada.
                             </td>
                         </tr>
@@ -77,59 +53,30 @@ function TabelaPainelSolicitacoes({
                             <tr key={solicitacao.id}>
 
                                 <td>
-                                    #
-                                    {String(
-                                        solicitacao.id
-                                    ).padStart(3, '0')}
+                                    #{String(solicitacao.id).padStart(3, '0')}
                                 </td>
 
                                 <td>
-                                    <strong>
-                                        {solicitacao.material}
-                                    </strong>
+                                    <strong>{solicitacao.material}</strong>
                                 </td>
 
-                                <td>
-                                    {solicitacao.solicitante?.nome}
-                                </td>
+                                <td>{solicitacao.solicitante?.nome}</td>
+
+                                <td>{solicitacao.setorProjeto}</td>
+
+                                <td>{formatarData(solicitacao.dataSolicitacao)}</td>
+
+                                <td>{formatarData(solicitacao.dataNecessidade)}</td>
 
                                 <td>
-                                    {solicitacao.setorProjeto}
-                                </td>
-
-                                <td>
-                                    {formatarData(
-                                        solicitacao.dataSolicitacao
-                                    )}
-                                </td>
-
-                                <td>
-                                    {formatarData(
-                                        solicitacao.dataNecessidade
-                                    )}
-                                </td>
-
-                                <td>
-                                    <span
-                                        className={`prioridade ${obterClassePrioridade(
-                                            solicitacao.prioridade
-                                        )}`}
-                                    >
-                                        {
-                                            solicitacao.prioridade
-                                        }
+                                    <span className={`prioridade ${obterClassePrioridade(solicitacao.prioridade)}`}>
+                                        {solicitacao.prioridade}
                                     </span>
                                 </td>
 
                                 <td>
-                                    <span
-                                        className={`status ${obterClasseStatus(
-                                            solicitacao.status
-                                        )}`}
-                                    >
-                                        {
-                                            solicitacao.status
-                                        }
+                                    <span className={`status ${classeDoStatus[solicitacao.status] || ''}`}>
+                                        {solicitacao.status}
                                     </span>
                                 </td>
 
@@ -137,53 +84,35 @@ function TabelaPainelSolicitacoes({
 
                                     <div className="acoes">
 
-                                        {/* Ver solicitação */}
                                         <button
                                             type="button"
                                             className="btn-view"
-                                            onClick={() =>
-                                                abrirModal(
-                                                    solicitacao,
-                                                    'visualizar'
-                                                )
-                                            }
+                                            onClick={() => abrirDetalhes(solicitacao)}
                                         >
                                             Ver
                                         </button>
 
-                                        {/* Abrir CotacaoPage */}
+                                        {/* Cotar só antes da aprovação (mesma regra da API). */}
                                         {podeCotar && (
                                             <button
                                                 type="button"
                                                 className="btn-quote"
-                                                onClick={() =>
-                                                    abrirPaginaCotacao(
-                                                        solicitacao
-                                                    )
-                                                }
-                                                disabled={
-                                                    solicitacao.status ===
-                                                        'Finalizado' ||
-                                                    solicitacao.status ===
-                                                        'Recebido' ||
-                                                    solicitacao.status ===
-                                                        'Entregue'
-                                                }
+                                                onClick={() => abrirPaginaCotacao(solicitacao)}
+                                                disabled={!aceitaCotacao(solicitacao.status)}
+                                                title={aceitaCotacao(solicitacao.status)
+                                                    ? 'Registrar ou aprovar cotações'
+                                                    : 'A solicitação já passou da etapa de cotação'}
                                             >
                                                 Cotar
                                             </button>
                                         )}
 
                                         {podeRegistrarCompra &&
-                                            solicitacao.status === 'Aprovado' && (
+                                            solicitacao.status === STATUS.APROVADO && (
                                                 <button
                                                     type="button"
                                                     className="btn-purchase"
-                                                    onClick={() =>
-                                                        abrirPaginaCompra?.(
-                                                            solicitacao
-                                                        )
-                                                    }
+                                                    onClick={() => abrirPaginaCompra(solicitacao)}
                                                 >
                                                     Registrar Compra
                                                 </button>

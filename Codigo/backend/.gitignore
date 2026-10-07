@@ -1,2 +1,6 @@
 target/
 *.class
+
+# Banco e backups do perfil de producao
+dados/
+backups/

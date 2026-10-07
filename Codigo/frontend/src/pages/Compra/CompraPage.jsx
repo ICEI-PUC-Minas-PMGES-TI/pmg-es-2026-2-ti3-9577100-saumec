@@ -6,8 +6,11 @@ import TabelaCompra from '../../components/Table/TabelaCompra';
 
 import {
     buscarOrcamentosAprovados,
+    mensagemDeErro,
     registrarCompra
 } from '../../services/solicitacoesApi';
+import { STATUS } from '../../data/statusSolicitacao';
+import { hojeISO } from '../../utils/formatacao';
 
 import '../../styles/cotacao.css';
 import '../../styles/compra.css';
@@ -21,7 +24,9 @@ const dadosIniciais = {
     justificativaDivergencia: '',
 };
 
-function CompraPage({ atualizarSolicitacao }) {
+// orcamentoInicial: solicitação escolhida no painel ("Registrar Compra"),
+// que já vem selecionada quando a lista carrega.
+function CompraPage({ orcamentoInicial, atualizarSolicitacao }) {
     const [orcamentos, setOrcamentos] = useState([]);
     const [orcamentoSelecionado, setOrcamentoSelecionado] = useState(null);
     const [dados, setDados] = useState(dadosIniciais);
@@ -31,12 +36,22 @@ function CompraPage({ atualizarSolicitacao }) {
         buscarOrcamentosAprovados()
             .then((listaDoBackend) => {
                 setOrcamentos(listaDoBackend);
+
+                const inicial = listaDoBackend.find(
+                    (orcamento) => orcamento.id === orcamentoInicial?.id
+                );
+
+                if (inicial) {
+                    selecionarOrcamento(inicial);
+                }
             })
-            .catch(() => {
+            .catch((erro) => {
                 setMensagem(
-                    'Não foi possível carregar os orçamentos aprovados.'
+                    mensagemDeErro(erro, 'Não foi possível carregar os orçamentos aprovados.')
                 );
             });
+        // Só ao abrir a tela: a escolha seguinte é feita na tabela.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     const quantidade = orcamentoSelecionado?.quantidade || 0;
@@ -50,6 +65,7 @@ function CompraPage({ atualizarSolicitacao }) {
         setOrcamentoSelecionado(orcamento);
         setDados({
             ...dadosIniciais,
+            dataPedido: hojeISO(),
             valorUnitarioFinal: String(orcamento.cotacao.valor),
         });
         setMensagem('');
@@ -125,8 +141,7 @@ function CompraPage({ atualizarSolicitacao }) {
             );
         } catch (erro) {
             setMensagem(
-                erro.response?.data?.erro ||
-                    'Não foi possível registrar a compra. Tente novamente.'
+                mensagemDeErro(erro, 'Não foi possível registrar a compra. Tente novamente.')
             );
         }
     }
@@ -184,7 +199,7 @@ function CompraPage({ atualizarSolicitacao }) {
                         <span>→</span>
 
                         <span className="compra-status-novo">
-                            Compra realizada
+                            {STATUS.COMPRA_REALIZADA}
                         </span>
                     </div>
 

@@ -5,7 +5,7 @@ function ModalNovoUsuario({ grupos, fecharModal, salvarNovoUsuario }) {
     const [formData, setFormData] = useState({
         nome: '',
         email: '',
-        grupoId: 1,
+        grupoId: '',
         senha: '',
         confirmarSenha: '',
     });
@@ -22,6 +22,11 @@ function ModalNovoUsuario({ grupos, fecharModal, salvarNovoUsuario }) {
     function handleSubmit(e) {
         e.preventDefault();
 
+        if (formData.senha.length < 6) {
+            setErro('A senha deve ter pelo menos 6 caracteres.');
+            return;
+        }
+
         if (formData.senha !== formData.confirmarSenha) {
             setErro('As senhas informadas não coincidem.');
             return;
@@ -29,6 +34,7 @@ function ModalNovoUsuario({ grupos, fecharModal, salvarNovoUsuario }) {
 
         setErro('');
 
+        // Se a API recusar, a mensagem volta para a janela.
         salvarNovoUsuario({
             nome: formData.nome,
             email: formData.email,
@@ -36,6 +42,8 @@ function ModalNovoUsuario({ grupos, fecharModal, salvarNovoUsuario }) {
             grupo: {
                 id: Number(formData.grupoId)
             }
+        }).then((mensagemErro) => {
+            if (mensagemErro) setErro(mensagemErro);
         });
     }
 
@@ -100,13 +108,11 @@ function ModalNovoUsuario({ grupos, fecharModal, salvarNovoUsuario }) {
                         <select
                             value={formData.grupoId}
                             onChange={(e) =>
-                                handleChange(
-                                    'grupoId',
-                                    Number(e.target.value)
-                                )
+                                handleChange('grupoId', e.target.value)
                             }
                             required
                         >
+                            <option value="">Selecione o grupo</option>
                             {grupos.map((grupo) => (
                                 <option
                                     key={grupo.id}

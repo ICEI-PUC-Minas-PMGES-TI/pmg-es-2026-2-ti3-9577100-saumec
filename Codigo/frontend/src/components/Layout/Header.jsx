@@ -1,32 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import "../../styles/Header.css";
 import logoSaumec from '../../assets/logo-saumec.png';
+import ModalAlterarSenha from '../modal/ModalAlterarSenha';
 
 
-function Header({ onSair }) {
+function Header({ usuario, onSair }) {
     const [menuAberto, setMenuAberto] = useState(false);
-    const [usuario] = useState(() => {
-        // Carrega os dados do usuário salvo no localStorage
-        const usuarioSalvo = localStorage.getItem('usuario');
-
-        if (!usuarioSalvo) {
-            return {
-                nome: 'João Silva',
-                email: 'usuario@saumec.com.br',
-                grupo: 'TECNOLOGIA'
-            };
-        }
-
-        const dados = JSON.parse(usuarioSalvo);
-
-        return {
-            nome: dados.nome || 'Usuário',
-            email: dados.email || 'sem-email@saumec.com.br',
-            grupo: dados.grupo?.nome || dados.grupo || 'GERAL'
-        };
-    });
+    const [alterandoSenha, setAlterandoSenha] = useState(false);
 
     const dropdownRef = useRef(null);
+
+    const nome = usuario?.nome || 'Usuário';
+    const email = usuario?.email || '';
+    const grupo = usuario?.grupo?.nome || '';
 
     // Fecha o menu se o usuário clicar fora dele
     useEffect(() => {
@@ -39,15 +25,14 @@ function Header({ onSair }) {
         return () => document.removeEventListener('mousedown', handleClickFora);
     }, []);
 
-    function handleLogout() {
-        localStorage.removeItem('usuario');
-        localStorage.removeItem('token');
+    function abrirAlteracaoDeSenha() {
         setMenuAberto(false);
-        if (onSair) {
-            onSair();
-        } else {
-            window.location.reload(); // Se não passar função de logout, recarrega para voltar à tela inicial
-        }
+        setAlterandoSenha(true);
+    }
+
+    function sair() {
+        setMenuAberto(false);
+        onSair();
     }
 
     return (
@@ -58,12 +43,13 @@ function Header({ onSair }) {
 
             <div className="user-box" ref={dropdownRef}>
                 <span>
-                    Usuário: {usuario.nome}
+                    Usuário: {nome}
                 </span>
 
-                <button 
-                    className="btn-perfil" 
+                <button
+                    className="btn-perfil"
                     type="button"
+                    aria-expanded={menuAberto}
                     onClick={() => setMenuAberto(!menuAberto)}
                 >
                     Perfil
@@ -72,36 +58,24 @@ function Header({ onSair }) {
                 {/* Popover / Dropdown de Perfil */}
                 {menuAberto && (
                     <div className="perfil-dropdown">
-                        {/* Topo do Card com as Informações */}
                         <div className="perfil-header">
                             <div className="perfil-info">
-                                <strong className="perfil-nome">{usuario.nome}</strong>
-                                <span className="perfil-grupo">Grupo: {usuario.grupo}</span>
-                                <span className="perfil-email">E-mail: {usuario.email}</span>
+                                <strong className="perfil-nome">{nome}</strong>
+                                <span className="perfil-grupo">Grupo: {grupo}</span>
+                                <span className="perfil-email">E-mail: {email}</span>
                             </div>
                         </div>
 
                         <hr className="perfil-divisor" />
 
-                        {/* Opções de Navegação */}
                         <ul className="perfil-menu">
                             <li>
-                                <button type="button" onClick={() => setMenuAberto(false)}>
-                                    Meu perfil
+                                <button type="button" onClick={abrirAlteracaoDeSenha}>
+                                    Alterar senha
                                 </button>
                             </li>
                             <li>
-                                <button type="button" onClick={() => setMenuAberto(false)}>
-                                    Configurações
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" onClick={() => setMenuAberto(false)}>
-                                    Ajuda
-                                </button>
-                            </li>
-                            <li>
-                                <button type="button" onClick={handleLogout}>
+                                <button type="button" onClick={sair}>
                                     Sair
                                 </button>
                             </li>
@@ -109,6 +83,13 @@ function Header({ onSair }) {
                     </div>
                 )}
             </div>
+
+            {alterandoSenha && (
+                <ModalAlterarSenha
+                    usuario={usuario}
+                    fecharModal={() => setAlterandoSenha(false)}
+                />
+            )}
         </header>
     );
 }

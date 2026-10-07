@@ -1,7 +1,9 @@
 package br.com.saumec.compra;
 
+import br.com.saumec.fornecedor.FornecedorRepository;
 import br.com.saumec.solicitacao.Solicitacao;
 import br.com.saumec.solicitacao.SolicitacaoRepository;
+import br.com.saumec.solicitacao.StatusSolicitacao;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -15,13 +17,16 @@ public class CompraService {
 
     private final CompraRepository repository;
     private final SolicitacaoRepository solicitacaoRepository;
+    private final FornecedorRepository fornecedorRepository;
 
     public CompraService(
             CompraRepository repository,
-            SolicitacaoRepository solicitacaoRepository
+            SolicitacaoRepository solicitacaoRepository,
+            FornecedorRepository fornecedorRepository
     ) {
         this.repository = repository;
         this.solicitacaoRepository = solicitacaoRepository;
+        this.fornecedorRepository = fornecedorRepository;
     }
 
     public List<Solicitacao> listarOrcamentosAprovados() {
@@ -51,35 +56,39 @@ public class CompraService {
     public Compra registrar(Compra compra) {
 
         if (compra.getSolicitacao() == null || compra.getSolicitacao().getId() == null) {
-            throw new IllegalArgumentException("Selecione um orcamento aprovado.");
+            throw new IllegalArgumentException("Selecione um orçamento aprovado.");
         }
 
         if (compra.getDataPedido() == null) {
-            throw new IllegalArgumentException("O campo data do pedido e obrigatorio.");
+            throw new IllegalArgumentException("O campo data do pedido é obrigatório.");
         }
 
         if (compra.getValorUnitarioFinal() == null || compra.getValorUnitarioFinal() <= 0) {
-            throw new IllegalArgumentException("Informe um valor unitario final maior que zero.");
+            throw new IllegalArgumentException("Informe um valor unitário final maior que zero.");
         }
 
         if (compra.getPrevisaoEntrega() == null) {
-            throw new IllegalArgumentException("O campo previsao de entrega e obrigatorio.");
+            throw new IllegalArgumentException("O campo previsão de entrega é obrigatório.");
+        }
+
+        if (compra.getPrevisaoEntrega().isBefore(compra.getDataPedido())) {
+            throw new IllegalArgumentException("A previsão de entrega não pode ser anterior à data do pedido.");
         }
 
         Long idSolicitacao = compra.getSolicitacao().getId();
 
         Solicitacao solicitacao = solicitacaoRepository.findById(idSolicitacao)
                 .orElseThrow(() -> new NoSuchElementException(
-                        "Solicitacao " + idSolicitacao + " nao encontrada."));
+                        "Solicitacao " + idSolicitacao + " não encontrada."));
 
         if (repository.existsBySolicitacaoId(idSolicitacao)) {
             throw new IllegalArgumentException(
-                    "Este orcamento ja possui uma compra registrada.");
+                    "Este orçamento já possui uma compra registrada.");
         }
 
         if (!orcamentoAprovado(solicitacao)) {
             throw new IllegalArgumentException(
-                    "So e possivel registrar compra de um orcamento aprovado.");
+                    "Só é possível registrar compra de um orçamento aprovado.");
         }
 
         boolean valorAcimaDoAprovado =
@@ -87,7 +96,7 @@ public class CompraService {
 
         if (valorAcimaDoAprovado && !preenchido(compra.getJustificativaDivergencia())) {
             throw new IllegalArgumentException(
-                    "O campo justificativa da divergencia e obrigatorio quando o valor final e maior que o aprovado.");
+                    "O campo justificativa da divergência é obrigatório quando o valor final é maior que o aprovado.");
         }
 
         if (!valorAcimaDoAprovado) {
@@ -98,12 +107,15 @@ public class CompraService {
         compra.setSolicitacao(solicitacao);
         compra.setValorTotal(compra.getValorUnitarioFinal() * solicitacao.getQuantidade());
 
+        Long idFornecedor = solicitacao.getCotacao().getFornecedorId();
+        compra.setFornecedor(idFornecedor == null ? null : fornecedorRepository.findById(idFornecedor).orElse(null));
+
         Compra compraSalva = repository.save(compra);
 
         compraSalva.setNumeroPedido(String.format(
                 "PC-%d-%04d", LocalDate.now().getYear(), compraSalva.getId()));
 
-        solicitacao.setStatus("Compra realizada");
+        solicitacao.setStatus(StatusSolicitacao.COMPRA_REALIZADA.getTexto());
         solicitacaoRepository.save(solicitacao);
 
         return repository.save(compraSalva);
@@ -111,7 +123,9 @@ public class CompraService {
 
 
     private boolean orcamentoAprovado(Solicitacao solicitacao) {
-        return "Aprovado".equals(solicitacao.getStatus()) && solicitacao.getCotacao() != null;
+        return StatusSolicitacao.APROVADO.getTexto().equals(solicitacao.getStatus())
+                && solicitacao.getCotacao() != null
+                && solicitacao.getCotacao().getValor() != null;
     }
 
     private boolean preenchido(String texto) {

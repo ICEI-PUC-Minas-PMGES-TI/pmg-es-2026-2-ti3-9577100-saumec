@@ -3,53 +3,45 @@ import { useMemo, useState } from 'react';
 import FiltroPainelSolicitacoes from '../components/Filters/FiltroPainelSolicitacoes';
 import TabelaPainelSolicitacoes from '../components/Table/TabelaPainelSolicitacoes';
 import ModalPainelSolicitacao from '../components/ModalPainelSolicitacao';
+import { podeComprar } from '../auth/permissoes';
+
+const filtrosIniciais = {
+    pesquisa: '',
+    status: '',
+    prioridade: '',
+    dataInicial: '',
+    dataFinal: '',
+    setorProjeto: '',
+};
 
 function PainelSolicitacoes({
+    usuario,
     solicitacoes,
-    salvarCotacao,
+    erro,
     abrirPaginaCotacao,
     abrirPaginaCompra,
 }) {
-    const [filtros, setFiltros] = useState({
-        pesquisa: '',
-        status: '',
-        prioridade: '',
-        dataInicial: '',
-        dataFinal: '',
-        setorProjeto: '',
-    });
+    const [filtros, setFiltros] = useState(filtrosIniciais);
 
     const [paginaAtual, setPaginaAtual] = useState(1);
 
     const [solicitacaoSelecionada, setSolicitacaoSelecionada] =
         useState(null);
 
-    const [tipoModal, setTipoModal] = useState(null);
-
-    const usuarioLogado = JSON.parse(localStorage.getItem('usuario'));
-
-    const podeCotar =
-        usuarioLogado?.grupo?.nome === 'Comprador' ||
-        usuarioLogado?.grupo?.nome === 'Administrador';
+    const acoesDeCompra = podeComprar(usuario);
 
     const itensPorPagina = 6;
 
     const solicitacoesFiltradas = useMemo(() => {
-        return solicitacoes.filter((solicitacao) => {
+        const pesquisa = filtros.pesquisa.toLowerCase().trim();
 
-            const pesquisa = filtros.pesquisa
-                .toLowerCase()
-                .trim();
+        return solicitacoes.filter((solicitacao) => {
 
             const correspondePesquisa =
                 pesquisa === '' ||
                 String(solicitacao.id).includes(pesquisa) ||
-                solicitacao.material
-                    .toLowerCase()
-                    .includes(pesquisa) ||
-                solicitacao.solicitante?.nome
-                    .toLowerCase()
-                    .includes(pesquisa);
+                (solicitacao.material || '').toLowerCase().includes(pesquisa) ||
+                (solicitacao.solicitante?.nome || '').toLowerCase().includes(pesquisa);
 
             const correspondeStatus =
                 filtros.status === '' ||
@@ -61,18 +53,15 @@ function PainelSolicitacoes({
 
             const correspondeSetor =
                 filtros.setorProjeto === '' ||
-                solicitacao.setorProjeto ===
-                    filtros.setorProjeto;
+                solicitacao.setorProjeto === filtros.setorProjeto;
 
             const correspondeDataInicial =
                 filtros.dataInicial === '' ||
-                solicitacao.dataSolicitacao >=
-                    filtros.dataInicial;
+                solicitacao.dataSolicitacao >= filtros.dataInicial;
 
             const correspondeDataFinal =
                 filtros.dataFinal === '' ||
-                solicitacao.dataSolicitacao <=
-                    filtros.dataFinal;
+                solicitacao.dataSolicitacao <= filtros.dataFinal;
 
             return (
                 correspondePesquisa &&
@@ -87,20 +76,15 @@ function PainelSolicitacoes({
 
     const totalPaginas = Math.max(
         1,
-        Math.ceil(
-            solicitacoesFiltradas.length /
-                itensPorPagina
-        )
+        Math.ceil(solicitacoesFiltradas.length / itensPorPagina)
     );
 
-    const indiceInicial =
-        (paginaAtual - 1) * itensPorPagina;
+    const indiceInicial = (paginaAtual - 1) * itensPorPagina;
 
-    const solicitacoesDaPagina =
-        solicitacoesFiltradas.slice(
-            indiceInicial,
-            indiceInicial + itensPorPagina
-        );
+    const solicitacoesDaPagina = solicitacoesFiltradas.slice(
+        indiceInicial,
+        indiceInicial + itensPorPagina
+    );
 
     function atualizarFiltros(novosFiltros) {
         setFiltros(novosFiltros);
@@ -108,31 +92,8 @@ function PainelSolicitacoes({
     }
 
     function limparFiltros() {
-        setFiltros({
-            pesquisa: '',
-            status: '',
-            prioridade: '',
-            dataInicial: '',
-            dataFinal: '',
-            setorProjeto: '',
-        });
-
+        setFiltros(filtrosIniciais);
         setPaginaAtual(1);
-    }
-
-    function abrirModal(solicitacao, tipo) {
-        setSolicitacaoSelecionada(solicitacao);
-        setTipoModal(tipo);
-    }
-
-    function fecharModal() {
-        setSolicitacaoSelecionada(null);
-        setTipoModal(null);
-    }
-
-    function confirmarCotacao(id, cotacao) {
-        salvarCotacao(id, cotacao);
-        fecharModal();
     }
 
     return (
@@ -141,9 +102,11 @@ function PainelSolicitacoes({
 
                 <div className="titulo-pagina">
                     <h1>
-                        Painel de Solicitações
+                        {acoesDeCompra ? 'Painel de Solicitações' : 'Minhas Solicitações'}
                     </h1>
                 </div>
+
+                {erro && <p className="mensagem-formulario" role="alert">{erro}</p>}
 
                 <FiltroPainelSolicitacoes
                     filtros={filtros}
@@ -153,13 +116,11 @@ function PainelSolicitacoes({
 
                 <TabelaPainelSolicitacoes
                     solicitacoes={solicitacoesDaPagina}
-                    abrirModal={abrirModal}
-                    abrirPaginaCotacao={
-                        abrirPaginaCotacao
-                    }
+                    abrirDetalhes={setSolicitacaoSelecionada}
+                    abrirPaginaCotacao={abrirPaginaCotacao}
                     abrirPaginaCompra={abrirPaginaCompra}
-                    podeCotar={podeCotar}
-                    podeRegistrarCompra={podeCotar}
+                    podeCotar={acoesDeCompra}
+                    podeRegistrarCompra={acoesDeCompra}
                 />
 
                 <div className="rodape-tabela">
@@ -175,14 +136,8 @@ function PainelSolicitacoes({
 
                         <button
                             type="button"
-                            disabled={
-                                paginaAtual === 1
-                            }
-                            onClick={() =>
-                                setPaginaAtual(
-                                    paginaAtual - 1
-                                )
-                            }
+                            disabled={paginaAtual === 1}
+                            onClick={() => setPaginaAtual(paginaAtual - 1)}
                         >
                             Anterior
                         </button>
@@ -193,15 +148,8 @@ function PainelSolicitacoes({
 
                         <button
                             type="button"
-                            disabled={
-                                paginaAtual ===
-                                totalPaginas
-                            }
-                            onClick={() =>
-                                setPaginaAtual(
-                                    paginaAtual + 1
-                                )
-                            }
+                            disabled={paginaAtual === totalPaginas}
+                            onClick={() => setPaginaAtual(paginaAtual + 1)}
                         >
                             Próxima
                         </button>
@@ -214,14 +162,8 @@ function PainelSolicitacoes({
 
             {solicitacaoSelecionada && (
                 <ModalPainelSolicitacao
-                    solicitacao={
-                        solicitacaoSelecionada
-                    }
-                    tipo={tipoModal}
-                    fecharModal={fecharModal}
-                    salvarCotacao={
-                        confirmarCotacao
-                    }
+                    solicitacao={solicitacaoSelecionada}
+                    fecharModal={() => setSolicitacaoSelecionada(null)}
                 />
             )}
         </>

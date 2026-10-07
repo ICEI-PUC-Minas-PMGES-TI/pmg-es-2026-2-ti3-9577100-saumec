@@ -4,12 +4,16 @@ import {
     atualizarMaterialCatalogo,
     buscarMateriaisCatalogo,
     cadastrarMaterialCatalogo,
-    excluirMaterialCatalogo
+    excluirMaterialCatalogo,
+    mensagemDeErro,
+    semResposta
 } from '../services/solicitacoesApi';
 import {
     categoriasMaterial,
     unidadesMaterial
 } from '../data/opcoesSolicitacaoMaterial';
+
+import { podeEditarCatalogo } from '../auth/permissoes';
 
 import '../styles/catalogoMateriaisPage.css';
 
@@ -53,7 +57,10 @@ const formularioInicial = {
     observacao: ''
 };
 
-function CatalogoMateriaisPage() {
+// Todos consultam; só Compras, Almoxarifado e Administrador alteram (T4).
+function CatalogoMateriaisPage({ usuario }) {
+    const podeEditar = podeEditarCatalogo(usuario);
+
     const [materiais, setMateriais] = useState([]);
     const [formulario, setFormulario] = useState(formularioInicial);
     const [pesquisa, setPesquisa] = useState('');
@@ -69,7 +76,12 @@ function CatalogoMateriaisPage() {
                 setMateriais(dados);
                 setModoDemonstracao(false);
             })
-            .catch(() => {
+            .catch((erro) => {
+                if (!semResposta(erro)) {
+                    setMensagem(mensagemDeErro(erro, 'Não foi possível carregar o catálogo.'));
+                    return;
+                }
+
                 setMateriais(materiaisDemonstracao);
                 setModoDemonstracao(true);
                 setMensagem('Backend desligado: catálogo usando dados de exemplo.');
@@ -176,8 +188,7 @@ function CatalogoMateriaisPage() {
                 : 'Material cadastrado com sucesso.');
         } catch (erro) {
             setMensagem(
-                erro.response?.data?.erro ||
-                    'Não foi possível salvar o material. Verifique os dados e tente novamente.'
+                mensagemDeErro(erro, 'Não foi possível salvar o material. Verifique os dados e tente novamente.')
             );
         }
     }
@@ -235,8 +246,8 @@ function CatalogoMateriaisPage() {
             if (formulario.id === material.id) {
                 setFormulario(formularioInicial);
             }
-        } catch {
-            setMensagem('Não foi possível excluir o material.');
+        } catch (erro) {
+            setMensagem(mensagemDeErro(erro, 'Não foi possível excluir o material.'));
         }
     }
 
@@ -256,7 +267,8 @@ function CatalogoMateriaisPage() {
 
             {mensagem && <p className="mensagem-formulario">{mensagem}</p>}
 
-            <div className="catalogo-grid">
+            <div className={podeEditar ? 'catalogo-grid' : 'catalogo-grid catalogo-somente-consulta'}>
+                {podeEditar && (
                 <form className="quote-section" onSubmit={salvarMaterial}>
                     <div className="quote-section-title">
                         {editando ? 'Editar material' : 'Novo material'}
@@ -362,6 +374,7 @@ function CatalogoMateriaisPage() {
                         </div>
                     </div>
                 </form>
+                )}
 
                 <div className="quote-section">
                     <div className="quote-section-title">
@@ -385,7 +398,7 @@ function CatalogoMateriaisPage() {
                         <table className="quote-table catalogo-table">
                             <thead>
                                 <tr>
-                                    <th>Ações</th>
+                                    {podeEditar && <th>Ações</th>}
                                     <th>Material</th>
                                     <th>Descrição</th>
                                     <th>Unidade</th>
@@ -397,19 +410,20 @@ function CatalogoMateriaisPage() {
                             <tbody>
                                 {carregando ? (
                                     <tr>
-                                        <td colSpan="6" className="catalogo-empty">
+                                        <td colSpan={podeEditar ? 6 : 5} className="catalogo-empty">
                                             Carregando materiais...
                                         </td>
                                     </tr>
                                 ) : materiaisFiltrados.length === 0 ? (
                                     <tr>
-                                        <td colSpan="6" className="catalogo-empty">
+                                        <td colSpan={podeEditar ? 6 : 5} className="catalogo-empty">
                                             Nenhum material encontrado.
                                         </td>
                                     </tr>
                                 ) : (
                                     materiaisFiltrados.map((material) => (
                                         <tr key={material.id}>
+                                            {podeEditar && (
                                             <td>
                                                 <div className="catalogo-table-actions">
                                                     <button
@@ -429,6 +443,7 @@ function CatalogoMateriaisPage() {
                                                     </button>
                                                 </div>
                                             </td>
+                                            )}
                                             <td>
                                                 <strong>{material.nome}</strong>
                                             </td>

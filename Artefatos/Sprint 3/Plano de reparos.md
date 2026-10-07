@@ -9,6 +9,43 @@ automatizados atuais passam e o build e o lint do frontend não acusam erro — 
 
 IDs: **B** = backend, **F** = frontend. Esforço: **P** até 1 h · **M** até meio dia · **G** mais de meio dia.
 
+## Situação da execução (07/10/2026)
+
+Os reparos foram executados na ordem de gravidade (Críticas → Altas → Médias → Baixas), na branch local
+`fix/plano-de-reparos`, **sem commit**.
+
+| Situação | Itens |
+| --- | --- |
+| Corrigidos (32) | Críticas: B01, B04, F01, F03 · Altas: B02, B03, B05, B10, F02, F04, F12 · Médias: B06, B07, B08, B09, B11, F05, F06, F07, F08, F09, F10, F11 · Baixas: B13, B14, B15, F13, F14, F15, F16, F18, F20 |
+| Adiados (4) | B16 (tabela de permissões — é a tela T12 da Sprint 3), B12 (paginação das solicitações no servidor), F17 (envio do arquivo anexo — depende do RF14, Bloco 2), F19 (padronização visual de todas as telas) |
+| Encontrado nos testes e corrigido | Senha atual errada na troca de senha respondia 401 e o frontend deslogava o usuário; agora responde 400 com a mensagem. |
+
+**Como foi verificado**
+
+- Backend: 40 testes automatizados passando (27 antigos + 13 novos em `AcessoPorPerfilTest` e
+  `FluxoDeCompraTest`, que reproduzem B01, B02, B03, B04, B05, B07, B08, B09 e B11).
+- Frontend: `npm run lint` e `npm run build` sem erros.
+- Interface, com o sistema rodando: o Funcionário criou a solicitação #027 escolhendo o material no
+  catálogo; o Comprador registrou a cotação, aprovou e registrou a compra pelo botão da tela (PC-2026-0002);
+  o Almoxarifado recebeu e o saldo do material passou de 120 para 130; o painel do Funcionário mostrou
+  “Entregue” sem recarregar; o catálogo ficou somente leitura para o Funcionário; a edição de usuário
+  lista os grupos da API e mostra o erro ao tentar inativar o único Administrador; a troca de senha
+  mostra erro e sucesso.
+- Perfil de produção: a API subiu com banco em arquivo, criou o primeiro Administrador e, ao reiniciar,
+  os dados continuavam lá.
+
+**Mudanças de comportamento que a equipe precisa conhecer**
+
+- A nova solicitação exige escolher o material no catálogo; categoria e unidade vêm dele.
+- `POST /api/usuarios/cadastro` só funciona com token de Administrador.
+- O token vale 8 horas e muda a cada login: entrar em outro navegador encerra a sessão anterior.
+- A cotação agora aceita várias propostas por solicitação (tabela `proposta_fornecedor`); a aprovada é
+  copiada para a solicitação e a compra fica ligada ao fornecedor cadastrado.
+- Senhas precisam de pelo menos 6 caracteres.
+- Os nomes dos status continuam os atuais (Pendente, Cotado, Aprovado, Compra realizada, Entregue), agora
+  centralizados em `StatusSolicitacao.java` e `data/statusSolicitacao.js`. Alinhar com os nomes do RF27
+  depende de validação com a cliente.
+
 ## 1. Resumo
 
 | Gravidade | Backend | Frontend | Total |

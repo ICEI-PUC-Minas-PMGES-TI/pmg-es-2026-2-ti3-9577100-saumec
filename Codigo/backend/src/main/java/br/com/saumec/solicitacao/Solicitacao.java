@@ -1,5 +1,6 @@
 package br.com.saumec.solicitacao;
 
+import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.usuario.Usuario;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -16,6 +17,12 @@ public class Solicitacao {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    // Material do catalogo escolhido na solicitacao. O campo "material"
+    // guarda o nome para exibicao (e para as solicitacoes antigas).
+    @ManyToOne
+    @JoinColumn(name = "material_catalogo_id")
+    private MaterialCatalogo materialCatalogo;
 
     private String material;
 
@@ -56,6 +63,14 @@ public class Solicitacao {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public MaterialCatalogo getMaterialCatalogo() {
+        return materialCatalogo;
+    }
+
+    public void setMaterialCatalogo(MaterialCatalogo materialCatalogo) {
+        this.materialCatalogo = materialCatalogo;
     }
 
     public String getMaterial() {

@@ -72,11 +72,11 @@ VALUES
 INSERT INTO solicitacao
 (id, material, descricao, categoria, solicitante_id, setor_projeto,
  quantidade, unidade, prioridade, status, data_solicitacao, observacao,
- fornecedor, valor, prazo_entrega, condicao_pagamento, data_aprovacao)
+ cotacao_fornecedor_id, fornecedor, valor, prazo_entrega, condicao_pagamento, data_aprovacao)
 VALUES
-(24, 'Item de teste', 'Solicitação aprovada para testar o registro de compra.',
- 'Geral', 2, 'Teste', 1, 'unidade', 'Média',
- 'Aprovado', '2026-09-20', '', 'Fornecedor de teste', 10.00, 5,
+(24, 'Cabo elétrico 10 mm²', 'Solicitação aprovada para testar o registro de compra.',
+ 'Elétrica', 2, 'Reforma Galpão A', 1, 'metros', 'Média',
+ 'Aprovado', '2026-09-20', '', 1, 'Eletro Sul Materiais', 10.00, 5,
  'À vista', '2026-09-26');
 
 
@@ -155,3 +155,26 @@ VALUES
 ALTER TABLE material_catalogo ALTER COLUMN id RESTART WITH 14;
 
 ALTER TABLE movimentacao_estoque ALTER COLUMN id RESTART WITH 19;
+
+-- =====================================================================
+-- Vinculo das solicitacoes de exemplo com o catalogo de materiais.
+-- Toda solicitacao nova ja nasce com o material escolhido no catalogo.
+-- =====================================================================
+UPDATE solicitacao SET material_catalogo_id = 7, material = 'Lâmpada LED 20W' WHERE id = 17;
+UPDATE solicitacao SET material_catalogo_id = 6 WHERE id = 18;
+UPDATE solicitacao SET material_catalogo_id = 2 WHERE id = 19;
+UPDATE solicitacao SET material_catalogo_id = 3, material = 'Luvas nitrílicas' WHERE id = 20;
+UPDATE solicitacao SET material_catalogo_id = 4, material = 'Parafuso sextavado zincado' WHERE id = 21;
+UPDATE solicitacao SET material_catalogo_id = 8, material = 'Tinta acrílica branca' WHERE id = 22;
+UPDATE solicitacao SET material_catalogo_id = 5, material = 'Cabo elétrico 2,5 mm²' WHERE id = 23;
+UPDATE solicitacao SET material_catalogo_id = 1 WHERE id = 24;
+
+-- Cotacao de exemplo para a solicitacao #21 (status Cotado), pronta para aprovar.
+INSERT INTO proposta_fornecedor
+(id, solicitacao_id, fornecedor_id, valor_unitario, prazo_entrega, condicao_pagamento, validade, observacao, data_cotacao, aprovada)
+VALUES
+(1, 21, 1, 0.45, 5, '30 dias', '2026-12-31', 'Frete incluso.', '2026-09-22', FALSE),
+(2, 21, 2, 0.52, 3, 'À vista', '2026-12-31', '', '2026-09-23', FALSE),
+(3, 24, 1, 10.00, 5, 'À vista', '2026-12-31', '', '2026-09-25', TRUE);
+
+ALTER TABLE proposta_fornecedor ALTER COLUMN id RESTART WITH 4;

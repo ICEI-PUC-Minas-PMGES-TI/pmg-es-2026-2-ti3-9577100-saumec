@@ -1,84 +1,47 @@
-function Cotacao() {
+import { formatarData } from '../../utils/formatacao';
+
+// Resumo da solicitação que está sendo cotada.
+function Cotacao({ solicitacao }) {
     return (
-        //    <section className="quote-section">
-        //     <div className="quote-section-title">
-        //         Resumo do registro
-        //     </div>
-
-        //     <div className="quote-summary">
-
-        //         <div className="quote-summary-item">
-        //             <span>Solicitação</span>
-
-        //             <strong>
-        //                 #
-        //                 {String(solicitacao.id).padStart(3, '0')}
-        //             </strong>
-        //         </div>
-
-        //         <div className="quote-summary-item">
-        //             <span>Material</span>
-
-        //             <strong>
-        //                 {solicitacao.material}
-        //             </strong>
-        //         </div>
-
-        //         <div className="quote-summary-item">
-        //             <span>Solicitante</span>
-
-        //             <strong>
-        //                 {solicitacao.solicitante}
-        //             </strong>
-        //         </div>
-
-        //         <div className="quote-summary-item">
-        //             <span>Projeto / Setor</span>
-
-        //             <strong>
-        //                 {solicitacao.setorProjeto}
-        //             </strong>
-        //         </div>
-
-        //         <div className="quote-summary-item">
-        //             <span>Data</span>
-
-        //             <strong>
-        //                 {solicitacao.dataSolicitacao}
-        //             </strong>
-        //         </div>
-
-        //     </div>
-        // </section>
         <section className="quote-section">
             <div className="quote-section-title">
-                Resumo do registro
+                Resumo da solicitação
             </div>
 
             <div className="quote-summary">
                 <div className="quote-summary-item">
                     <span>Solicitação</span>
-                    <strong>#023</strong>
+                    <strong>#{String(solicitacao.id).padStart(3, '0')}</strong>
                 </div>
 
                 <div className="quote-summary-item">
                     <span>Material</span>
-                    <strong>Cabo elétrico</strong>
+                    <strong>{solicitacao.material}</strong>
+                </div>
+
+                <div className="quote-summary-item">
+                    <span>Quantidade</span>
+                    <strong>{solicitacao.quantidade} {solicitacao.unidade}</strong>
                 </div>
 
                 <div className="quote-summary-item">
                     <span>Solicitante</span>
-                    <strong>João Silva</strong>
+                    <strong>{solicitacao.solicitante?.nome || '-'}</strong>
                 </div>
 
                 <div className="quote-summary-item">
                     <span>Projeto / Setor</span>
-                    <strong>Reforma Galpão A</strong>
+                    <strong>{solicitacao.setorProjeto}</strong>
                 </div>
 
                 <div className="quote-summary-item">
-                    <span>Data</span>
-                    <strong>12/09/2026</strong>
+                    <span>Necessária para</span>
+                    <strong>{formatarData(solicitacao.dataNecessidade)}</strong>
+                </div>
+
+                <div className="quote-summary-item">
+                    <span>Status</span>
+                    <strong>{solicitacao.status}</strong>
                 </div>
             </div>
         </section>

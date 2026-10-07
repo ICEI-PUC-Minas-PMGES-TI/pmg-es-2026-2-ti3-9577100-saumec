@@ -15,10 +15,7 @@ const usuariosDesenvolvimento = [
   { perfil: "Almoxarifado", email: "carlos@empresa.com" },
 ];
 
-function LoginCadastro({
-  irParaRecuperarSenha,
-  navegarAposLogin,
-}) {
+function LoginCadastro({ navegarAposLogin }) {
   const [dadosLogin, setDadosLogin] = useState({
     email: "",
     senha: "",
@@ -49,10 +46,14 @@ function LoginCadastro({
       navegarAposLogin(resposta.usuario);
 
     } catch (erro) {
-      if (erro.response?.status === 403) {
-        setErroLogin("Usuário desativado.");
-      } else {
+      if (!erro.response) {
+        setErroLogin("Não foi possível conectar ao servidor. Tente novamente em instantes.");
+      } else if (erro.response.status === 403) {
+        setErroLogin("Usuário desativado. Procure o administrador.");
+      } else if (erro.response.status === 401) {
         setErroLogin("E-mail ou senha inválidos.");
+      } else {
+        setErroLogin("Não foi possível entrar agora. Tente novamente.");
       }
     }
   }
@@ -109,7 +110,6 @@ function LoginCadastro({
             erro={erroLogin}
             atualizarCampo={atualizarCampoLogin}
             submeter={submeterLogin}
-            irParaRecuperarSenha={irParaRecuperarSenha}
           />
 
           {import.meta.env.DEV && (

@@ -1,5 +1,8 @@
 package br.com.saumec.materialcatalogo;
 
+import br.com.saumec.estoque.MovimentacaoEstoqueRepository;
+import br.com.saumec.solicitacao.SolicitacaoRepository;
+
 import java.util.List;
 import java.util.NoSuchElementException;
 import org.springframework.stereotype.Service;
@@ -9,9 +12,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class MaterialCatalogoService {
 
     private final MaterialCatalogoRepository repository;
+    private final MovimentacaoEstoqueRepository movimentacaoRepository;
+    private final SolicitacaoRepository solicitacaoRepository;
 
-    public MaterialCatalogoService(MaterialCatalogoRepository repository) {
+    public MaterialCatalogoService(
+            MaterialCatalogoRepository repository,
+            MovimentacaoEstoqueRepository movimentacaoRepository,
+            SolicitacaoRepository solicitacaoRepository
+    ) {
         this.repository = repository;
+        this.movimentacaoRepository = movimentacaoRepository;
+        this.solicitacaoRepository = solicitacaoRepository;
     }
 
     public List<MaterialCatalogo> listar() {
@@ -30,7 +41,7 @@ public class MaterialCatalogoService {
     public MaterialCatalogo atualizar(Long id, MaterialCatalogo dados) {
         MaterialCatalogo material = repository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException(
-                        "Material " + id + " nao encontrado."));
+                        "Material " + id + " não encontrado."));
 
         material.setNome(dados.getNome());
         material.setDescricao(dados.getDescricao());
@@ -47,7 +58,13 @@ public class MaterialCatalogoService {
     @Transactional
     public void excluir(Long id) {
         if (!repository.existsById(id)) {
-            throw new NoSuchElementException("Material " + id + " nao encontrado.");
+            throw new NoSuchElementException("Material " + id + " não encontrado.");
+        }
+
+        // Material com historico nao pode sumir: o saldo e as solicitacoes dependem dele.
+        if (movimentacaoRepository.existsByMaterialId(id) || solicitacaoRepository.existsByMaterialCatalogoId(id)) {
+            throw new IllegalStateException(
+                    "Este material já tem movimentação de estoque ou solicitação. Para tirá-lo de uso, marque-o como inativo.");
         }
 
         repository.deleteById(id);
@@ -55,19 +72,19 @@ public class MaterialCatalogoService {
 
     private void validar(MaterialCatalogo material, Long idAtual) {
         if (!preenchido(material.getNome())) {
-            throw new IllegalArgumentException("O campo nome do material e obrigatorio.");
+            throw new IllegalArgumentException("O campo nome do material é obrigatório.");
         }
 
         if (!preenchido(material.getDescricao())) {
-            throw new IllegalArgumentException("O campo descricao e obrigatorio.");
+            throw new IllegalArgumentException("O campo descrição é obrigatório.");
         }
 
         if (!preenchido(material.getUnidadeMedida())) {
-            throw new IllegalArgumentException("O campo unidade de medida e obrigatorio.");
+            throw new IllegalArgumentException("O campo unidade de medida é obrigatório.");
         }
 
         if (!preenchido(material.getCategoria())) {
-            throw new IllegalArgumentException("O campo categoria e obrigatorio.");
+            throw new IllegalArgumentException("O campo categoria é obrigatório.");
         }
 
         boolean nomeJaExiste = idAtual == null
@@ -75,7 +92,7 @@ public class MaterialCatalogoService {
                 : repository.existsByNomeIgnoreCaseAndIdNot(material.getNome(), idAtual);
 
         if (nomeJaExiste) {
-            throw new IllegalArgumentException("Ja existe um material cadastrado com este nome.");
+            throw new IllegalArgumentException("Já existe um material cadastrado com este nome.");
         }
     }
 

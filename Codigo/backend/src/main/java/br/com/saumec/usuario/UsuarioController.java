@@ -1,16 +1,24 @@
 package br.com.saumec.usuario;
 
+import br.com.saumec.comum.VerificadorDeAcesso;
+
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
+// Login e liberado; sair e trocar a propria senha valem para qualquer usuario
+// logado; o resto e so do Administrador (regras no VerificadorDeAcesso).
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuarioController {
@@ -33,6 +41,12 @@ public class UsuarioController {
         return Map.of("usuario", usuario, "token", usuario.getToken());
     }
 
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(@RequestAttribute(VerificadorDeAcesso.USUARIO_LOGADO) Usuario usuarioLogado) {
+        service.logout(usuarioLogado);
+    }
+
     @GetMapping
     public List<Usuario> listarTodos() {
         return service.listarTodos();
@@ -48,10 +62,16 @@ public class UsuarioController {
         return service.atualizar(id, usuario);
     }
 
+    // Cada usuario troca so a propria senha (o Administrador troca pela edicao do usuario).
     @PutMapping("/{id}/senha")
     public Usuario alterarSenha(
+            @RequestAttribute(VerificadorDeAcesso.USUARIO_LOGADO) Usuario usuarioLogado,
             @PathVariable Long id,
             @RequestBody Map<String, String> corpo) {
+
+        if (!usuarioLogado.getId().equals(id)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Você só pode alterar a sua própria senha.");
+        }
 
         return service.alterarSenha(
                 id,
@@ -65,9 +85,6 @@ public class UsuarioController {
             @PathVariable Long id,
             @RequestBody Map<String, Boolean> corpo) {
 
-        return service.alterarStatus(
-                id,
-                corpo.get("ativo")
-        );
+        return service.alterarStatus(id, Boolean.TRUE.equals(corpo.get("ativo")));
     }
 }

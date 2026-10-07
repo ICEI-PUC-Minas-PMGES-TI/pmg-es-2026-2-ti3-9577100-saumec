@@ -1,3 +1,5 @@
+import { formatarMoeda } from '../../utils/formatacao';
+
 function CompraForm({
     dados,
     atualizarCampo,
@@ -87,7 +89,7 @@ function CompraForm({
                         <input
                             id="valorTotal"
                             type="text"
-                            value={`R$ ${valorTotal.toFixed(2)}`}
+                            value={formatarMoeda(valorTotal)}
                             readOnly
                         />
                     </div>
@@ -101,6 +103,7 @@ function CompraForm({
                             id="previsaoEntrega"
                             name="previsaoEntrega"
                             type="date"
+                            min={dados.dataPedido || undefined}
                             value={dados.previsaoEntrega}
                             onChange={atualizarCampo}
                             required
@@ -111,7 +114,7 @@ function CompraForm({
                 {temDivergencia && (
                     <div className="compra-divergencia">
                         <p>
-                            Valor final R$ {diferencaTotal.toFixed(2)} acima
+                            Valor final {formatarMoeda(diferencaTotal)} acima
                             do aprovado no orçamento. Informe a justificativa.
                         </p>
 

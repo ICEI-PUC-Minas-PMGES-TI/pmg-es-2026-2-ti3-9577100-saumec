@@ -5,6 +5,7 @@ import {
     buscarTodosUsuarios,
     cadastrarUsuario,
     buscarTodosGrupos,
+    mensagemDeErro,
 } from '../services/solicitacoesApi';
 
 import ModalEditarUsuario from '../components/modal/ModalEditarUsuario';
@@ -18,6 +19,7 @@ function UsuariosPage() {
 
     const [pesquisa, setPesquisa] = useState('');
     const [carregando, setCarregando] = useState(true);
+    const [mensagem, setMensagem] = useState('');
 
     // Controle dos Pop-ups
     const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
@@ -30,8 +32,8 @@ function UsuariosPage() {
             .then((dados) => {
                 setUsuarios(dados);
             })
-            .catch(() => {
-                alert('Não foi possível carregar os usuários.');
+            .catch((erro) => {
+                setMensagem(mensagemDeErro(erro, 'Não foi possível carregar os usuários.'));
             })
             .finally(() => {
                 setCarregando(false);
@@ -42,8 +44,8 @@ function UsuariosPage() {
             .then((dados) => {
                 setGrupos(dados);
             })
-            .catch(() => {
-                alert('Não foi possível carregar os grupos.');
+            .catch((erro) => {
+                setMensagem(mensagemDeErro(erro, 'Não foi possível carregar os grupos.'));
             });
 
     }, []);
@@ -64,32 +66,23 @@ function UsuariosPage() {
         );
     }, [usuarios, pesquisa]);
 
-    // Função enviada para cadastrar pelo Modal Novo Usuário
+    // As duas funções abaixo devolvem a mensagem de erro (ou nada, se deu certo)
+    // para a janela mostrar sem fechar.
     async function handleCadastrarNovoUsuario(novoUsuario) {
         try {
             const usuarioCriado = await cadastrarUsuario(novoUsuario);
 
-            // Atualiza a lista na tela imediatamente
             setUsuarios((prev) => [...prev, usuarioCriado]);
-
             setModalNovoAberto(false);
-
-            alert('Usuário cadastrado com sucesso!');
-
+            setMensagem(`Usuário ${usuarioCriado.nome} cadastrado com sucesso.`);
+            return null;
         } catch (erro) {
-
-            if (erro.response?.status === 409) {
-                alert('Este e-mail já está cadastrado.');
-            } else {
-                alert('Não foi possível realizar o cadastro.');
-            }
-
+            return mensagemDeErro(erro, 'Não foi possível realizar o cadastro.');
         }
     }
 
     async function handleSalvarEdicao(dadosAtualizados) {
         try {
-
             const usuarioAtualizado = await atualizarUsuario(
                 dadosAtualizados.id,
                 {
@@ -103,7 +96,6 @@ function UsuariosPage() {
                 }
             );
 
-            // Atualiza a lista na tela com o que o backend salvou
             setUsuarios((prev) =>
                 prev.map((u) =>
                     u.id === usuarioAtualizado.id
@@ -113,15 +105,10 @@ function UsuariosPage() {
             );
 
             setUsuarioSelecionado(null);
-
+            setMensagem(`Usuário ${usuarioAtualizado.nome} atualizado.`);
+            return null;
         } catch (erro) {
-
-            if (erro.response?.status === 409) {
-                alert('Este e-mail já está cadastrado.');
-            } else {
-                alert('Não foi possível salvar as alterações.');
-            }
-
+            return mensagemDeErro(erro, 'Não foi possível salvar as alterações.');
         }
     }
 
@@ -178,12 +165,15 @@ function UsuariosPage() {
                 <h1>Gerenciamento de Usuários</h1>
             </div>
 
+            {mensagem && <p className="mensagem-formulario" role="status">{mensagem}</p>}
+
             <div className="barra-acoes-usuarios">
 
                 <div className="busca-box">
-                    <label>BUSCA RÁPIDA</label>
+                    <label htmlFor="pesquisaUsuario">BUSCA RÁPIDA</label>
 
                     <input
+                        id="pesquisaUsuario"
                         type="text"
                         placeholder="Buscar por ID, Nome, E-mail ou Grupo..."
                         value={pesquisa}
@@ -349,6 +339,7 @@ function UsuariosPage() {
 
                 <ModalEditarUsuario
                     usuario={usuarioSelecionado}
+                    grupos={grupos}
                     grupos={grupos}
                     fecharModal={() =>
                         setUsuarioSelecionado(null)

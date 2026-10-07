@@ -4,7 +4,9 @@ import {
     atualizarFornecedor,
     buscarFornecedores,
     cadastrarFornecedor,
-    excluirFornecedor
+    excluirFornecedor,
+    mensagemDeErro,
+    semResposta
 } from '../services/solicitacoesApi';
 
 import '../styles/fornecedoresPage.css';
@@ -69,7 +71,12 @@ function FornecedoresPage() {
                 setFornecedores(dados);
                 setModoDemonstracao(false);
             })
-            .catch(() => {
+            .catch((erro) => {
+                if (!semResposta(erro)) {
+                    setMensagem(mensagemDeErro(erro, 'Não foi possível carregar os fornecedores.'));
+                    return;
+                }
+
                 setFornecedores(fornecedoresDemonstracao);
                 setModoDemonstracao(true);
                 setMensagem('Backend desligado: fornecedores usando dados de exemplo.');
@@ -177,8 +184,7 @@ function FornecedoresPage() {
                 : 'Fornecedor cadastrado com sucesso.');
         } catch (erro) {
             setMensagem(
-                erro.response?.data?.erro ||
-                    'Não foi possível salvar o fornecedor. Verifique os dados e tente novamente.'
+                mensagemDeErro(erro, 'Não foi possível salvar o fornecedor. Verifique os dados e tente novamente.')
             );
         }
     }
@@ -236,8 +242,8 @@ function FornecedoresPage() {
             if (formulario.id === fornecedor.id) {
                 setFormulario(formularioInicial);
             }
-        } catch {
-            setMensagem('Não foi possível excluir o fornecedor.');
+        } catch (erro) {
+            setMensagem(mensagemDeErro(erro, 'Não foi possível excluir o fornecedor.'));
         }
     }
 

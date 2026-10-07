@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import Layout from './components/Layout/Layout';
 
@@ -21,16 +21,23 @@ import { dadosPainelSolicitacoes } from './data/dadosPainelSolicitacoes';
 
 import {
     buscarSolicitacoes,
-    criarCotacao
+    mensagemDeErro,
+    sairDoSistema,
+    semResposta
 } from './services/solicitacoesApi';
 
+function lerUsuarioSalvo() {
+    try {
+        return JSON.parse(localStorage.getItem('usuario') || 'null');
+    } catch {
+        return null;
+    }
+}
+
 function App() {
-    const [usuarioLogado, setUsuarioLogado] = useState(() =>
-        JSON.parse(localStorage.getItem('usuario') || 'null')
-    );
+    const [usuarioLogado, setUsuarioLogado] = useState(lerUsuarioSalvo);
     const [paginaAtual, setPaginaAtual] = useState(() => {
-        const usuarioSalvo =
-            JSON.parse(localStorage.getItem('usuario') || 'null');
+        const usuarioSalvo = lerUsuarioSalvo();
 
         return usuarioSalvo
             ? obterPaginaInicial(usuarioSalvo)
@@ -38,79 +45,48 @@ function App() {
     });
 
     const [solicitacoes, setSolicitacoes] = useState([]);
+    const [erroSolicitacoes, setErroSolicitacoes] = useState('');
 
+    // Solicitação escolhida no painel para cotar ou registrar a compra.
     const [solicitacaoSelecionada, setSolicitacaoSelecionada] =
         useState(null);
 
     const [modoDemonstracao, setModoDemonstracao] = useState(false);
 
     const estaLogado = paginaAtual !== 'login';
+    const noPainel = paginaAtual === 'painel';
 
-    useEffect(() => {
-        // A API só responde depois do login, porque pede o token do usuário.
-        if (!estaLogado) {
-            return;
-        }
-
+    const carregarSolicitacoes = useCallback(() => {
         buscarSolicitacoes()
             .then((listaDoBackend) => {
                 setSolicitacoes(listaDoBackend);
                 setModoDemonstracao(false);
+                setErroSolicitacoes('');
             })
-            .catch(() => {
-                setSolicitacoes(dadosPainelSolicitacoes);
-                setModoDemonstracao(true);
+            .catch((erro) => {
+                // Dados de exemplo só quando a API está desligada.
+                if (semResposta(erro)) {
+                    setSolicitacoes(dadosPainelSolicitacoes);
+                    setModoDemonstracao(true);
+                    return;
+                }
+
+                setErroSolicitacoes(
+                    mensagemDeErro(erro, 'Não foi possível carregar as solicitações.')
+                );
             });
-    }, [estaLogado]);
+    }, []);
+
+    // Recarrega a fila sempre que o painel é aberto, para mostrar os status
+    // alterados nas outras telas (cotação, compra, recebimento).
+    useEffect(() => {
+        if (estaLogado && noPainel) {
+            carregarSolicitacoes();
+        }
+    }, [estaLogado, noPainel, carregarSolicitacoes]);
 
     function adicionarSolicitacao(solicitacaoCriada) {
-        setSolicitacoes((listaAtual) => {
-
-            if (solicitacaoCriada.id) {
-                return [solicitacaoCriada, ...listaAtual];
-            }
-
-            let maiorNumero = 0;
-
-            for (const solicitacao of listaAtual) {
-                if (solicitacao.id > maiorNumero) {
-                    maiorNumero = solicitacao.id;
-                }
-            }
-
-            return [
-                {
-                    ...solicitacaoCriada,
-                    id: maiorNumero + 1
-                },
-                ...listaAtual,
-            ];
-        });
-    }
-
-    async function salvarCotacao(id, cotacao) {
-        try {
-            const solicitacaoAtualizada =
-                await criarCotacao(id, cotacao);
-
-            trocarSolicitacao(
-                id,
-                solicitacaoAtualizada
-            );
-
-        } catch {
-            setSolicitacoes((listaAtual) =>
-                listaAtual.map((solicitacao) =>
-                    solicitacao.id === id
-                        ? {
-                            ...solicitacao,
-                            status: 'Cotado',
-                            cotacao
-                        }
-                        : solicitacao
-                )
-            );
-        }
+        setSolicitacoes((listaAtual) => [solicitacaoCriada, ...listaAtual]);
     }
 
     function trocarSolicitacao(id, nova) {
@@ -128,19 +104,37 @@ function App() {
         setPaginaAtual('cotacao');
     }
 
+    function abrirPaginaCompra(solicitacao) {
+        setSolicitacaoSelecionada(solicitacao);
+        setPaginaAtual('compras');
+    }
+
+    // Navegação pelo menu: começa sem solicitação escolhida.
+    function navegar(pagina) {
+        setSolicitacaoSelecionada(null);
+        setPaginaAtual(pagina);
+    }
+
     function navegarAposLogin(usuario) {
         setUsuarioLogado(usuario);
         setPaginaAtual(obterPaginaInicial(usuario));
     }
 
-    function cadastrarUsuario() {
-        // Backend de cadastro ainda não existe: por enquanto só
-        // volta para a tela de login após "cadastrar".
-        setPaginaAtual('login');
-    }
+    async function sair() {
+        try {
+            await sairDoSistema();
+        } catch {
+            // Mesmo sem resposta da API a sessão local é encerrada.
+        }
 
-    function irParaRecuperarSenha() {
-        // Fluxo de recuperação de senha ainda não implementado.
+        localStorage.removeItem('usuario');
+        localStorage.removeItem('token');
+        setUsuarioLogado(null);
+        setSolicitacoes([]);
+        setSolicitacaoSelecionada(null);
+        setModoDemonstracao(false);
+        setErroSolicitacoes('');
+        setPaginaAtual('login');
     }
 
     const paginaRenderizada =
@@ -150,17 +144,15 @@ function App() {
 
     if (paginaRenderizada === 'login') {
         return (
-            <LoginCadastro
-                cadastrarUsuario={cadastrarUsuario}
-                irParaRecuperarSenha={irParaRecuperarSenha}
-                navegarAposLogin={navegarAposLogin}
-            />
+            <LoginCadastro navegarAposLogin={navegarAposLogin} />
         );
     }
 
     return (
         <Layout
-            onNavegar={setPaginaAtual}
+            usuario={usuarioLogado}
+            onNavegar={navegar}
+            onSair={sair}
             paginaAtual={paginaRenderizada}
         >
 
@@ -171,31 +163,41 @@ function App() {
             )}
 
             {paginaRenderizada === 'solicitacao-material' ? (
-    <SolicitacaoMaterial
-        voltarParaPainel={() => setPaginaAtual('painel')}
-        adicionarSolicitacao={adicionarSolicitacao}
-    />
-) : paginaRenderizada === 'cotacao' ? (
-    <CotacaoPage solicitacao={solicitacaoSelecionada} />
-) : paginaRenderizada === 'compras' ? (
-    <CompraPage atualizarSolicitacao={trocarSolicitacao} />
-) : paginaRenderizada === 'fornecedores' ? (
-    <FornecedoresPage />
-) : paginaRenderizada === 'catalogo-materiais' ? (
-    <CatalogoMateriaisPage />
-) : paginaRenderizada === 'recebimento-materiais' ? (
-    <RecebimentoMateriaisPage />
-) : paginaRenderizada === 'estoque' ? (
-    <EstoquePage />
-) : paginaRenderizada === 'usuarios' ? (
-    <UsuariosPage />
-) : (
-    <PainelSolicitacoes
-        solicitacoes={solicitacoes}
-        salvarCotacao={salvarCotacao}
-        abrirPaginaCotacao={abrirPaginaCotacao}
-    />
-
+                <SolicitacaoMaterial
+                    voltarParaPainel={() => navegar('painel')}
+                    adicionarSolicitacao={adicionarSolicitacao}
+                />
+            ) : paginaRenderizada === 'cotacao' ? (
+                <CotacaoPage
+                    solicitacao={solicitacaoSelecionada}
+                    selecionarSolicitacao={abrirPaginaCotacao}
+                    atualizarSolicitacao={trocarSolicitacao}
+                    abrirPaginaCompra={abrirPaginaCompra}
+                    voltar={() => navegar('painel')}
+                />
+            ) : paginaRenderizada === 'compras' ? (
+                <CompraPage
+                    orcamentoInicial={solicitacaoSelecionada}
+                    atualizarSolicitacao={trocarSolicitacao}
+                />
+            ) : paginaRenderizada === 'fornecedores' ? (
+                <FornecedoresPage />
+            ) : paginaRenderizada === 'catalogo-materiais' ? (
+                <CatalogoMateriaisPage usuario={usuarioLogado} />
+            ) : paginaRenderizada === 'recebimento-materiais' ? (
+                <RecebimentoMateriaisPage />
+            ) : paginaRenderizada === 'estoque' ? (
+                <EstoquePage />
+            ) : paginaRenderizada === 'usuarios' ? (
+                <UsuariosPage />
+            ) : (
+                <PainelSolicitacoes
+                    usuario={usuarioLogado}
+                    solicitacoes={solicitacoes}
+                    erro={erroSolicitacoes}
+                    abrirPaginaCotacao={abrirPaginaCotacao}
+                    abrirPaginaCompra={abrirPaginaCompra}
+                />
             )}
 
         </Layout>

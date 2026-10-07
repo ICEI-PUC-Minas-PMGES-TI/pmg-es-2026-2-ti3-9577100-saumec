@@ -7,6 +7,8 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
 
     boolean existsBySolicitacaoId(Long solicitacaoId);
 
+    boolean existsByFornecedorId(Long fornecedorId);
+
     List<Compra> findBySolicitacaoStatusOrderByPrevisaoEntregaAsc(String status);
 
 }

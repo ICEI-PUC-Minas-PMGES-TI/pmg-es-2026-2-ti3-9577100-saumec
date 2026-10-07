@@ -1,3 +1,6 @@
+import { listaStatus } from '../../data/statusSolicitacao';
+import { prioridadesSolicitacao, setoresProjetos } from '../../data/opcoesSolicitacaoMaterial';
+
 function FiltroPainelSolicitacoes({
     filtros,
     atualizarFiltros,
@@ -17,87 +20,68 @@ function FiltroPainelSolicitacoes({
             <div className="filters-grid">
 
                 <div className="filtro">
-                    <label>Pesquisar</label>
+                    <label htmlFor="filtro-pesquisa">Pesquisar</label>
 
                     <input
+                        id="filtro-pesquisa"
                         type="text"
                         placeholder="Nº, material ou solicitante..."
                         value={filtros.pesquisa}
-                        onChange={(e) =>
-                            alterarCampo('pesquisa', e.target.value)
-                        }
+                        onChange={(e) => alterarCampo('pesquisa', e.target.value)}
                     />
                 </div>
 
 
                 <div className="filtro">
-                    <label>Status</label>
+                    <label htmlFor="filtro-status">Status</label>
 
                     <select
+                        id="filtro-status"
                         value={filtros.status}
-                        onChange={(e) =>
-                            alterarCampo('status', e.target.value)
-                        }
+                        onChange={(e) => alterarCampo('status', e.target.value)}
                     >
                         <option value="">Todos</option>
-                        <option value="Pendente">Pendente</option>
-                        <option value="Em análise">Em análise</option>
-                        <option value="Cotado">Cotado</option>
-                        <option value="Aguardando aprovação">
-                            Aguardando aprovação
-                        </option>
-                        <option value="Compra realizada">
-                            Compra realizada
-                        </option>
-                        <option value="Recebido">Recebido</option>
-                        <option value="Entregue">Entregue</option>
-                        <option value="Finalizado">Finalizado</option>
+                        {listaStatus.map((status) => (
+                            <option key={status} value={status}>{status}</option>
+                        ))}
                     </select>
                 </div>
 
 
                 <div className="filtro">
-                    <label>Prioridade</label>
+                    <label htmlFor="filtro-prioridade">Prioridade</label>
 
                     <select
+                        id="filtro-prioridade"
                         value={filtros.prioridade}
-                        onChange={(e) =>
-                            alterarCampo('prioridade', e.target.value)
-                        }
+                        onChange={(e) => alterarCampo('prioridade', e.target.value)}
                     >
                         <option value="">Todas</option>
-                        <option value="Alta">Alta</option>
-                        <option value="Média">Média</option>
-                        <option value="Baixa">Baixa</option>
+                        {[...prioridadesSolicitacao].reverse().map((prioridade) => (
+                            <option key={prioridade} value={prioridade}>{prioridade}</option>
+                        ))}
                     </select>
                 </div>
 
 
                 <div className="filtro">
-                    <label>Período</label>
+                    <label htmlFor="filtro-data-inicial">Período</label>
 
                     <div style={{ display: 'flex', gap: '4px' }}>
 
                         <input
+                            id="filtro-data-inicial"
                             type="date"
+                            aria-label="Data inicial"
                             value={filtros.dataInicial}
-                            onChange={(e) =>
-                                alterarCampo(
-                                    'dataInicial',
-                                    e.target.value
-                                )
-                            }
+                            onChange={(e) => alterarCampo('dataInicial', e.target.value)}
                         />
 
                         <input
                             type="date"
+                            aria-label="Data final"
                             value={filtros.dataFinal}
-                            onChange={(e) =>
-                                alterarCampo(
-                                    'dataFinal',
-                                    e.target.value
-                                )
-                            }
+                            onChange={(e) => alterarCampo('dataFinal', e.target.value)}
                         />
 
                     </div>
@@ -109,43 +93,17 @@ function FiltroPainelSolicitacoes({
             <div className="filters-second-row">
 
                 <div className="filtro">
-                    <label>Setor / Projeto</label>
+                    <label htmlFor="filtro-setor">Setor / Projeto</label>
 
                     <select
+                        id="filtro-setor"
                         value={filtros.setorProjeto}
-                        onChange={(e) =>
-                            alterarCampo(
-                                'setorProjeto',
-                                e.target.value
-                            )
-                        }
+                        onChange={(e) => alterarCampo('setorProjeto', e.target.value)}
                     >
                         <option value="">Todos</option>
-
-                        <option value="Reforma Galpão A">
-                            Reforma Galpão A
-                        </option>
-
-                        <option value="Setor Manutenção">
-                            Setor Manutenção
-                        </option>
-
-                        <option value="Linha de Montagem">
-                            Linha de Montagem
-                        </option>
-
-                        <option value="Almoxarifado">
-                            Almoxarifado
-                        </option>
-
-                        <option value="Subestação">
-                            Subestação
-                        </option>
-
-                        <option value="Manutenção Predial">
-                            Manutenção Predial
-                        </option>
-
+                        {setoresProjetos.map((setor) => (
+                            <option key={setor} value={setor}>{setor}</option>
+                        ))}
                     </select>
 
                 </div>
@@ -154,6 +112,7 @@ function FiltroPainelSolicitacoes({
 
 
             <button
+                type="button"
                 className="btn-limpar"
                 onClick={limparFiltros}
             >

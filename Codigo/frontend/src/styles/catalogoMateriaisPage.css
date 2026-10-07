@@ -397,3 +397,8 @@
         width: 100%;
     }
 }
+
+/* Perfis que só consultam o catálogo (Funcionário): sem o formulário. */
+.catalogo-grid.catalogo-somente-consulta {
+    grid-template-columns: 1fr;
+}

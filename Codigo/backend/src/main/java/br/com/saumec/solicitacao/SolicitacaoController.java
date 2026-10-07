@@ -1,5 +1,8 @@
 package br.com.saumec.solicitacao;
 
+import br.com.saumec.comum.VerificadorDeAcesso;
+import br.com.saumec.usuario.Usuario;
+
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -8,13 +11,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestHeader;
 
-
+// As cotacoes ficam em br.com.saumec.cotacao.CotacaoController.
 @RestController
 @RequestMapping("/api/solicitacoes")
 public class SolicitacaoController {
@@ -27,7 +30,7 @@ public class SolicitacaoController {
 
     @GetMapping
     public List<Solicitacao> listar(
-            @RequestHeader("Authorization") String authorization,
+            @RequestAttribute(VerificadorDeAcesso.USUARIO_LOGADO) Usuario usuarioLogado,
             @RequestParam(required = false) String pesquisa,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String prioridade,
@@ -39,10 +42,8 @@ public class SolicitacaoController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate dataFinal) {
 
-        String token = extrairToken(authorization);
-
         return service.listar(
-                token,
+                usuarioLogado,
                 pesquisa,
                 status,
                 prioridade,
@@ -53,26 +54,22 @@ public class SolicitacaoController {
     }
 
     @GetMapping("/{id}")
-    public Solicitacao buscarPorId(@PathVariable Long id) {
-        return service.buscarPorId(id);
+    public Solicitacao buscarPorId(
+            @RequestAttribute(VerificadorDeAcesso.USUARIO_LOGADO) Usuario usuarioLogado,
+            @PathVariable Long id) {
+
+        return service.buscarPorId(id, usuarioLogado);
     }
 
     @PostMapping
     public Solicitacao criar(
-            @RequestHeader("Authorization") String authorization,
+            @RequestAttribute(VerificadorDeAcesso.USUARIO_LOGADO) Usuario usuarioLogado,
             @RequestBody Solicitacao solicitacao) {
 
-        String token = extrairToken(authorization);
-
-        return service.criar(token, solicitacao);
+        return service.criar(usuarioLogado, solicitacao);
     }
 
-    @PostMapping("/{id}/cotacoes")
-    public Solicitacao cotar(@PathVariable Long id, @RequestBody Cotacao cotacao) {
-        return service.cotar(id, cotacao);
-    }
-
-       @PutMapping("/{id}/status")
+    @PutMapping("/{id}/status")
     public Solicitacao atualizarStatus(
             @PathVariable Long id,
             @RequestBody Map<String, String> corpo) {
@@ -80,16 +77,4 @@ public class SolicitacaoController {
         return service.atualizarStatus(id, corpo.get("status"));
     }
 
-    private String extrairToken(String authorization) {
-
-        if (authorization == null
-                || !authorization.startsWith("Bearer ")) {
-
-            throw new IllegalArgumentException(
-                    "Token de autenticação inválido."
-            );
-        }
-
-        return authorization.substring(7);
-    }
 }

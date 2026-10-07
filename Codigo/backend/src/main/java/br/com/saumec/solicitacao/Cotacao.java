@@ -4,8 +4,16 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import java.time.LocalDate;
 
+/**
+ * A cotacao aprovada da solicitacao. As cotacoes recebidas de cada
+ * fornecedor ficam em PropostaFornecedor; ao aprovar uma delas, os dados
+ * sao copiados para ca e usados no registro da compra.
+ */
 @Embeddable
 public class Cotacao {
+
+    @Column(name = "cotacao_fornecedor_id")
+    private Long fornecedorId;
 
     private String fornecedor;
 
@@ -19,6 +27,14 @@ public class Cotacao {
     private String condicaoPagamento;
 
     private LocalDate dataAprovacao;
+
+    public Long getFornecedorId() {
+        return fornecedorId;
+    }
+
+    public void setFornecedorId(Long fornecedorId) {
+        this.fornecedorId = fornecedorId;
+    }
 
     public String getFornecedor() {
         return fornecedor;

@@ -54,6 +54,21 @@ export function obterPaginaInicial(usuario) {
     return obterPaginasPermitidas(usuario)[0] || 'login';
 }
 
+// Itens do menu lateral que o usuário pode ver (mesma regra das páginas).
+export function obterItensMenu(usuario) {
+    return itensMenu.filter((item) => usuarioPodeAcessar(usuario, item.pagina));
+}
+
+// Comprador e Administrador veem a fila inteira e fazem cotação e compra.
+export function podeComprar(usuario) {
+    return ['Comprador', 'Administrador'].includes(obterPerfilUsuario(usuario));
+}
+
+// Todos consultam o catálogo; só Compras, Almoxarifado e Administrador alteram.
+export function podeEditarCatalogo(usuario) {
+    return ['Comprador', 'Almoxarifado', 'Administrador'].includes(obterPerfilUsuario(usuario));
+}
+
 export const itensMenu = [
     {
         pagina: 'painel',

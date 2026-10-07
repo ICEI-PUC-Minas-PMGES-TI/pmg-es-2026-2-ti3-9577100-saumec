@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import java.time.LocalDateTime;
 
 @Entity
 public class Usuario {
@@ -29,6 +30,10 @@ public class Usuario {
 
     @JsonIgnore
     private String token;
+
+    // Depois deste horario o token deixa de valer e e preciso entrar de novo.
+    @JsonIgnore
+    private LocalDateTime tokenExpiraEm;
 
     @ManyToOne
     @JoinColumn(name = "grupo_id")
@@ -80,6 +85,14 @@ public class Usuario {
 
     public void setToken(String token) {
         this.token = token;
+    }
+
+    public LocalDateTime getTokenExpiraEm() {
+        return tokenExpiraEm;
+    }
+
+    public void setTokenExpiraEm(LocalDateTime tokenExpiraEm) {
+        this.tokenExpiraEm = tokenExpiraEm;
     }
 
     public Grupo getGrupo() {

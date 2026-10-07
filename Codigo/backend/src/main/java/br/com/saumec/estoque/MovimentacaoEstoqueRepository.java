@@ -18,6 +18,8 @@ public interface MovimentacaoEstoqueRepository extends JpaRepository<Movimentaca
             """)
     List<SaldoMaterial> calcularSaldos();
 
+    boolean existsByMaterialId(Long materialId);
+
     interface SaldoMaterial {
 
         Long getMaterialId();
