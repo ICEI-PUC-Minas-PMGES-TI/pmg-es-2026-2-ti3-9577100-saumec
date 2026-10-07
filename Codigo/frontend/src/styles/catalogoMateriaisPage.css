@@ -1,88 +1,145 @@
 .catalogo-materiais-page {
     width: 100%;
-    color: #333333;
+    min-height: calc(100vh - 100px);
+    padding: 22px;
+    border-radius: 10px;
+    background:
+        linear-gradient(135deg, rgba(31, 60, 122, 0.08), rgba(239, 125, 0, 0.05)),
+        #f6f8fb;
+    color: #172b4d;
 }
 
 .catalogo-materiais-page .quote-header {
+    position: relative;
     display: flex;
+    align-items: flex-end;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #EF7D00;
+    min-height: 126px;
+    margin-bottom: 18px;
+    padding: 28px 30px;
+    overflow: hidden;
+    border-radius: 10px;
+    background:
+        radial-gradient(circle at 88% 18%, rgba(102, 210, 203, 0.24), transparent 28%),
+        linear-gradient(145deg, #162d62 0%, #1f3c7a 58%, #142957 100%);
+    box-shadow: 0 18px 36px rgba(31, 60, 122, 0.18);
+    color: #ffffff;
+}
+
+.catalogo-materiais-page .quote-header::before {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 0.7px, transparent 0.7px);
+    background-size: 22px 22px;
+    content: "";
+    opacity: 0.18;
+    pointer-events: none;
+}
+
+.catalogo-materiais-page .quote-header::after {
+    position: absolute;
+    right: 30px;
+    bottom: 24px;
+    width: 86px;
+    height: 5px;
+    border-radius: 999px;
+    background: #EF7D00;
+    content: "";
+    box-shadow: 0 0 0 6px rgba(239, 125, 0, 0.12);
+}
+
+.catalogo-materiais-page .quote-header > div {
+    position: relative;
+    z-index: 1;
 }
 
 .catalogo-materiais-page .quote-page-label {
-    display: block;
-    margin-bottom: 4px;
-    color: #EF7D00;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 12px;
+    color: rgba(255, 255, 255, 0.72);
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
 }
 
+.catalogo-materiais-page .quote-page-label::before {
+    width: 28px;
+    height: 2px;
+    background: #EF7D00;
+    content: "";
+}
+
 .catalogo-materiais-page .quote-header h1 {
+    max-width: 620px;
     margin: 0;
-    color: #222222;
-    font-size: 21px;
-    font-weight: 600;
+    color: #ffffff;
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 700;
+    line-height: 1.08;
 }
 
 .catalogo-grid {
     display: grid;
-    grid-template-columns: minmax(320px, 430px) 1fr;
-    gap: 14px;
+    grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+    gap: 18px;
     align-items: start;
 }
 
 .catalogo-materiais-page .quote-section {
-    margin-bottom: 14px;
-    background: #ffffff;
-    border: 1px solid #999999;
+    overflow: hidden;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 14px 34px rgba(31, 60, 122, 0.1);
 }
 
 .catalogo-materiais-page .quote-section-title {
-    padding: 10px 12px;
-    background: #e5e5e5;
-    border-bottom: 1px solid #bcbcbc;
-    color: #333333;
-    font-size: 13px;
-    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 18px;
+    border-bottom: 1px solid #e4e9ef;
+    background: linear-gradient(90deg, #ffffff 0%, #f2f6fb 100%);
+    color: #1f3c7a;
+    font-size: 14px;
+    font-weight: 800;
 }
 
 .catalogo-materiais-page .quote-section-title::before {
-    content: "";
-    display: inline-block;
-    width: 5px;
-    height: 14px;
-    margin-right: 8px;
+    width: 6px;
+    height: 24px;
+    border-radius: 999px;
     background: #EF7D00;
-    vertical-align: -2px;
+    content: "";
 }
 
 .catalogo-materiais-page .quote-form {
-    padding: 14px;
+    padding: 18px;
 }
 
 .catalogo-form-row {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 15px;
 }
 
 .catalogo-materiais-page .quote-field {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 8px;
 }
 
 .catalogo-materiais-page .quote-field label,
 .catalogo-checkbox,
 .catalogo-lista-topo label {
-    color: #666666;
-    font-size: 10px;
-    font-weight: 700;
+    color: #526174;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
 }
 
@@ -91,22 +148,23 @@
 .catalogo-materiais-page .quote-field textarea,
 .catalogo-lista-topo input {
     width: 100%;
-    padding: 8px 9px;
-    background: #ffffff;
-    border: 1px solid #bdbdbd;
-    border-radius: 0;
-    color: #333333;
-    font-family: inherit;
-    font-size: 12px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
     outline: none;
+    padding: 11px 12px;
+    background: #ffffff;
+    color: #25364a;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .catalogo-materiais-page .quote-field input:focus,
 .catalogo-materiais-page .quote-field select:focus,
 .catalogo-materiais-page .quote-field textarea:focus,
 .catalogo-lista-topo input:focus {
-    border-color: #EF7D00;
-    box-shadow: inset 3px 0 0 #EF7D00;
+    border-color: #1f3c7a;
+    box-shadow: 0 0 0 3px rgba(31, 60, 122, 0.11), inset 4px 0 0 #EF7D00;
 }
 
 .catalogo-materiais-page .quote-field textarea {
@@ -114,14 +172,15 @@
 }
 
 .catalogo-spaced-field {
-    margin-top: 12px;
+    margin-top: 15px;
 }
 
 .catalogo-checkbox {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 4px;
+    gap: 9px;
+    margin-top: 5px;
+    letter-spacing: 0;
     text-transform: none;
 }
 
@@ -133,55 +192,63 @@
 .catalogo-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid #d6d6d6;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #e4e9ef;
 }
 
 .catalogo-materiais-page .quote-button {
-    min-height: 32px;
-    padding: 0 13px;
-    border: 1px solid #EF7D00;
-    background: #EF7D00;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 7px;
+    background: #1f3c7a;
+    box-shadow: 0 7px 14px rgba(31, 60, 122, 0.16);
     color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
     cursor: pointer;
+    transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
 .catalogo-materiais-page .quote-button:hover {
-    background: #cf6900;
-    border-color: #cf6900;
+    transform: translateY(-1px);
+    background: #192f62;
+    box-shadow: 0 10px 18px rgba(31, 60, 122, 0.22);
 }
 
 .catalogo-materiais-page .quote-button-secondary {
-    background: #eeeeee;
-    border-color: #aaaaaa;
-    color: #333333;
+    border: 1px solid #dce3eb;
+    background: #ffffff;
+    box-shadow: none;
+    color: #526174;
 }
 
 .catalogo-materiais-page .quote-button-secondary:hover {
-    background: #dcdcdc;
-    border-color: #999999;
+    background: #fff7ef;
+    border-color: rgba(239, 125, 0, 0.42);
+    color: #9a5200;
+    box-shadow: none;
 }
 
 .catalogo-materiais-page .quote-button-small {
-    min-height: 28px;
-    padding: 0 10px;
-    font-size: 11px;
+    min-height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
 }
 
 .catalogo-lista-topo {
-    padding: 12px;
-    border-bottom: 1px solid #cccccc;
-    background: #ffffff;
+    padding: 16px 18px;
+    border-bottom: 1px solid #e4e9ef;
+    background: #f8fafc;
 }
 
 .catalogo-lista-topo .busca-box {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 8px;
 }
 
 .catalogo-materiais-page .quote-table-container {
@@ -197,24 +264,33 @@
 
 .catalogo-materiais-page .quote-table th,
 .catalogo-materiais-page .quote-table td {
-    padding: 7px 8px;
-    border: 1px solid #cccccc;
-    color: #444444;
-    font-size: 11px;
+    padding: 12px 13px;
+    border-bottom: 1px solid #e4e9ef;
+    color: #25364a;
+    font-size: 12px;
     text-align: left;
     vertical-align: top;
 }
 
 .catalogo-materiais-page .quote-table th {
-    background: #e5e5e5;
-    border-color: #bcbcbc;
-    color: #333333;
-    font-size: 10px;
-    font-weight: 700;
+    background: #f2f6fb;
+    color: #1f3c7a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.catalogo-materiais-page .quote-table tbody tr {
+    transition: background 160ms ease;
 }
 
 .catalogo-materiais-page .quote-table tbody tr:hover {
-    background: #fff7ef;
+    background: #f7fbff;
+}
+
+.catalogo-materiais-page .quote-table tbody tr:hover td:first-child {
+    box-shadow: inset 4px 0 0 #EF7D00;
 }
 
 .catalogo-table th:first-child,
@@ -228,61 +304,68 @@
 .catalogo-table td:nth-child(5),
 .catalogo-table th:nth-child(6),
 .catalogo-table td:nth-child(6) {
-    width: 95px;
+    width: 102px;
 }
 
 .catalogo-table-actions {
     display: flex;
-    gap: 6px;
+    gap: 7px;
     flex-wrap: wrap;
 }
 
 .catalogo-descricao {
-    min-width: 220px;
+    min-width: 230px;
+    color: #526174 !important;
     white-space: normal;
+    line-height: 1.45;
 }
 
 .catalogo-status {
-    display: inline-block;
-    min-width: 52px;
-    padding: 3px 7px;
-    border: 1px solid #999999;
-    text-align: center;
-    font-size: 10px;
+    display: inline-flex;
+    min-width: 62px;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
 }
 
 .catalogo-status.ativo {
-    background: #fff2cc;
-    border-color: #efc46a;
-    color: #8a6500;
+    background: rgba(25, 161, 161, 0.13);
+    color: #117574;
 }
 
 .catalogo-status.inativo {
-    background: #ffffff;
-    color: #777777;
+    background: rgba(239, 125, 0, 0.13);
+    color: #9a5200;
 }
 
 .catalogo-empty {
-    padding: 20px !important;
+    padding: 26px !important;
     text-align: center !important;
-    color: #666666;
+    color: #718096 !important;
 }
 
 .catalogo-total {
-    padding: 10px 12px;
-    border-top: 1px solid #d6d6d6;
-    color: #666666;
-    font-size: 11px;
+    padding: 13px 18px;
+    border-top: 1px solid #e4e9ef;
+    background: #ffffff;
+    color: #718096;
+    font-size: 12px;
+    font-weight: 700;
 }
 
 .mensagem-formulario {
-    margin-bottom: 12px;
-    padding: 9px 12px;
-    border: 1px solid #efc46a;
-    border-left: 4px solid #EF7D00;
-    background: #fff7ef;
-    color: #333333;
-    font-size: 12px;
+    margin-bottom: 16px;
+    padding: 13px 15px;
+    border: 1px solid rgba(239, 125, 0, 0.24);
+    border-left: 5px solid #EF7D00;
+    border-radius: 8px;
+    background: #fff8f1;
+    color: #6f3c00;
+    font-size: 13px;
+    font-weight: 700;
 }
 
 @media (max-width: 1100px) {
@@ -292,6 +375,15 @@
 }
 
 @media (max-width: 700px) {
+    .catalogo-materiais-page {
+        padding: 14px;
+    }
+
+    .catalogo-materiais-page .quote-header {
+        min-height: 112px;
+        padding: 22px;
+    }
+
     .catalogo-form-row {
         grid-template-columns: 1fr;
     }
