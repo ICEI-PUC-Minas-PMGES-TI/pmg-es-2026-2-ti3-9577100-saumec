@@ -6,6 +6,7 @@ import {
 } from "../services/solicitacoesApi";
 import imagemLogin from "../assets/img-login.jpg";
 import "../styles/loginCadastro.css";
+import logoSaumec from '../assets/logo-saumec.png';
 
 const usuariosDesenvolvimento = [
   { perfil: "Administrador", email: "admin@empresa.com" },
@@ -97,7 +98,9 @@ function LoginCadastro({
       <main className="login-main">
         <div className="login-content">
           <header className="login-brand">
-            <div className="login-brand-mark"><span />SAUMEC</div>
+            <div className="logo">
+    <img src={logoSaumec} alt="SAUMEC" />
+</div>
             <p>Acesso ao sistema</p>
           </header>
 

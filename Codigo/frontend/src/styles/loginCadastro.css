@@ -452,3 +452,14 @@
         padding-top: 10px;
     }
 }
+
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+.logo img {
+  height: 40px;
+  width: auto;
+  display: block;
+}
