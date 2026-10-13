@@ -203,8 +203,21 @@ export async function alterarSenhaUsuario(id, senhaAtual, novaSenha) {
     return response.data;
 }
 
+
 export async function buscarTodosGrupos() {
     const resposta = await api.get('/grupos');
+    return resposta.data;
+}
+
+// Cadastra um novo grupo com suas permissões.
+export async function cadastrarGrupo(dados) {
+    const resposta = await api.post('/grupos', dados);
+    return resposta.data;
+}
+
+// Atualiza o nome, o status e as telas permitidas do grupo.
+export async function atualizarGrupo(id, dados) {
+    const resposta = await api.put(`/grupos/${id}`, dados);
     return resposta.data;
 }
 

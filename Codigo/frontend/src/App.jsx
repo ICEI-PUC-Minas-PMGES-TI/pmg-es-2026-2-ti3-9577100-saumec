@@ -12,6 +12,8 @@ import FornecedoresPage from './pages/FornecedoresPage';
 import CatalogoMateriaisPage from './pages/CatalogoMateriaisPage';
 import RecebimentoMateriaisPage from './pages/RecebimentoMateriaisPage';
 import EstoquePage from './pages/EstoquePage';
+import GruposPage from './pages/Grupos/GruposPage';
+
 import {
     obterPaginaInicial,
     usuarioPodeAcessar
@@ -115,10 +117,10 @@ function App() {
         setPaginaAtual(pagina);
     }
 
-    function navegarAposLogin(usuario) {
-        setUsuarioLogado(usuario);
-        setPaginaAtual(obterPaginaInicial(usuario));
-    }
+function navegarAposLogin(usuario) {
+  setUsuarioLogado(usuario);
+  setPaginaAtual(obterPaginaInicial(usuario));
+}
 
     async function sair() {
         try {
@@ -188,17 +190,20 @@ function App() {
                 <RecebimentoMateriaisPage />
             ) : paginaRenderizada === 'estoque' ? (
                 <EstoquePage />
-            ) : paginaRenderizada === 'usuarios' ? (
-                <UsuariosPage />
-            ) : (
-                <PainelSolicitacoes
-                    usuario={usuarioLogado}
-                    solicitacoes={solicitacoes}
-                    erro={erroSolicitacoes}
-                    abrirPaginaCotacao={abrirPaginaCotacao}
-                    abrirPaginaCompra={abrirPaginaCompra}
-                />
-            )}
+            
+) : paginaRenderizada === 'usuarios' ? (
+    <UsuariosPage />
+) : paginaRenderizada === 'grupos' ? (
+    <GruposPage />
+) : (
+    <PainelSolicitacoes
+        usuario={usuarioLogado}
+        solicitacoes={solicitacoes}
+        erro={erroSolicitacoes}
+        abrirPaginaCotacao={abrirPaginaCotacao}
+        abrirPaginaCompra={abrirPaginaCompra}
+    />
+)}
 
         </Layout>
     );

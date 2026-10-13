@@ -1,9 +1,48 @@
+-- 1. GRUPOS PADRÃO
+INSERT INTO grupo (id, nome, ativo) VALUES
+(1, 'Funcionário', TRUE),
+(2, 'Comprador', TRUE),
+(3, 'Administrador', TRUE),
+(4, 'Almoxarifado', TRUE);
 
-INSERT INTO grupo (id, nome) VALUES
-(1, 'Funcionário'),
-(2, 'Comprador'),
-(3, 'Administrador'),
-(4, 'Almoxarifado');
+
+-- 2. PERMISSÕES DO FUNCIONÁRIO
+INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
+(1, 'painel'),
+(1, 'solicitacao-material'),
+(1, 'catalogo-materiais');
+
+
+-- 3. PERMISSÕES DO COMPRADOR
+INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
+(2, 'painel'),
+(2, 'catalogo-materiais'),
+(2, 'cotacao'),
+(2, 'compras'),
+(2, 'fornecedores'),
+(2, 'estoque');
+
+
+-- 4. PERMISSÕES DO ADMINISTRADOR
+INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
+(3, 'painel'),
+(3, 'solicitacao-material'),
+(3, 'catalogo-materiais'),
+(3, 'cotacao'),
+(3, 'compras'),
+(3, 'fornecedores'),
+(3, 'estoque'),
+(3, 'recebimento-materiais'),
+(3, 'usuarios'),
+(3, 'grupos');
+
+
+-- 5. PERMISSÕES DO ALMOXARIFADO
+INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
+(4, 'painel'),
+(4, 'catalogo-materiais'),
+(4, 'estoque'),
+(4, 'recebimento-materiais');
 
 -- O valor abaixo corresponde à hash BCrypt da senha "123123"
 INSERT INTO usuario (nome, email, senha, ativo, grupo_id)

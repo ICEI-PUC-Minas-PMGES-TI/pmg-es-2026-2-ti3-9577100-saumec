@@ -138,3 +138,43 @@ input:checked + .slider:before {
     padding-top: 12px;
     border-top: 1px solid #dddddd;
 }
+
+.lista-permissoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.permissao-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.permissao-item:hover {
+    background: #f5f5f5;
+}
+
+.permissao-item input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+}
+
+@media (max-width: 500px) {
+    .lista-permissoes {
+        grid-template-columns: 1fr;
+    }
+}

@@ -29,6 +29,7 @@ const paginasPorPerfil = {
         'estoque',
         'recebimento-materiais',
         'usuarios',
+        'grupos',
     ],
 };
 
@@ -37,17 +38,13 @@ export function obterPerfilUsuario(usuario) {
 }
 
 export function obterPaginasPermitidas(usuario) {
-    const perfil = obterPerfilUsuario(usuario);
-
-    return paginasPorPerfil[perfil] || [];
+    return usuario?.grupo?.paginasPermitidas ?? [];
 }
 
 export function usuarioPodeAcessar(usuario, pagina) {
-    if (pagina === 'login') {
-        return true;
-    }
+    const paginasPermitidas = obterPaginasPermitidas(usuario);
 
-    return obterPaginasPermitidas(usuario).includes(pagina);
+    return paginasPermitidas.includes(pagina);
 }
 
 export function obterPaginaInicial(usuario) {
@@ -105,5 +102,10 @@ export const itensMenu = [
     {
         pagina: 'usuarios',
         texto: 'Usuários',
+    },
+
+    {
+        pagina: 'grupos',
+        texto: 'Grupos',
     },
 ];
