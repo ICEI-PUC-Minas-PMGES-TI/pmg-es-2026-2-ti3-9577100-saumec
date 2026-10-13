@@ -13,6 +13,7 @@ const usuariosDesenvolvimento = [
   { perfil: "Funcionário", email: "joao@empresa.com" },
   { perfil: "Comprador", email: "maria@empresa.com" },
   { perfil: "Almoxarifado", email: "carlos@empresa.com" },
+  { perfil: "Comercial", email: "ana@empresa.com" },
 ];
 
 function LoginCadastro({ navegarAposLogin }) {

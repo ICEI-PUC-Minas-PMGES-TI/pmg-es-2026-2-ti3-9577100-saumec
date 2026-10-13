@@ -3,7 +3,8 @@ INSERT INTO grupo (id, nome) VALUES
 (1, 'Funcionário'),
 (2, 'Comprador'),
 (3, 'Administrador'),
-(4, 'Almoxarifado');
+(4, 'Almoxarifado'),
+(5, 'Comercial');
 
 -- O valor abaixo corresponde à hash BCrypt da senha "123123"
 INSERT INTO usuario (nome, email, senha, ativo, grupo_id)
@@ -11,7 +12,8 @@ VALUES
 ('Administrador', 'admin@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 3),
 ('João Silva', 'joao@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 1),
 ('Maria Souza', 'maria@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 2),
-('Carlos Lima', 'carlos@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 4);
+('Carlos Lima', 'carlos@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 4),
+('Ana Costa', 'ana@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 5);
 
 
 
@@ -103,7 +105,7 @@ VALUES
 
 ALTER TABLE solicitacao ALTER COLUMN id RESTART WITH 27;
 
-ALTER TABLE grupo ALTER COLUMN id RESTART WITH 5;
+ALTER TABLE grupo ALTER COLUMN id RESTART WITH 6;
 
 ALTER TABLE fornecedor ALTER COLUMN id RESTART WITH 4;
 

@@ -18,6 +18,12 @@ const paginasPorPerfil = {
         'estoque',
         'recebimento-materiais',
     ],
+    Comercial: [
+        'orcamento-comercial',
+        'kanban-orcamentos',
+        'painel',
+        'catalogo-materiais',
+    ],
     // O Administrador acessa todas as telas.
     Administrador: [
         'painel',
@@ -29,6 +35,8 @@ const paginasPorPerfil = {
         'estoque',
         'recebimento-materiais',
         'usuarios',
+        'orcamento-comercial',
+        'kanban-orcamentos',
     ],
 };
 
@@ -84,7 +92,15 @@ export const itensMenu = [
     },
     {
         pagina: 'cotacao',
-        texto: 'Orçamentos',
+        texto: 'Cotações de compra',
+    },
+    {
+        pagina: 'orcamento-comercial',
+        texto: 'Novo orçamento',
+    },
+    {
+        pagina: 'kanban-orcamentos',
+        texto: 'Kanban de orçamentos',
     },
     {
         pagina: 'compras',

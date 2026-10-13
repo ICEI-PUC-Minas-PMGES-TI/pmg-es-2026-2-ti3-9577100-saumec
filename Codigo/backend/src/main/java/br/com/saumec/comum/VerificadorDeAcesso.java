@@ -36,6 +36,7 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
     private static final String ADMINISTRADOR = "Administrador";
     private static final String COMPRADOR = "Comprador";
     private static final String ALMOXARIFADO = "Almoxarifado";
+    private static final String COMERCIAL = "Comercial";
 
     // /api/solicitacoes/{id}/cotacoes... e /api/solicitacoes/{id}/status
     private static final Pattern ROTA_DE_COMPRAS_NA_SOLICITACAO =
@@ -86,6 +87,11 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
 
         if (rotaDoAdministrador(caminho, metodo)) {
             negar("Apenas o Administrador pode usar esta função.");
+        }
+
+        if (caminho.startsWith("/api/orcamentos")
+                && !grupo.equals(COMERCIAL)) {
+            negar("Apenas o Comercial pode registrar e consultar orçamentos.");
         }
 
         if ((caminho.startsWith("/api/compras")

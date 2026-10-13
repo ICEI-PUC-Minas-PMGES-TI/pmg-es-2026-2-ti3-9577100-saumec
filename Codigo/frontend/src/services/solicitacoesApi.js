@@ -127,6 +127,21 @@ export async function buscarMateriaisCatalogo() {
     return response.data;
 }
 
+export async function buscarClientes() {
+    const response = await api.get('/clientes');
+    return response.data;
+}
+
+export async function buscarOrcamentosComerciais() {
+    const response = await api.get('/orcamentos');
+    return response.data;
+}
+
+export async function cadastrarOrcamentoComercial(dados) {
+    const response = await api.post('/orcamentos', dados);
+    return response.data;
+}
+
 export async function cadastrarMaterialCatalogo(dados) {
     const response = await api.post('/materiais', dados);
     return response.data;

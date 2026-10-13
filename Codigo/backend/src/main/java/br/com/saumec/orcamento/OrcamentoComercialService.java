@@ -1,0 +1,112 @@
+package br.com.saumec.orcamento;
+
+import br.com.saumec.materialcatalogo.MaterialCatalogo;
+import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.NoSuchElementException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class OrcamentoComercialService {
+
+    private final OrcamentoComercialRepository orcamentoRepository;
+    private final MaterialCatalogoRepository materialRepository;
+
+    public OrcamentoComercialService(
+            OrcamentoComercialRepository orcamentoRepository,
+            MaterialCatalogoRepository materialRepository
+    ) {
+        this.orcamentoRepository = orcamentoRepository;
+        this.materialRepository = materialRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrcamentoComercial> listar() {
+        return orcamentoRepository.findAllByOrderByCriadoEmDesc();
+    }
+
+    @Transactional
+    public OrcamentoComercial cadastrar(OrcamentoComercialRequest dados) {
+        validar(dados);
+
+        OrcamentoComercial orcamento = new OrcamentoComercial();
+        orcamento.setClienteId(dados.clienteId());
+        orcamento.setClienteNome(dados.clienteNome().trim());
+        orcamento.setClienteDocumento(textoOpcional(dados.clienteDocumento()));
+        orcamento.setClienteContato(textoOpcional(dados.clienteContato()));
+        orcamento.setLevantamentoTecnico(dados.levantamentoTecnico().trim());
+        orcamento.setPrazoEstimadoDias(dados.prazoEstimadoDias());
+        orcamento.setPrecoEstimado(dados.precoEstimado());
+
+        for (OrcamentoComercialRequest.MaterialPrevisto material : dados.materiaisPrevistos()) {
+            MaterialCatalogo catalogo = materialRepository.findById(material.materialCatalogoId())
+                    .orElseThrow(() -> new NoSuchElementException(
+                            "Material " + material.materialCatalogoId() + " não encontrado no catálogo."));
+
+            if (!catalogo.isAtivo()) {
+                throw new IllegalArgumentException(
+                        "O material " + catalogo.getNome() + " está inativo no catálogo.");
+            }
+
+            MaterialOrcamentoPrevisto previsto = new MaterialOrcamentoPrevisto();
+            previsto.setOrcamento(orcamento);
+            previsto.setMaterialCatalogo(catalogo);
+            previsto.setQuantidade(material.quantidade());
+            orcamento.getMateriaisPrevistos().add(previsto);
+        }
+
+        return orcamentoRepository.save(orcamento);
+    }
+
+    private void validar(OrcamentoComercialRequest dados) {
+        if (dados == null) {
+            throw new IllegalArgumentException("Informe os dados do orçamento.");
+        }
+        if (dados.clienteId() == null || dados.clienteId() <= 0) {
+            throw new IllegalArgumentException("Selecione um cliente cadastrado.");
+        }
+        if (dados.clienteNome() == null || dados.clienteNome().isBlank()) {
+            throw new IllegalArgumentException("O nome do cliente é obrigatório.");
+        }
+        if (dados.levantamentoTecnico() == null || dados.levantamentoTecnico().isBlank()) {
+            throw new IllegalArgumentException("O levantamento técnico é obrigatório.");
+        }
+        if (dados.levantamentoTecnico().length() > 4000) {
+            throw new IllegalArgumentException("O levantamento técnico deve ter até 4000 caracteres.");
+        }
+        if (dados.prazoEstimadoDias() == null || dados.prazoEstimadoDias() < 1) {
+            throw new IllegalArgumentException("O prazo estimado deve ser de pelo menos 1 dia.");
+        }
+        if (dados.precoEstimado() == null || dados.precoEstimado().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("O preço estimado deve ser maior que zero.");
+        }
+        if (dados.precoEstimado().scale() > 2) {
+            throw new IllegalArgumentException("O preço estimado deve ter no máximo duas casas decimais.");
+        }
+        if (dados.materiaisPrevistos() == null || dados.materiaisPrevistos().isEmpty()) {
+            throw new IllegalArgumentException("Inclua ao menos um material previsto do catálogo.");
+        }
+
+        Set<Long> materiaisIncluidos = new HashSet<>();
+        for (OrcamentoComercialRequest.MaterialPrevisto material : dados.materiaisPrevistos()) {
+            if (material == null || material.materialCatalogoId() == null
+                    || material.materialCatalogoId() <= 0) {
+                throw new IllegalArgumentException("Selecione um material válido do catálogo.");
+            }
+            if (material.quantidade() == null || material.quantidade() < 1) {
+                throw new IllegalArgumentException("A quantidade prevista deve ser de pelo menos 1.");
+            }
+            if (!materiaisIncluidos.add(material.materialCatalogoId())) {
+                throw new IllegalArgumentException("Cada material pode ser incluído apenas uma vez.");
+            }
+        }
+    }
+
+    private String textoOpcional(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.trim();
+    }
+}

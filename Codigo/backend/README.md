@@ -62,6 +62,7 @@ Abra <http://localhost:8080/h2-console>, use `jdbc:h2:mem:saumec`, usuário `sa`
 | --- | --- |
 | Usuários (exceto trocar a própria senha e sair) e criar grupos | Administrador |
 | Compras, fornecedores, cotações e mudança manual de status | Comprador |
+| Orçamentos comerciais | Comercial |
 | Recebimentos | Almoxarifado |
 | Estoque; alterar o catálogo | Comprador e Almoxarifado |
 | Consultar catálogo e solicitações; criar solicitação | Todos (Funcionário e Almoxarifado veem só as próprias solicitações) |
@@ -79,10 +80,17 @@ O Administrador pode tudo.
 | `GET/POST /api/solicitacoes/{id}/cotacoes` | Lista e registra cotações de fornecedores |
 | `POST /api/solicitacoes/{id}/cotacoes/{idCotacao}/aprovar` | Aprova uma cotação (status Aprovado) |
 | `GET /api/compras/orcamentos-aprovados` · `POST /api/compras` | Orçamentos aguardando compra · registra a compra |
+| `GET /api/orcamentos` · `POST /api/orcamentos` | Lista e registra orçamentos comerciais; cada novo registro entra na etapa “Orçamento” |
 | `GET /api/recebimentos/pendentes` · `POST /api/recebimentos/{id}/confirmar` | Compras a receber · confirma e dá entrada no estoque |
 | `GET /api/estoque` | Saldo por material, paginado (`busca`, `ordenarPor`, `direcao`, `pagina`, `tamanho`) |
 | `/api/materiais`, `/api/fornecedores` | CRUD do catálogo e dos fornecedores |
 | `/api/usuarios`, `/api/grupos` | Usuários, login, logout, troca de senha e grupos |
+
+O cadastro comercial recebe `clienteId`, `clienteNome`, `clienteDocumento`, `clienteContato`,
+`levantamentoTecnico`, `prazoEstimadoDias`, `precoEstimado` e uma lista `materiaisPrevistos`
+com `materialCatalogoId` e `quantidade`. O ID e os dados de exibição do cliente são guardados
+como referência e fotografia do cadastro, para integração com `GET /api/clientes` (T1); enquanto
+essa rota não estiver disponível, a interface oferece clientes demonstrativos.
 
 ### Fluxo de status da solicitação
 
@@ -107,6 +115,7 @@ src/main/java/br/com/saumec/
 ├── solicitacao/      solicitações e regras de status
 ├── cotacao/          cotações dos fornecedores e aprovação
 ├── compra/           registro de compra
+├── orcamento/        orçamento comercial e materiais previstos
 ├── recebimento/      conferência do recebimento
 ├── estoque/          movimentações e consulta de saldo
 ├── materialcatalogo/ catálogo de materiais
