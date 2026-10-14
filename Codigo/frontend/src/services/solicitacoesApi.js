@@ -234,4 +234,11 @@ export async function salvarPrazosInternos(projetoId, dados) {
     return (await api.put(`/projetos-os/${projetoId}/prazos`, dados)).data;
 }
 
+export async function cadastrarProjetoOs(dados) {
+    return (await api.post('/projetos-os', dados)).data;
+}
+export async function atualizarProjetoOs(id, dados) {
+    return (await api.put(`/projetos-os/${id}`, dados)).data;
+}
+
 export default api;
