@@ -1,8 +1,9 @@
 package br.com.saumec.projeto;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
-/** Referência compartilhada por prazos e solicitações; cadastro completo pertence à T3. */
+/** Projeto do cliente ou ordem de serviço, compartilhado por T3, T5 e T7. */
 @Entity
 public class ProjetoOs {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -12,6 +13,34 @@ public class ProjetoOs {
     @Column(nullable = false, length = 150)
     private String nome;
     private boolean ativo = true;
+    @Enumerated(EnumType.STRING)
+    private TipoProjetoOs tipo = TipoProjetoOs.PROJETO;
+    @ManyToOne
+    @JoinColumn(name = "projeto_pai_id")
+    private ProjetoOs projetoPai;
+    @Column(length = 150)
+    private String clienteNome;
+    @Column(length = 30)
+    private String clienteDocumento;
+    @Column(length = 2000)
+    private String descricao;
+    private LocalDate dataInicio;
+    private LocalDate prazoEntrega;
+
+    public TipoProjetoOs getTipo() { return tipo == null ? TipoProjetoOs.PROJETO : tipo; }
+    public void setTipo(TipoProjetoOs tipo) { this.tipo = tipo; }
+    public ProjetoOs getProjetoPai() { return projetoPai; }
+    public void setProjetoPai(ProjetoOs projetoPai) { this.projetoPai = projetoPai; }
+    public String getClienteNome() { return clienteNome; }
+    public void setClienteNome(String clienteNome) { this.clienteNome = clienteNome; }
+    public String getClienteDocumento() { return clienteDocumento; }
+    public void setClienteDocumento(String clienteDocumento) { this.clienteDocumento = clienteDocumento; }
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
+    public LocalDate getDataInicio() { return dataInicio; }
+    public void setDataInicio(LocalDate dataInicio) { this.dataInicio = dataInicio; }
+    public LocalDate getPrazoEntrega() { return prazoEntrega; }
+    public void setPrazoEntrega(LocalDate prazoEntrega) { this.prazoEntrega = prazoEntrega; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
