@@ -2,15 +2,19 @@ import { useEffect, useState } from 'react';
 import FormularioSolicitacaoMaterial from '../components/FormularioSolicitacaoMaterial';
 import {
     buscarMateriaisCatalogo,
+    buscarProjetosOs,
     criarSolicitacao,
     mensagemDeErro
 } from '../services/solicitacoesApi';
+
+import { hojeISO } from '../utils/formatacao';
+import { prioridadesSolicitacao } from '../data/opcoesSolicitacaoMaterial';
 
 const CHAVE_RASCUNHO = 'rascunhoSolicitacaoMaterial';
 
 const dadosIniciais = {
     materialId: '',
-    setorProjeto: '',
+    projetoOsId: '',
     quantidade: '',
     prioridade: '',
     dataNecessidade: '',
@@ -32,6 +36,8 @@ function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
     const [rascunho] = useState(lerRascunho);
     const [dados, setDados] = useState(() => rascunho || dadosIniciais);
     const [materiais, setMateriais] = useState([]);
+    const [projetos, setProjetos] = useState([]);
+    const [carregando, setCarregando] = useState(true);
     const [mensagem, setMensagem] = useState(
         rascunho ? 'Rascunho recuperado. Revise os dados e envie quando estiver pronto.' : ''
     );
@@ -39,11 +45,14 @@ function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
 
     // Só materiais ativos do catálogo podem ser solicitados.
     useEffect(() => {
-        buscarMateriaisCatalogo()
-            .then((lista) => setMateriais(lista.filter((material) => material.ativo)))
+        Promise.all([buscarMateriaisCatalogo(), buscarProjetosOs()])
+            .then(([listaMateriais, listaProjetos]) => {
+                setMateriais(listaMateriais.filter(material => material.ativo));
+                setProjetos(listaProjetos.filter(projeto => projeto.ativo));
+            })
             .catch((erro) => {
-                setMensagem(mensagemDeErro(erro, 'Não foi possível carregar o catálogo de materiais.'));
-            });
+                setMensagem(mensagemDeErro(erro, 'Não foi possível carregar os materiais e projetos/OS.'));
+            }).finally(() => setCarregando(false));
     }, []);
 
     const materialEscolhido = materiais.find(
@@ -63,14 +72,28 @@ function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
     function validarFormulario() {
         const camposObrigatorios = [
             'materialId',
-            'setorProjeto',
+            'projetoOsId',
             'quantidade',
             'prioridade',
             'dataNecessidade',
             'justificativa',
         ];
 
-        return camposObrigatorios.every((campo) => String(dados[campo]).trim());
+        if (!camposObrigatorios.every(campo => String(dados[campo] ?? '').trim())) {
+            return 'Preencha todos os campos obrigatórios, incluindo Projeto/OS e prazo desejado.';
+        }
+        if (!materialEscolhido || !projetos.some(p => String(p.id) === String(dados.projetoOsId))) {
+            return 'Selecione material e Projeto/OS ativos nas listas disponíveis.';
+        }
+        const quantidade = Number(dados.quantidade);
+        if (!Number.isSafeInteger(quantidade) || quantidade < 1 || quantidade > 2147483647) {
+            return 'Informe uma quantidade inteira maior que zero (até 2147483647).';
+        }
+        if (!prioridadesSolicitacao.includes(dados.prioridade)) return 'Selecione uma prioridade válida.';
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dados.dataNecessidade) || dados.dataNecessidade < hojeISO()) {
+            return 'Informe um prazo desejado a partir de hoje.';
+        }
+        return '';
     }
 
     function salvarRascunho() {
@@ -90,18 +113,20 @@ function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
     async function enviarSolicitacao(event) {
         event.preventDefault();
 
-        if (!validarFormulario()) {
-            setMensagem('Preencha todos os campos obrigatórios antes de enviar.');
+        if (enviando || carregando) return;
+        const erroValidacao = validarFormulario();
+        if (erroValidacao) {
+            setMensagem(erroValidacao);
             return;
         }
 
         const novaSolicitacao = {
             materialCatalogo: { id: Number(dados.materialId) },
-            setorProjeto: dados.setorProjeto,
+            projetoOs: { id: Number(dados.projetoOsId) },
             quantidade: Number(dados.quantidade),
             prioridade: dados.prioridade,
             dataNecessidade: dados.dataNecessidade,
-            justificativa: dados.justificativa,
+            justificativa: dados.justificativa.trim(),
             descricao: dados.justificativa,
             observacao: dados.observacoes,
             anexo: dados.anexo?.name || null,
@@ -130,15 +155,20 @@ function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
     return (
         <section className="solicitacao-material">
             <div className="solicitacao-material-titulo">
-                <h1>Nova solicitação de material</h1>
-                <p>Escolha o material no catálogo e informe a quantidade, o destino e o prazo.</p>
+                <h1>Solicitação de compra</h1>
+                <p>Escolha o material e o Projeto/OS; informe a quantidade e o prazo desejado.</p>
             </div>
 
             {mensagem && <p className="mensagem-formulario" role="status">{mensagem}</p>}
 
+            {carregando && <p role="status">Carregando materiais e projetos/OS...</p>}
+            {!carregando && !projetos.length && <p className="mensagem-formulario">Nenhum Projeto/OS ativo disponível. Verifique o cadastro de projetos antes de solicitar a compra.</p>}
+
             <FormularioSolicitacaoMaterial
                 dados={dados}
                 materiais={materiais}
+                projetos={projetos}
+                carregando={carregando}
                 materialEscolhido={materialEscolhido}
                 enviando={enviando}
                 temRascunho={Boolean(localStorage.getItem(CHAVE_RASCUNHO))}

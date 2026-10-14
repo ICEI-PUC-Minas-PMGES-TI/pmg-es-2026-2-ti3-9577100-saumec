@@ -1,8 +1,9 @@
 import { listaStatus } from '../../data/statusSolicitacao';
-import { prioridadesSolicitacao, setoresProjetos } from '../../data/opcoesSolicitacaoMaterial';
+import { prioridadesSolicitacao } from '../../data/opcoesSolicitacaoMaterial';
 
 function FiltroPainelSolicitacoes({
     filtros,
+    setoresProjetos,
     atualizarFiltros,
     limparFiltros,
 }) {
@@ -93,7 +94,7 @@ function FiltroPainelSolicitacoes({
             <div className="filters-second-row">
 
                 <div className="filtro">
-                    <label htmlFor="filtro-setor">Setor / Projeto</label>
+                    <label htmlFor="filtro-setor">Projeto/OS / setor</label>
 
                     <select
                         id="filtro-setor"

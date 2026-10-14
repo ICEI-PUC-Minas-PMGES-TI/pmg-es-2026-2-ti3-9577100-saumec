@@ -3,6 +3,9 @@ package br.com.saumec.solicitacao;
 import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
 import br.com.saumec.usuario.Usuario;
+import br.com.saumec.projeto.ProjetoOs;
+import br.com.saumec.projeto.ProjetoOsRepository;
+import java.util.Set;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -17,13 +20,16 @@ public class SolicitacaoService {
 
     private final SolicitacaoRepository repository;
     private final MaterialCatalogoRepository materialRepository;
+    private final ProjetoOsRepository projetoRepository;
 
     public SolicitacaoService(
             SolicitacaoRepository repository,
-            MaterialCatalogoRepository materialRepository) {
+            MaterialCatalogoRepository materialRepository,
+            ProjetoOsRepository projetoRepository) {
 
         this.repository = repository;
         this.materialRepository = materialRepository;
+        this.projetoRepository = projetoRepository;
     }
 
     // Comprador e Administrador veem a fila inteira; os demais, so as proprias.
@@ -118,8 +124,19 @@ public class SolicitacaoService {
         solicitacao.setCategoria(material.getCategoria());
         solicitacao.setUnidade(material.getUnidadeMedida());
 
-        exigir(solicitacao.getSetorProjeto(), "projeto ou setor");
+        if (solicitacao.getProjetoOs() == null || solicitacao.getProjetoOs().getId() == null) {
+            throw new IllegalArgumentException("Selecione um Projeto/OS cadastrado.");
+        }
+        ProjetoOs projeto = projetoRepository.findById(solicitacao.getProjetoOs().getId())
+                .orElseThrow(() -> new IllegalArgumentException("Projeto/OS não encontrado."));
+        if (!projeto.isAtivo()) throw new IllegalArgumentException("O Projeto/OS selecionado está inativo.");
+        solicitacao.setProjetoOs(projeto);
+        // Mantém exibição e filtros existentes; o vínculo real é o ID acima.
+        solicitacao.setSetorProjeto(projeto.getCodigo() + " — " + projeto.getNome());
         exigir(solicitacao.getPrioridade(), "prioridade");
+        if (!Set.of("Baixa", "Média", "Alta").contains(solicitacao.getPrioridade())) {
+            throw new IllegalArgumentException("Selecione uma prioridade válida.");
+        }
         exigir(solicitacao.getJustificativa(), "justificativa");
 
         if (solicitacao.getQuantidade() == null || solicitacao.getQuantidade() <= 0) {
@@ -127,11 +144,11 @@ public class SolicitacaoService {
         }
 
         if (solicitacao.getDataNecessidade() == null) {
-            throw new IllegalArgumentException("O campo data de necessidade é obrigatório.");
+            throw new IllegalArgumentException("O prazo desejado é obrigatório.");
         }
 
         if (solicitacao.getDataNecessidade().isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("A data de necessidade não pode estar no passado.");
+            throw new IllegalArgumentException("O prazo desejado não pode estar no passado.");
         }
 
         solicitacao.setId(null);

@@ -1,12 +1,13 @@
 import {
     prioridadesSolicitacao,
-    setoresProjetos,
 } from '../data/opcoesSolicitacaoMaterial';
 import { hojeISO } from '../utils/formatacao';
 
 function FormularioSolicitacaoMaterial({
     dados,
     materiais,
+    projetos,
+    carregando,
     materialEscolhido,
     enviando,
     temRascunho,
@@ -81,6 +82,7 @@ function FormularioSolicitacaoMaterial({
                         name="quantidade"
                         type="number"
                         min="1"
+                        step="1"
                         value={dados.quantidade}
                         onChange={atualizarCampo}
                         required
@@ -88,18 +90,18 @@ function FormularioSolicitacaoMaterial({
                 </div>
 
                 <div className="campo-formulario">
-                    <label htmlFor="setorProjeto">Projeto ou setor *</label>
+                    <label htmlFor="projetoOsId">Projeto/OS *</label>
                     <select
-                        id="setorProjeto"
-                        name="setorProjeto"
-                        value={dados.setorProjeto}
+                        id="projetoOsId"
+                        name="projetoOsId"
+                        value={dados.projetoOsId}
                         onChange={atualizarCampo}
                         required
                     >
                         <option value="">Selecione</option>
-                        {setoresProjetos.map((setorProjeto) => (
-                            <option key={setorProjeto} value={setorProjeto}>
-                                {setorProjeto}
+                        {projetos.map((projeto) => (
+                            <option key={projeto.id} value={projeto.id}>
+                                {projeto.codigo} — {projeto.nome}
                             </option>
                         ))}
                     </select>
@@ -124,7 +126,7 @@ function FormularioSolicitacaoMaterial({
                 </div>
 
                 <div className="campo-formulario">
-                    <label htmlFor="dataNecessidade">Data de necessidade *</label>
+                    <label htmlFor="dataNecessidade">Prazo desejado *</label>
                     <input
                         id="dataNecessidade"
                         name="dataNecessidade"
@@ -182,7 +184,7 @@ function FormularioSolicitacaoMaterial({
                 <button type="button" className="btn-secundario" onClick={salvarRascunho}>
                     Salvar rascunho
                 </button>
-                <button type="submit" className="btn-confirmar" disabled={enviando}>
+                <button type="submit" className="btn-confirmar" disabled={enviando || carregando || !materiais.length || !projetos.length}>
                     {enviando ? 'Enviando...' : 'Enviar solicitação'}
                 </button>
             </div>

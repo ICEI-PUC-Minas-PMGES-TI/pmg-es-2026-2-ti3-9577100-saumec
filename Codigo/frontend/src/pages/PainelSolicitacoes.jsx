@@ -110,6 +110,7 @@ function PainelSolicitacoes({
 
                 <FiltroPainelSolicitacoes
                     filtros={filtros}
+                    setoresProjetos={[...new Set(solicitacoes.map(s => s.setorProjeto).filter(Boolean))]}
                     atualizarFiltros={atualizarFiltros}
                     limparFiltros={limparFiltros}
                 />

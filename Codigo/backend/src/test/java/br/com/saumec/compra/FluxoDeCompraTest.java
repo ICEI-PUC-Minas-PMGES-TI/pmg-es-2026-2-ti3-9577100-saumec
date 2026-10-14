@@ -38,7 +38,7 @@ class FluxoDeCompraTest {
 
         // 1. Funcionario pede 10 metros do material 5 do catalogo.
         String solicitacao = corpo(enviar(post("/api/solicitacoes"), joao, """
-                {"materialCatalogo": {"id": 5}, "setorProjeto": "Reforma Galpão A", "quantidade": 10,
+                {"materialCatalogo": {"id": 5}, "projetoOs": {"id": 1}, "quantidade": 10,
                  "prioridade": "Alta", "dataNecessidade": "%s", "justificativa": "Teste do fluxo"}
                 """.formatted(LocalDate.now().plusDays(10)))
                 .andExpect(status().isOk())
@@ -94,14 +94,14 @@ class FluxoDeCompraTest {
         String joao = bearer("joao@empresa.com");
 
         enviar(post("/api/solicitacoes"), joao, """
-                {"material": "Cabo qualquer", "setorProjeto": "Teste", "quantidade": 1, "prioridade": "Alta",
+                {"material": "Cabo qualquer", "projetoOs": {"id": 1}, "quantidade": 1, "prioridade": "Alta",
                  "dataNecessidade": "%s", "justificativa": "x"}
                 """.formatted(LocalDate.now().plusDays(1)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erro").value("Selecione o material no catálogo."));
 
         enviar(post("/api/solicitacoes"), joao, """
-                {"materialCatalogo": {"id": 5}, "setorProjeto": "Teste", "quantidade": 1, "prioridade": "Alta",
+                {"materialCatalogo": {"id": 5}, "projetoOs": {"id": 1}, "quantidade": 1, "prioridade": "Alta",
                  "dataNecessidade": "%s", "justificativa": "x"}
                 """.formatted(LocalDate.now().minusDays(1)))
                 .andExpect(status().isBadRequest());
