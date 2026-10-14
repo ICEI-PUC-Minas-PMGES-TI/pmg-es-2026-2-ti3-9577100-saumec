@@ -187,3 +187,9 @@ INSERT INTO projeto_os (id, codigo, nome, ativo) VALUES
     (2, 'OS-002', 'Manutenção Predial', true),
     (3, 'OS-003', 'Subestação', true);
 ALTER TABLE projeto_os ALTER COLUMN id RESTART WITH 4;
+
+-- T3: exemplos de projetos e OS, com IDs preservados para T5/T7.
+UPDATE projeto_os SET tipo = 'PROJETO', cliente_nome = 'Cliente de demonstração',
+    descricao = 'Reforma das instalações do Galpão A' WHERE id = 1;
+UPDATE projeto_os SET tipo = 'OS', projeto_pai_id = 1,
+    cliente_nome = 'Cliente de demonstração' WHERE id IN (2, 3);
