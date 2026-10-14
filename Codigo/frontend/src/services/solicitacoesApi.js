@@ -223,4 +223,15 @@ export async function buscarTodosGrupos() {
     return resposta.data;
 }
 
+// ---------- Projetos/OS e prazos internos ----------
+export async function buscarProjetosOs() {
+    return (await api.get('/projetos-os')).data;
+}
+export async function buscarPrazosInternos(projetoId) {
+    return (await api.get(`/projetos-os/${projetoId}/prazos`)).data;
+}
+export async function salvarPrazosInternos(projetoId, dados) {
+    return (await api.put(`/projetos-os/${projetoId}/prazos`, dados)).data;
+}
+
 export default api;

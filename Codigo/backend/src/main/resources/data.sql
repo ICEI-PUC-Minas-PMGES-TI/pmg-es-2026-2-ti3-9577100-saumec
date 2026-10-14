@@ -180,3 +180,10 @@ VALUES
 (3, 24, 1, 10.00, 5, 'À vista', '2026-12-31', '', '2026-09-25', TRUE);
 
 ALTER TABLE proposta_fornecedor ALTER COLUMN id RESTART WITH 4;
+
+-- Referências de desenvolvimento compartilhadas pelas tarefas T5 e T7.
+INSERT INTO projeto_os (id, codigo, nome, ativo) VALUES
+    (1, 'PROJ-001', 'Reforma Galpão A', true),
+    (2, 'OS-002', 'Manutenção Predial', true),
+    (3, 'OS-003', 'Subestação', true);
+ALTER TABLE projeto_os ALTER COLUMN id RESTART WITH 4;

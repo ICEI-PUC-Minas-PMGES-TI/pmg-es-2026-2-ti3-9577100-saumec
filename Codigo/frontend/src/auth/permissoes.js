@@ -24,6 +24,8 @@ const paginasPorPerfil = {
         'painel',
         'catalogo-materiais',
     ],
+    Projetista: ['prazos-internos', 'painel', 'solicitacao-material', 'catalogo-materiais'],
+    Gestor: ['prazos-internos', 'painel', 'catalogo-materiais'],
     // O Administrador acessa todas as telas.
     Administrador: [
         'painel',
@@ -35,6 +37,7 @@ const paginasPorPerfil = {
         'estoque',
         'recebimento-materiais',
         'usuarios',
+        'prazos-internos',
         'orcamento-comercial',
         'kanban-orcamentos',
     ],
@@ -78,6 +81,7 @@ export function podeEditarCatalogo(usuario) {
 }
 
 export const itensMenu = [
+    { pagina: 'prazos-internos', texto: 'Prazos internos' },
     {
         pagina: 'painel',
         texto: 'Solicitações',

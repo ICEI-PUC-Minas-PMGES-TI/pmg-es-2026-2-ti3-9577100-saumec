@@ -1,0 +1,6 @@
+.prazos-internos fieldset { border: 0; padding: 0; margin: 24px 0 0; min-width: 0; }
+.prazos-internos legend { font-weight: 600; padding-bottom: 12px; }
+.prazo-linha { display: grid; grid-template-columns: 2fr 1fr auto; gap: 16px; align-items: end; padding: 16px 0; border-top: 1px solid #ddd; }
+.prazo-linha small { color: #a22; }
+.prazos-internos fieldset:disabled { opacity: .6; }
+@media (max-width: 700px) { .prazo-linha { grid-template-columns: 1fr; } }

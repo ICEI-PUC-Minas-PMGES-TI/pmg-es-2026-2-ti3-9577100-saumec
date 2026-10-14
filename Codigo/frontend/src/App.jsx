@@ -13,6 +13,7 @@ import CatalogoMateriaisPage from './pages/CatalogoMateriaisPage';
 import RecebimentoMateriaisPage from './pages/RecebimentoMateriaisPage';
 import EstoquePage from './pages/EstoquePage';
 import OrcamentoComercialPage from './pages/OrcamentoComercialPage';
+import PrazosInternosPage from './pages/PrazosInternosPage';
 import OrcamentoKanbanPage from './pages/OrcamentoKanbanPage';
 import {
     obterPaginaInicial,
@@ -194,6 +195,8 @@ function App() {
                 <OrcamentoComercialPage abrirKanban={() => navegar('kanban-orcamentos')} />
             ) : paginaRenderizada === 'kanban-orcamentos' ? (
                 <OrcamentoKanbanPage abrirFormulario={() => navegar('orcamento-comercial')} />
+            ) : paginaRenderizada === 'prazos-internos' ? (
+                <PrazosInternosPage />
             ) : paginaRenderizada === 'usuarios' ? (
                 <UsuariosPage />
             ) : (

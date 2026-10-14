@@ -85,6 +85,12 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             return true;
         }
 
+        if (caminho.startsWith("/api/projetos-os")
+                && (caminho.endsWith("/prazos") || !metodo.equals("GET"))
+                && !Set.of("Projetista", "Gestor").contains(grupo)) {
+            negar("Apenas Projetista, Gestor e Administrador podem gerenciar prazos e projetos.");
+        }
+
         if (rotaDoAdministrador(caminho, metodo)) {
             negar("Apenas o Administrador pode usar esta função.");
         }
