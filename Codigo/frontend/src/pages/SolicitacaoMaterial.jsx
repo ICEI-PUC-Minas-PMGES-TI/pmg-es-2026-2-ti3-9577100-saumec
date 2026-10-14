@@ -9,6 +9,7 @@ import {
 
 import { hojeISO } from '../utils/formatacao';
 import { prioridadesSolicitacao } from '../data/opcoesSolicitacaoMaterial';
+import '../styles/formulariosProjeto.css';
 
 const CHAVE_RASCUNHO = 'rascunhoSolicitacaoMaterial';
 
@@ -153,15 +154,16 @@ function SolicitacaoMaterial({ voltarParaPainel, adicionarSolicitacao }) {
     }
 
     return (
-        <section className="solicitacao-material">
+        <section className="solicitacao-material formulario-projeto-page">
             <div className="solicitacao-material-titulo">
+                <span className="formulario-page-label">Gestão de compras</span>
                 <h1>Solicitação de compra</h1>
                 <p>Escolha o material e o Projeto/OS; informe a quantidade e o prazo desejado.</p>
             </div>
 
             {mensagem && <p className="mensagem-formulario" role="status">{mensagem}</p>}
 
-            {carregando && <p role="status">Carregando materiais e projetos/OS...</p>}
+            {carregando && <p className="formulario-carregando" role="status">Carregando materiais e projetos/OS...</p>}
             {!carregando && !projetos.length && <p className="mensagem-formulario">Nenhum Projeto/OS ativo disponível. Verifique o cadastro de projetos antes de solicitar a compra.</p>}
 
             <FormularioSolicitacaoMaterial

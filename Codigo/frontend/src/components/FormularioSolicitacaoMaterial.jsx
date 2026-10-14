@@ -28,7 +28,8 @@ function FormularioSolicitacaoMaterial({
     return (
         <form className="formulario-solicitacao" onSubmit={enviarSolicitacao}>
             <div className="formulario-cabecalho">
-                <h2>Dados do material</h2>
+                <h2>Dados da solicitação</h2>
+                <p>Informe o material, o destino e o prazo da compra. Campos com * são obrigatórios.</p>
             </div>
 
             <div className="formulario-grid">

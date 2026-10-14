@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { buscarProjetosOs, buscarPrazosInternos, salvarPrazosInternos, mensagemDeErro } from '../services/solicitacoesApi';
 import { hojeISO } from '../utils/formatacao';
 import '../styles/solicitacaoMaterial.css';
+import '../styles/formulariosProjeto.css';
 import '../styles/prazosInternos.css';
 
 const linhaVazia = () => ({ setor: '', prazo: '' });
@@ -67,14 +68,19 @@ export default function PrazosInternosPage() {
     }
 
     return (
-        <section className="solicitacao-material prazos-internos">
+        <section className="solicitacao-material formulario-projeto-page prazos-internos">
             <div className="solicitacao-material-titulo">
+                <span className="formulario-page-label">Planejamento de projetos</span>
                 <h1>Prazos internos</h1>
                 <p>Defina a data limite de cada setor envolvido no Projeto/OS.</p>
             </div>
             {mensagem && <p className="mensagem-formulario" role="status">{mensagem}</p>}
             <form className="formulario-solicitacao" onSubmit={salvar}>
-                <div className="campo-formulario">
+                <div className="formulario-cabecalho">
+                    <h2>Projeto e planejamento</h2>
+                    <p>Selecione o projeto e organize os prazos dos setores. Campos com * são obrigatórios.</p>
+                </div>
+                <div className="campo-formulario prazo-projeto">
                     <label htmlFor="projeto-prazos">Projeto/OS *</label>
                     <select id="projeto-prazos" value={projetoId} onChange={selecionarProjeto} required disabled={salvando}>
                         <option value="">Selecione o Projeto/OS</option>
@@ -82,7 +88,7 @@ export default function PrazosInternosPage() {
                     </select>
                     {!projetos.length && <small>Nenhum Projeto/OS ativo disponível. Verifique o cadastro de projetos.</small>}
                 </div>
-                {carregando && <p role="status">Carregando prazos...</p>}
+                {carregando && <p className="formulario-carregando" role="status">Carregando prazos...</p>}
                 <fieldset disabled={!projetoId || !carregado || carregando || salvando}>
                     <legend>Setores envolvidos</legend>
                     {linhas.map((linha, indice) => (
