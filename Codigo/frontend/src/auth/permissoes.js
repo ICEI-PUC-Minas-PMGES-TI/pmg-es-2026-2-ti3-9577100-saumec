@@ -56,14 +56,17 @@ export function obterItensMenu(usuario) {
     return itensMenu.filter((item) => usuarioPodeAcessar(usuario, item.pagina));
 }
 
-// Comprador e Administrador veem a fila inteira e fazem cotação e compra.
+// Comprar se o grupo tiver acesso à cotação ou à tela de compras.
 export function podeComprar(usuario) {
-    return ['Comprador', 'Administrador'].includes(obterPerfilUsuario(usuario));
+    return (
+        usuarioPodeAcessar(usuario, 'cotacao') ||
+        usuarioPodeAcessar(usuario, 'compras')
+    );
 }
 
-// Todos consultam o catálogo; só Compras, Almoxarifado e Administrador alteram.
+// Editar o catálogo se o grupo tiver acesso à tela do catálogo.
 export function podeEditarCatalogo(usuario) {
-    return ['Comprador', 'Almoxarifado', 'Administrador'].includes(obterPerfilUsuario(usuario));
+    return usuarioPodeAcessar(usuario, 'catalogo-materiais');
 }
 
 export const itensMenu = [

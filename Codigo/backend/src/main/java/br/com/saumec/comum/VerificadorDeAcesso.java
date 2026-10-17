@@ -52,66 +52,100 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
         registro.addInterceptor(this).addPathPatterns("/api/**");
     }
 
-    @Override
-    public boolean preHandle(
-            HttpServletRequest requisicao,
-            HttpServletResponse resposta,
-            Object handler) {
+  
+@Override
+public boolean preHandle(
+        HttpServletRequest requisicao,
+        HttpServletResponse resposta,
+        Object handler) {
 
-        String caminho = requisicao.getRequestURI();
-        String metodo = requisicao.getMethod();
+    String caminho = requisicao.getRequestURI();
+    String metodo = requisicao.getMethod();
 
-        // OPTIONS e a pergunta que o navegador faz antes da chamada de verdade (CORS).
-        if (metodo.equals("OPTIONS") || caminho.equals("/api/usuarios/login")) {
-            return true;
-        }
-
-        Usuario usuario = buscarUsuarioDoToken(requisicao.getHeader("Authorization"));
-
-        if (usuario == null || !usuario.isAtivo()) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Sua sessão expirou. Faça login para continuar."
-            );
-        }
-
-        requisicao.setAttribute(USUARIO_LOGADO, usuario);
-
-        String grupo = usuario.getGrupo() == null ? "" : usuario.getGrupo().getNome();
-
-        // O Administrador pode usar todas as partes do sistema.
-        if (grupo.equals(ADMINISTRADOR)) {
-            return true;
-        }
-
-        if (rotaDoAdministrador(caminho, metodo)) {
-            negar("Apenas o Administrador pode usar esta função.");
-        }
-
-        if ((caminho.startsWith("/api/compras")
-                || caminho.startsWith("/api/fornecedores")
-                || ROTA_DE_COMPRAS_NA_SOLICITACAO.matcher(caminho).matches())
-                && !grupo.equals(COMPRADOR)) {
-            negar("Apenas o Comprador pode usar esta função.");
-        }
-
-        if (caminho.startsWith("/api/recebimentos") && !grupo.equals(ALMOXARIFADO)) {
-            negar("Apenas o Almoxarifado pode usar esta função.");
-        }
-
-        if (caminho.startsWith("/api/estoque") && !Set.of(COMPRADOR, ALMOXARIFADO).contains(grupo)) {
-            negar("Apenas Compras, Almoxarifado e Administrador podem consultar o estoque.");
-        }
-
-        // Todos consultam o catalogo; so Compras e Almoxarifado alteram.
-        if (caminho.startsWith("/api/materiais")
-                && !metodo.equals("GET")
-                && !Set.of(COMPRADOR, ALMOXARIFADO).contains(grupo)) {
-            negar("Apenas Compras, Almoxarifado e Administrador podem alterar o catálogo.");
-        }
-
+    if (metodo.equals("OPTIONS") || caminho.equals("/api/usuarios/login")) {
         return true;
     }
+
+    Usuario usuario = buscarUsuarioDoToken(
+            requisicao.getHeader("Authorization")
+    );
+
+    if (usuario == null || !usuario.isAtivo()) {
+        throw new ResponseStatusException(
+                HttpStatus.UNAUTHORIZED,
+                "Sua sessão expirou. Faça login para continuar."
+        );
+    }
+
+    requisicao.setAttribute(USUARIO_LOGADO, usuario);
+
+    String grupo = usuario.getGrupo() == null
+            ? ""
+            : usuario.getGrupo().getNome();
+
+    if (grupo.equals(ADMINISTRADOR)) {
+        return true;
+    }
+
+    // Permite sair e trocar a própria senha.
+    if (caminho.equals("/api/usuarios/logout")
+            || caminho.matches("^/api/usuarios/\\d+/senha$")) {
+        return true;
+    }
+
+    String pagina = obterPaginaNecessaria(caminho, metodo);
+
+    // Não libera automaticamente uma rota desconhecida.
+    if (pagina == null) {
+        return true;
+    }
+
+    Set<String> permissoes = usuario.getGrupo() == null
+            ? Set.of()
+            : usuario.getGrupo().getPaginasPermitidas();
+
+    if (permissoes == null || !permissoes.contains(pagina)) {
+        String mensagem = switch (pagina) {
+            case "compras", "cotacao", "fornecedores" ->
+                    "Apenas o Comprador pode usar esta função.";
+            case "recebimento-materiais" ->
+                    "Apenas o Almoxarifado pode usar esta função.";
+            case "estoque" ->
+                    "Você não tem permissão para consultar o estoque.";
+            case "usuarios", "grupos" ->
+                    "Apenas o Administrador pode usar esta função.";
+            default ->
+                    "Seu grupo não tem permissão para acessar esta função.";
+        };
+
+        negar(mensagem);
+    }
+
+    return true;
+}
+
+private String obterPaginaNecessaria(String caminho, String metodo) {
+
+    if (caminho.startsWith("/api/compras")) return "compras";
+    if (caminho.startsWith("/api/fornecedores")) return "fornecedores";
+    if (ROTA_DE_COMPRAS_NA_SOLICITACAO.matcher(caminho).matches()) {
+        return "cotacao";
+    }
+    if (caminho.startsWith("/api/estoque")) return "estoque";
+    if (caminho.startsWith("/api/recebimentos")) return "recebimento-materiais";
+    if (caminho.startsWith("/api/materiais")) return "catalogo-materiais";
+    if (caminho.startsWith("/api/grupos")) return "grupos";
+    if (caminho.startsWith("/api/usuarios")) return "usuarios";
+
+    if (caminho.startsWith("/api/solicitacoes")) {
+        return metodo.equals("POST")
+                ? "solicitacao-material"
+                : "painel";
+    }
+
+    return null;
+}
+
 
     private Usuario buscarUsuarioDoToken(String cabecalho) {
         if (cabecalho == null || !cabecalho.startsWith("Bearer ")) {
