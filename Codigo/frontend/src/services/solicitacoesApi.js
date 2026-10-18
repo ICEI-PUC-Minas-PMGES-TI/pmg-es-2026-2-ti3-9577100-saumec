@@ -1,6 +1,8 @@
+
 import axios from 'axios';
 
-// Endereço da API Java.
+// ---------- Configuração da API ----------
+
 const api = axios.create({
     baseURL: '/api',
     timeout: 3000,
@@ -9,7 +11,7 @@ const api = axios.create({
     },
 });
 
-// Manda o token do usuário logado em toda chamada. Sem ele a API responde 401.
+// Envia o token do usuário logado em todas as chamadas.
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('token');
 
@@ -20,12 +22,12 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-// Se a API não reconhecer mais o token (sessão expirada ou backend reiniciado),
-// limpa o login salvo e recarrega, voltando para a tela de login.
+// Trata sessões expiradas ou tokens inválidos.
 api.interceptors.response.use(
     (resposta) => resposta,
     (erro) => {
-        const ehLogin = erro.config?.url === '/usuarios/login';
+        const url = erro.config?.url;
+        const ehLogin = url?.replace(/\/+$/, '') === '/usuarios/login';
 
         if (erro.response?.status === 401 && !ehLogin) {
             localStorage.removeItem('usuario');
@@ -37,14 +39,12 @@ api.interceptors.response.use(
     }
 );
 
-// true quando a API nem respondeu (desligada ou sem rede). Só nesse caso as
-// telas podem usar dados de exemplo; erro de validação ou de permissão
-// sempre vira mensagem.
+// ---------- Tratamento de erros ----------
+
 export function semResposta(erro) {
     return !erro?.response;
 }
 
-// Mensagem para mostrar ao usuário: a da API, quando houver.
 export function mensagemDeErro(erro, padrao) {
     if (semResposta(erro)) {
         return 'Não foi possível conectar ao servidor. Verifique se o backend está ligado.';
@@ -59,6 +59,7 @@ export async function buscarSolicitacoes(filtros = {}) {
     const response = await api.get('/solicitacoes', {
         params: filtros,
     });
+
     return response.data;
 }
 
@@ -70,20 +71,27 @@ export async function criarSolicitacao(dados) {
 // ---------- Cotações ----------
 
 export async function buscarCotacoes(idSolicitacao) {
-    const response = await api.get(`/solicitacoes/${idSolicitacao}/cotacoes`);
+    const response = await api.get(
+        `/solicitacoes/${idSolicitacao}/cotacoes`
+    );
+
     return response.data;
 }
 
 export async function registrarCotacao(idSolicitacao, dados) {
-    const response = await api.post(`/solicitacoes/${idSolicitacao}/cotacoes`, dados);
+    const response = await api.post(
+        `/solicitacoes/${idSolicitacao}/cotacoes`,
+        dados
+    );
+
     return response.data;
 }
 
-// Devolve a solicitação já com a cotação aprovada e o status "Aprovado".
 export async function aprovarCotacao(idSolicitacao, idCotacao) {
     const response = await api.post(
         `/solicitacoes/${idSolicitacao}/cotacoes/${idCotacao}/aprovar`
     );
+
     return response.data;
 }
 
@@ -120,6 +128,66 @@ export async function excluirFornecedor(id) {
     await api.delete(`/fornecedores/${id}`);
 }
 
+// ---------- Clientes ----------
+
+export async function buscarClientes() {
+    const response = await api.get('/clientes');
+    return response.data;
+}
+
+export async function cadastrarCliente(dados) {
+    const response = await api.post('/clientes', dados);
+    return response.data;
+}
+
+export async function atualizarCliente(id, dados) {
+    const response = await api.put(`/clientes/${id}`, dados);
+    return response.data;
+}
+
+export async function excluirCliente(id) {
+    await api.delete(`/clientes/${id}`);
+}
+
+// ---------- Orçamentos comerciais ----------
+
+export async function buscarOrcamentosComerciais() {
+    const response = await api.get('/orcamentos');
+    return response.data;
+}
+
+export async function cadastrarOrcamentoComercial(dados) {
+    const response = await api.post('/orcamentos', dados);
+    return response.data;
+}
+
+// ---------- Painel Kanban ----------
+
+export async function buscarEtapasKanban() {
+    const response = await api.get('/kanban/etapas');
+    return response.data;
+}
+
+export async function buscarKanban() {
+    const response = await api.get('/kanban');
+    return response.data;
+}
+
+export async function buscarHistoricoKanban(id) {
+    const response = await api.get(`/kanban/${id}/historico`);
+    return response.data;
+}
+
+export async function salvarDadosKanban(id, dados) {
+    const response = await api.put(`/kanban/${id}/dados`, dados);
+    return response.data;
+}
+
+export async function avancarCardKanban(id) {
+    const response = await api.post(`/kanban/${id}/avancar`);
+    return response.data;
+}
+
 // ---------- Catálogo de materiais ----------
 
 export async function buscarMateriaisCatalogo() {
@@ -143,11 +211,11 @@ export async function excluirMaterialCatalogo(id) {
 
 // ---------- Estoque e recebimento ----------
 
-// Devolve só uma página: { itens, total, pagina, totalPaginas }.
-export async function buscarEstoque(parametros) {
+export async function buscarEstoque(parametros = {}) {
     const response = await api.get('/estoque', {
         params: parametros,
     });
+
     return response.data;
 }
 
@@ -161,24 +229,25 @@ export async function confirmarRecebimento(idCompra, dados) {
         `/recebimentos/${idCompra}/confirmar`,
         dados
     );
+
     return response.data;
 }
 
-// ---------- Usuários e grupos ----------
+// ---------- Usuários ----------
 
 export async function logarUsuario(dadosLogin) {
-    const resposta = await api.post('/usuarios/login', {
+    const response = await api.post('/usuarios/login', {
         email: dadosLogin.email,
-        senha: dadosLogin.senha
+        senha: dadosLogin.senha,
     });
-    return resposta.data;
+
+    return response.data;
 }
 
 export async function sairDoSistema() {
     await api.post('/usuarios/logout');
 }
 
-// Só o Administrador cadastra usuários (envia nome, email, senha e grupo).
 export async function cadastrarUsuario(dados) {
     const response = await api.post('/usuarios/cadastro', dados);
     return response.data;
@@ -194,31 +263,73 @@ export async function atualizarUsuario(id, dadosUsuario) {
     return response.data;
 }
 
-// Troca a senha do próprio usuário logado.
-export async function alterarSenhaUsuario(id, senhaAtual, novaSenha) {
+export async function alterarSenhaUsuario(
+    id,
+    senhaAtual,
+    novaSenha
+) {
     const response = await api.put(`/usuarios/${id}/senha`, {
         senhaAtual,
         novaSenha,
     });
+
     return response.data;
 }
 
+// ---------- Grupos ----------
 
 export async function buscarTodosGrupos() {
-    const resposta = await api.get('/grupos');
-    return resposta.data;
+    const response = await api.get('/grupos');
+    return response.data;
 }
 
-// Cadastra um novo grupo com suas permissões.
 export async function cadastrarGrupo(dados) {
-    const resposta = await api.post('/grupos', dados);
-    return resposta.data;
+    const response = await api.post('/grupos', dados);
+    return response.data;
 }
 
-// Atualiza o nome, o status e as telas permitidas do grupo.
 export async function atualizarGrupo(id, dados) {
-    const resposta = await api.put(`/grupos/${id}`, dados);
-    return resposta.data;
+    const response = await api.put(`/grupos/${id}`, dados);
+    return response.data;
+}
+
+export async function excluirGrupo(id) {
+    await api.delete(`/grupos/${id}`);
+}
+// ---------- Projetos e ordens de serviço ----------
+
+export async function buscarProjetosOs() {
+    const response = await api.get('/projetos-os');
+    return response.data;
+}
+
+export async function cadastrarProjetoOs(dados) {
+    const response = await api.post('/projetos-os', dados);
+    return response.data;
+}
+
+export async function atualizarProjetoOs(id, dados) {
+    const response = await api.put(`/projetos-os/${id}`, dados);
+    return response.data;
+}
+
+// ---------- Prazos internos ----------
+
+export async function buscarPrazosInternos(projetoId) {
+    const response = await api.get(
+        `/projetos-os/${projetoId}/prazos`
+    );
+
+    return response.data;
+}
+
+export async function salvarPrazosInternos(projetoId, dados) {
+    const response = await api.put(
+        `/projetos-os/${projetoId}/prazos`,
+        dados
+    );
+
+    return response.data;
 }
 
 export default api;

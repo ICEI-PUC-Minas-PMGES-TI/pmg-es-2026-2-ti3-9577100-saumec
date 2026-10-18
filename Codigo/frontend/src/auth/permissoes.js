@@ -1,9 +1,11 @@
+
 const paginasPorPerfil = {
     Funcionário: [
         'painel',
         'solicitacao-material',
         'catalogo-materiais',
     ],
+
     Comprador: [
         'painel',
         'catalogo-materiais',
@@ -12,13 +14,39 @@ const paginasPorPerfil = {
         'fornecedores',
         'estoque',
     ],
+
     Almoxarifado: [
         'painel',
         'catalogo-materiais',
         'estoque',
         'recebimento-materiais',
     ],
-    // O Administrador acessa todas as telas.
+
+    Comercial: [
+        'orcamento-comercial',
+        'kanban',
+        'clientes',
+        'painel',
+        'catalogo-materiais',
+    ],
+
+    Projetista: [
+        'projetos-os',
+        'prazos-internos',
+        'kanban',
+        'painel',
+        'solicitacao-material',
+        'catalogo-materiais',
+    ],
+
+    Gestor: [
+        'projetos-os',
+        'prazos-internos',
+        'kanban',
+        'painel',
+        'catalogo-materiais',
+    ],
+
     Administrador: [
         'painel',
         'solicitacao-material',
@@ -30,6 +58,11 @@ const paginasPorPerfil = {
         'recebimento-materiais',
         'usuarios',
         'grupos',
+        'projetos-os',
+        'prazos-internos',
+        'orcamento-comercial',
+        'kanban',
+        'clientes',
     ],
 };
 
@@ -38,25 +71,40 @@ export function obterPerfilUsuario(usuario) {
 }
 
 export function obterPaginasPermitidas(usuario) {
-    return usuario?.grupo?.paginasPermitidas ?? [];
+    const paginasDoGrupo = usuario?.grupo?.paginasPermitidas;
+
+    // Prioriza as permissões configuradas no backend.
+    if (Array.isArray(paginasDoGrupo)) {
+        return paginasDoGrupo;
+    }
+
+    // Compatibilidade com usuários cujo grupo ainda não
+    // possui a lista de permissões carregada.
+    const perfil = obterPerfilUsuario(usuario);
+
+    return paginasPorPerfil[perfil] || [];
 }
 
 export function usuarioPodeAcessar(usuario, pagina) {
-    const paginasPermitidas = obterPaginasPermitidas(usuario);
+    if (pagina === 'login') {
+        return true;
+    }
 
-    return paginasPermitidas.includes(pagina);
+    return obterPaginasPermitidas(usuario).includes(pagina);
 }
 
 export function obterPaginaInicial(usuario) {
     return obterPaginasPermitidas(usuario)[0] || 'login';
 }
 
-// Itens do menu lateral que o usuário pode ver (mesma regra das páginas).
+// Itens do menu lateral seguem as permissões do usuário.
 export function obterItensMenu(usuario) {
-    return itensMenu.filter((item) => usuarioPodeAcessar(usuario, item.pagina));
+    return itensMenu.filter((item) =>
+        usuarioPodeAcessar(usuario, item.pagina)
+    );
 }
 
-// Comprar se o grupo tiver acesso à cotação ou à tela de compras.
+// Pode comprar se o grupo tiver acesso à cotação ou às compras.
 export function podeComprar(usuario) {
     return (
         usuarioPodeAcessar(usuario, 'cotacao') ||
@@ -64,51 +112,25 @@ export function podeComprar(usuario) {
     );
 }
 
-// Editar o catálogo se o grupo tiver acesso à tela do catálogo.
+// Pode editar o catálogo se tiver acesso à tela do catálogo.
 export function podeEditarCatalogo(usuario) {
     return usuarioPodeAcessar(usuario, 'catalogo-materiais');
 }
 
 export const itensMenu = [
-    {
-        pagina: 'painel',
-        texto: 'Solicitações',
-    },
-    {
-        pagina: 'solicitacao-material',
-        texto: 'Nova solicitação',
-    },
-    {
-        pagina: 'catalogo-materiais',
-        texto: 'Catálogo de materiais',
-    },
-    {
-        pagina: 'cotacao',
-        texto: 'Orçamentos',
-    },
-    {
-        pagina: 'compras',
-        texto: 'Compras',
-    },
-    {
-        pagina: 'fornecedores',
-        texto: 'Fornecedores',
-    },
-    {
-        pagina: 'estoque',
-        texto: 'Estoque',
-    },
-    {
-        pagina: 'recebimento-materiais',
-        texto: 'Recebimento',
-    },
-    {
-        pagina: 'usuarios',
-        texto: 'Usuários',
-    },
-
-    {
-        pagina: 'grupos',
-        texto: 'Grupos',
-    },
+    { pagina: 'projetos-os', texto: 'Projetos e OS' },
+    { pagina: 'prazos-internos', texto: 'Prazos internos' },
+    { pagina: 'painel', texto: 'Solicitações' },
+    { pagina: 'solicitacao-material', texto: 'Nova solicitação' },
+    { pagina: 'catalogo-materiais', texto: 'Catálogo de materiais' },
+    { pagina: 'cotacao', texto: 'Cotações de compra' },
+    { pagina: 'clientes', texto: 'Clientes' },
+    { pagina: 'orcamento-comercial', texto: 'Novo orçamento' },
+    { pagina: 'kanban', texto: 'Painel Kanban' },
+    { pagina: 'compras', texto: 'Compras' },
+    { pagina: 'fornecedores', texto: 'Fornecedores' },
+    { pagina: 'estoque', texto: 'Estoque' },
+    { pagina: 'recebimento-materiais', texto: 'Recebimento' },
+    { pagina: 'usuarios', texto: 'Usuários' },
+    { pagina: 'grupos', texto: 'Grupos' },
 ];

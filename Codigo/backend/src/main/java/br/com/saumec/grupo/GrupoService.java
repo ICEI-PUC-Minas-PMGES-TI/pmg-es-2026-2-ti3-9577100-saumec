@@ -1,34 +1,9 @@
-// package br.com.saumec.grupo;
-
-// import java.util.List;
-
-// import org.springframework.stereotype.Service;
-
-// @Service 
-// public class GrupoService {
-
-//     private final GrupoRepository repository;
-
-//     public GrupoService(GrupoRepository repository) {
-//         this.repository = repository;
-//     }
-
-//     public Grupo criar(Grupo grupo) {
-//         return repository.save(grupo);
-//     }
-
-//     public List<Grupo> listarTodos() {
-//         return repository.findAll();
-//     }
-// }
-
 
 package br.com.saumec.grupo;
 
 import java.util.List;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class GrupoService {
@@ -39,43 +14,48 @@ public class GrupoService {
         this.repository = repository;
     }
 
-    public List<Grupo> listarTodos() {
-        return repository.findAll()
-            .stream()
-            .sorted((a, b) -> a.getId().compareTo(b.getId()))
-            .toList();
-    }
-
-    @Transactional
     public Grupo criar(Grupo grupo) {
-        validarGrupo(grupo);
+        if (grupo == null
+                || grupo.getNome() == null
+                || grupo.getNome().isBlank()) {
+            throw new IllegalArgumentException(
+                "O nome do grupo é obrigatório."
+            );
+        }
 
-        if (repository.existsByNomeIgnoreCase(grupo.getNome().trim())) {
+        String nome = grupo.getNome().trim();
+
+        if (repository.existsByNomeIgnoreCase(nome)) {
             throw new IllegalArgumentException(
                 "Já existe um grupo com esse nome."
             );
         }
 
         grupo.setId(null);
-        grupo.setNome(grupo.getNome().trim());
-
-        if (grupo.getAtivo() == null) {
-            grupo.setAtivo(true);
-        }
+        grupo.setNome(nome);
 
         return repository.save(grupo);
     }
 
-    @Transactional
-    public Grupo atualizar(Long id, Grupo dados) {
-        Grupo grupo = repository.findById(id)
-            .orElseThrow(() ->
-                new IllegalArgumentException("Grupo não encontrado.")
+    public List<Grupo> listarTodos() {
+        return repository.findAll();
+    }
+
+    public Grupo atualizar(Long id, Grupo grupo) {
+        Grupo grupoExistente = repository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Grupo não encontrado."
+            ));
+
+        if (grupo == null
+                || grupo.getNome() == null
+                || grupo.getNome().isBlank()) {
+            throw new IllegalArgumentException(
+                "O nome do grupo é obrigatório."
             );
+        }
 
-        validarGrupo(dados);
-
-        String nome = dados.getNome().trim();
+        String nome = grupo.getNome().trim();
 
         if (repository.existsByNomeIgnoreCaseAndIdNot(nome, id)) {
             throw new IllegalArgumentException(
@@ -83,20 +63,15 @@ public class GrupoService {
             );
         }
 
-        grupo.setNome(nome);
-        grupo.setAtivo(
-            dados.getAtivo() != null ? dados.getAtivo() : true
-        );
-        grupo.setPaginasPermitidas(dados.getPaginasPermitidas());
+        grupoExistente.setNome(nome);
 
-        return repository.save(grupo);
-    }
-
-    private void validarGrupo(Grupo grupo) {
-        if (grupo.getNome() == null || grupo.getNome().isBlank()) {
-            throw new IllegalArgumentException(
-                "O nome do grupo é obrigatório."
+        // Atualiza as permissões quando elas forem enviadas.
+        if (grupo.getPaginasPermitidas() != null) {
+            grupoExistente.setPaginasPermitidas(
+                grupo.getPaginasPermitidas()
             );
         }
+
+        return repository.save(grupoExistente);
     }
 }

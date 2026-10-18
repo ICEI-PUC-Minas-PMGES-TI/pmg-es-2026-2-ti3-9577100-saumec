@@ -23,7 +23,7 @@ Para rodar os testes automatizados: `./mvnw test`.
 | Perfil | Como ativar | Banco | Dados iniciais |
 | --- | --- | --- | --- |
 | desenvolvimento (padrão) | `./mvnw spring-boot:run` | H2 em memória, apagado a cada reinício | `data.sql` (usuários e exemplos abaixo) |
-| produção | `./mvnw spring-boot:run -Dspring-boot.run.profiles=prod` ou `java -jar backend.jar --spring.profiles.active=prod` | H2 em arquivo (`./dados`) ou o banco de `SAUMEC_DB_URL` | só os 4 grupos e o primeiro Administrador |
+| produção | `./mvnw spring-boot:run -Dspring-boot.run.profiles=prod` ou `java -jar backend.jar --spring.profiles.active=prod` | H2 em arquivo (`./dados`) ou o banco de `SAUMEC_DB_URL` | só os grupos (Funcionário, Comprador, Administrador, Almoxarifado, Comercial, Projetista e Gestor) e o primeiro Administrador |
 
 No perfil de produção, defina antes de subir pela primeira vez:
 
@@ -46,6 +46,9 @@ Senha de todos: `123123`.
 | joao@empresa.com | Funcionário |
 | maria@empresa.com | Comprador |
 | carlos@empresa.com | Almoxarifado |
+| ana@empresa.com | Comercial |
+| pedro@empresa.com | Projetista |
+| lucia@empresa.com | Gestor |
 
 ### Vendo o banco de dados (desenvolvimento)
 
@@ -62,6 +65,9 @@ Abra <http://localhost:8080/h2-console>, use `jdbc:h2:mem:saumec`, usuário `sa`
 | --- | --- |
 | Usuários (exceto trocar a própria senha e sair) e criar grupos | Administrador |
 | Compras, fornecedores, cotações e mudança manual de status | Comprador |
+| Orçamentos comerciais; cadastrar e alterar clientes | Comercial |
+| Consultar clientes; painel Kanban | Comercial, Projetista e Gestor |
+| Cadastrar e alterar projetos/OS; prazos internos | Projetista e Gestor |
 | Recebimentos | Almoxarifado |
 | Estoque; alterar o catálogo | Comprador e Almoxarifado |
 | Consultar catálogo e solicitações; criar solicitação | Todos (Funcionário e Almoxarifado veem só as próprias solicitações) |
@@ -79,10 +85,28 @@ O Administrador pode tudo.
 | `GET/POST /api/solicitacoes/{id}/cotacoes` | Lista e registra cotações de fornecedores |
 | `POST /api/solicitacoes/{id}/cotacoes/{idCotacao}/aprovar` | Aprova uma cotação (status Aprovado) |
 | `GET /api/compras/orcamentos-aprovados` · `POST /api/compras` | Orçamentos aguardando compra · registra a compra |
+| `GET /api/orcamentos` · `POST /api/orcamentos` | Lista e registra orçamentos comerciais; cada novo registro entra na etapa “Orçamento” |
 | `GET /api/recebimentos/pendentes` · `POST /api/recebimentos/{id}/confirmar` | Compras a receber · confirma e dá entrada no estoque |
 | `GET /api/estoque` | Saldo por material, paginado (`busca`, `ordenarPor`, `direcao`, `pagina`, `tamanho`) |
-| `/api/materiais`, `/api/fornecedores` | CRUD do catálogo e dos fornecedores |
+| `/api/materiais`, `/api/fornecedores`, `/api/clientes` | CRUD do catálogo, dos fornecedores e dos clientes |
+| `GET/POST /api/projetos-os` · `PUT /api/projetos-os/{id}` | Projetos do cliente e ordens de serviço |
+| `GET/PUT /api/projetos-os/{id}/prazos` | Prazos internos de cada setor |
+| `GET /api/kanban` · `GET /api/kanban/etapas` | Cards do painel Kanban (com o que falta na etapa) e as seis etapas |
+| `PUT /api/kanban/{id}/dados` · `POST /api/kanban/{id}/avancar` | Grava os campos da etapa atual · move o card para a próxima etapa |
+| `GET /api/kanban/{id}/historico` | Mudanças de etapa com data, hora e responsável |
 | `/api/usuarios`, `/api/grupos` | Usuários, login, logout, troca de senha e grupos |
+
+O cadastro comercial recebe `clienteId` (cliente ativo de `/api/clientes`), `levantamentoTecnico`,
+`prazoEstimadoDias`, `precoEstimado` e uma lista `materiaisPrevistos` com `materialCatalogoId` e
+`quantidade`. Nome, documento e contato do cliente são copiados do cadastro no momento do orçamento.
+
+### Painel Kanban
+
+Cada orçamento é um card. As etapas, na ordem, são Orçamento, Venda, Projeto, Produção, Entrega e
+Garantia (`kanban/EtapaKanban.java`). Para sair de cada etapa é preciso: na Venda, número do
+contrato, valor da venda e data de entrega acordada; no Projeto, um Projeto/OS vinculado; na
+Produção, os prazos internos do projeto definidos; na Entrega, a data em que foi entregue.
+Essas regras ainda precisam ser validadas com a cliente.
 
 ### Fluxo de status da solicitação
 
@@ -107,6 +131,7 @@ src/main/java/br/com/saumec/
 ├── solicitacao/      solicitações e regras de status
 ├── cotacao/          cotações dos fornecedores e aprovação
 ├── compra/           registro de compra
+├── orcamento/        orçamento comercial e materiais previstos
 ├── recebimento/      conferência do recebimento
 ├── estoque/          movimentações e consulta de saldo
 ├── materialcatalogo/ catálogo de materiais

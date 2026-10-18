@@ -24,8 +24,8 @@ function ModalPainelSolicitacao({ solicitacao, fecharModal }) {
                 </div>
 
                 <div className="detalhe">
-                    <strong>Setor / Projeto</strong>
-                    <span>{solicitacao.setorProjeto || '-'}</span>
+                    <strong>Projeto/OS</strong>
+                    <span>{solicitacao.projetoOs ? `${solicitacao.projetoOs.codigo} — ${solicitacao.projetoOs.nome}` : solicitacao.setorProjeto || '-'}</span>
                 </div>
 
                 <div className="detalhe">
@@ -34,7 +34,7 @@ function ModalPainelSolicitacao({ solicitacao, fecharModal }) {
                 </div>
 
                 <div className="detalhe">
-                    <strong>Necessária para</strong>
+                    <strong>Prazo desejado</strong>
                     <span>{formatarData(solicitacao.dataNecessidade)}</span>
                 </div>
 

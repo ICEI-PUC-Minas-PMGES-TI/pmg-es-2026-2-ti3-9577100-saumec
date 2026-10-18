@@ -1,83 +1,6 @@
-.user-box {
-    position: relative; /* Importante para posicionar o dropdown relativo ao botão */
+.header-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
-}
-
-/* Container Principal do Pop-up Dropdown */
-.perfil-dropdown {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    width: 220px;
-    background-color: #ffffff;
-    border: 1px solid #bdbdbd;
-    z-index: 1000;
-    padding: 8px 0;
-}
-
-/* Cabeçalho do Usuário com os Dados */
-.perfil-header {
-    padding: 4px 12px;
-}
-
-.perfil-info {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.perfil-nome {
-    font-size: 12px;
-    font-weight: bold;
-    color: #222222;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.perfil-grupo {
-    font-size: 10px;
-    color: #555555;
-    margin-top: 2px;
-}
-
-.perfil-email {
-    font-size: 10px;
-    color: #777777;
-    margin-top: 1px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.perfil-divisor {
-    border: none;
-    border-top: 1px solid #dddddd;
-    margin: 8px 0;
-}
-
-/* Lista de Opções */
-.perfil-menu {
-    list-style: none;
-    padding: 0 6px;
-}
-
-.perfil-menu button {
-    width: 100%;
-    background: transparent;
-    border: none;
-    color: #444444;
-    padding: 6px 8px;
-    font-size: 11px;
-    cursor: pointer;
-    text-align: left;
-}
-
-.perfil-menu button:hover {
-    background-color: #eeeeee;
-    color: #222222;
 }
 
 .logo {
@@ -88,5 +11,142 @@
 .logo img {
     display: block;
     width: auto;
+    height: 38px;
+}
+
+.header .user-box {
+    position: relative;
+    gap: 13px;
+}
+
+.header .btn-perfil {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 11px 4px 5px;
+    border: 1px solid #dce3eb;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #1f3c7a;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.header .btn-perfil:hover,
+.header .btn-perfil[aria-expanded="true"] {
+    border-color: rgba(239, 125, 0, 0.45);
+    background: #fff8f1;
+    box-shadow: 0 4px 12px rgba(31, 60, 122, 0.08);
+}
+
+.perfil-avatar {
+    display: inline-flex;
+    width: 30px;
     height: 30px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #1f3c7a, #162d62);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.perfil-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 1000;
+    width: min(290px, calc(100vw - 24px));
+    padding: 10px 0;
+    border: 1px solid #e1e7ef;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 18px 38px rgba(22, 45, 98, 0.18);
+}
+
+.perfil-header {
+    padding: 8px 16px 12px;
+}
+
+.perfil-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow: hidden;
+}
+
+.perfil-nome {
+    overflow: hidden;
+    color: #1f3c7a;
+    font-size: 14px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.perfil-grupo,
+.perfil-email {
+    overflow: hidden;
+    color: #718096;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.perfil-divisor {
+    height: 1px;
+    border: 0;
+    margin: 0 0 6px;
+    background: #e8edf3;
+}
+
+.perfil-menu {
+    list-style: none;
+    padding: 0 8px;
+}
+
+.perfil-menu button {
+    width: 100%;
+    padding: 10px 9px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #526174;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background 160ms ease, color 160ms ease;
+}
+
+.perfil-menu button:hover {
+    background: #f2f6fb;
+    color: #1f3c7a;
+}
+
+.perfil-menu li:last-child button {
+    color: #9a5200;
+}
+
+.perfil-menu li:last-child button:hover {
+    background: #fff3e8;
+}
+
+@media (max-width: 480px) {
+    .header .btn-perfil {
+        min-height: 38px;
+        padding-right: 7px;
+        font-size: 0;
+    }
+
+    .perfil-avatar {
+        width: 28px;
+        height: 28px;
+    }
 }

@@ -13,6 +13,7 @@ function Header({ usuario, onSair }) {
     const nome = usuario?.nome || 'Usuário';
     const email = usuario?.email || '';
     const grupo = usuario?.grupo?.nome || '';
+    const inicial = nome.trim().charAt(0).toUpperCase();
 
     // Fecha o menu se o usuário clicar fora dele
     useEffect(() => {
@@ -37,22 +38,28 @@ function Header({ usuario, onSair }) {
 
     return (
         <header className="header">
-            <div className="logo">
-            <img src={logoSaumec} alt="SAUMEC" />
+            <div className="header-brand">
+                <div className="logo">
+                    <img src={logoSaumec} alt="SAUMEC" />
+                </div>
             </div>
 
             <div className="user-box" ref={dropdownRef}>
-                <span>
-                    Usuário: {nome}
-                </span>
+                <div className="header-user-meta">
+                    <span className="header-user-name">{nome}</span>
+                    {grupo && <span className="header-user-group">{grupo}</span>}
+                </div>
 
                 <button
                     className="btn-perfil"
                     type="button"
+                    aria-label={`Abrir menu do perfil de ${nome}`}
+                    aria-haspopup="true"
                     aria-expanded={menuAberto}
                     onClick={() => setMenuAberto(!menuAberto)}
                 >
-                    Perfil
+                    <span className="perfil-avatar" aria-hidden="true">{inicial}</span>
+                    <span>Perfil</span>
                 </button>
 
                 {/* Popover / Dropdown de Perfil */}

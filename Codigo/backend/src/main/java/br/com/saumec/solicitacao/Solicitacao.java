@@ -2,6 +2,7 @@ package br.com.saumec.solicitacao;
 
 import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.usuario.Usuario;
+import br.com.saumec.projeto.ProjetoOs;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -34,7 +35,15 @@ public class Solicitacao {
     @JoinColumn(name = "solicitante_id", nullable = false)
     private Usuario solicitante;
 
+    // Opcional no banco para preservar registros da Sprint 1; obrigatório para novos pedidos.
+    @ManyToOne
+    @JoinColumn(name = "projeto_os_id")
+    private ProjetoOs projetoOs;
+
     private String setorProjeto;
+
+    public ProjetoOs getProjetoOs() { return projetoOs; }
+    public void setProjetoOs(ProjetoOs projetoOs) { this.projetoOs = projetoOs; }
 
     private Integer quantidade;
 

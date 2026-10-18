@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from 'react';
 
 import Layout from './components/Layout/Layout';
@@ -8,15 +9,20 @@ import SolicitacaoMaterial from './pages/SolicitacaoMaterial';
 import CotacaoPage from './pages/Cotacao/CotacaoPage';
 import CompraPage from './pages/Compra/CompraPage';
 import UsuariosPage from './pages/UsuariosPage';
+import GruposPage from './pages/Grupos/GruposPage';
 import FornecedoresPage from './pages/FornecedoresPage';
 import CatalogoMateriaisPage from './pages/CatalogoMateriaisPage';
 import RecebimentoMateriaisPage from './pages/RecebimentoMateriaisPage';
 import EstoquePage from './pages/EstoquePage';
-import GruposPage from './pages/Grupos/GruposPage';
+import OrcamentoComercialPage from './pages/OrcamentoComercialPage';
+import ProjetosOsPage from './pages/ProjetosOsPage';
+import ClientesPage from './pages/ClientesPage';
+import PrazosInternosPage from './pages/PrazosInternosPage';
+import PainelKanbanPage from './pages/PainelKanbanPage';
 
 import {
     obterPaginaInicial,
-    usuarioPodeAcessar
+    usuarioPodeAcessar,
 } from './auth/permissoes';
 
 import { dadosPainelSolicitacoes } from './data/dadosPainelSolicitacoes';
@@ -25,7 +31,7 @@ import {
     buscarSolicitacoes,
     mensagemDeErro,
     sairDoSistema,
-    semResposta
+    semResposta,
 } from './services/solicitacoesApi';
 
 function lerUsuarioSalvo() {
@@ -38,6 +44,7 @@ function lerUsuarioSalvo() {
 
 function App() {
     const [usuarioLogado, setUsuarioLogado] = useState(lerUsuarioSalvo);
+
     const [paginaAtual, setPaginaAtual] = useState(() => {
         const usuarioSalvo = lerUsuarioSalvo();
 
@@ -49,13 +56,13 @@ function App() {
     const [solicitacoes, setSolicitacoes] = useState([]);
     const [erroSolicitacoes, setErroSolicitacoes] = useState('');
 
-    // Solicitação escolhida no painel para cotar ou registrar a compra.
+    // Solicitação selecionada para cotação ou compra.
     const [solicitacaoSelecionada, setSolicitacaoSelecionada] =
         useState(null);
 
     const [modoDemonstracao, setModoDemonstracao] = useState(false);
 
-    const estaLogado = paginaAtual !== 'login';
+    const estaLogado = Boolean(usuarioLogado) && paginaAtual !== 'login';
     const noPainel = paginaAtual === 'painel';
 
     const carregarSolicitacoes = useCallback(() => {
@@ -66,21 +73,25 @@ function App() {
                 setErroSolicitacoes('');
             })
             .catch((erro) => {
-                // Dados de exemplo só quando a API está desligada.
+                // Usa dados de exemplo somente quando a API não responde.
                 if (semResposta(erro)) {
                     setSolicitacoes(dadosPainelSolicitacoes);
                     setModoDemonstracao(true);
+                    setErroSolicitacoes('');
                     return;
                 }
 
+                setModoDemonstracao(false);
                 setErroSolicitacoes(
-                    mensagemDeErro(erro, 'Não foi possível carregar as solicitações.')
+                    mensagemDeErro(
+                        erro,
+                        'Não foi possível carregar as solicitações.'
+                    )
                 );
             });
     }, []);
 
-    // Recarrega a fila sempre que o painel é aberto, para mostrar os status
-    // alterados nas outras telas (cotação, compra, recebimento).
+    // Atualiza as solicitações sempre que o painel é aberto.
     useEffect(() => {
         if (estaLogado && noPainel) {
             carregarSolicitacoes();
@@ -88,15 +99,16 @@ function App() {
     }, [estaLogado, noPainel, carregarSolicitacoes]);
 
     function adicionarSolicitacao(solicitacaoCriada) {
-        setSolicitacoes((listaAtual) => [solicitacaoCriada, ...listaAtual]);
+        setSolicitacoes((listaAtual) => [
+            solicitacaoCriada,
+            ...listaAtual,
+        ]);
     }
 
     function trocarSolicitacao(id, nova) {
         setSolicitacoes((listaAtual) =>
             listaAtual.map((solicitacao) =>
-                solicitacao.id === id
-                    ? nova
-                    : solicitacao
+                solicitacao.id === id ? nova : solicitacao
             )
         );
     }
@@ -111,26 +123,27 @@ function App() {
         setPaginaAtual('compras');
     }
 
-    // Navegação pelo menu: começa sem solicitação escolhida.
+    // Navegação pelo menu: limpa a solicitação selecionada.
     function navegar(pagina) {
         setSolicitacaoSelecionada(null);
         setPaginaAtual(pagina);
     }
 
-function navegarAposLogin(usuario) {
-  setUsuarioLogado(usuario);
-  setPaginaAtual(obterPaginaInicial(usuario));
-}
+    function navegarAposLogin(usuario) {
+        setUsuarioLogado(usuario);
+        setPaginaAtual(obterPaginaInicial(usuario));
+    }
 
     async function sair() {
         try {
             await sairDoSistema();
         } catch {
-            // Mesmo sem resposta da API a sessão local é encerrada.
+            // Encerra a sessão local mesmo se a API estiver indisponível.
         }
 
         localStorage.removeItem('usuario');
         localStorage.removeItem('token');
+
         setUsuarioLogado(null);
         setSolicitacoes([]);
         setSolicitacaoSelecionada(null);
@@ -139,12 +152,13 @@ function navegarAposLogin(usuario) {
         setPaginaAtual('login');
     }
 
+    // Impede a renderização de páginas sem permissão.
     const paginaRenderizada =
         estaLogado && !usuarioPodeAcessar(usuarioLogado, paginaAtual)
             ? obterPaginaInicial(usuarioLogado)
             : paginaAtual;
 
-    if (paginaRenderizada === 'login') {
+    if (paginaRenderizada === 'login' || !usuarioLogado) {
         return (
             <LoginCadastro navegarAposLogin={navegarAposLogin} />
         );
@@ -157,7 +171,6 @@ function navegarAposLogin(usuario) {
             onSair={sair}
             paginaAtual={paginaRenderizada}
         >
-
             {modoDemonstracao && (
                 <p className="aviso-demonstracao">
                     Backend desligado: as telas estão usando dados de exemplo.
@@ -190,21 +203,34 @@ function navegarAposLogin(usuario) {
                 <RecebimentoMateriaisPage />
             ) : paginaRenderizada === 'estoque' ? (
                 <EstoquePage />
-            
-) : paginaRenderizada === 'usuarios' ? (
-    <UsuariosPage />
-) : paginaRenderizada === 'grupos' ? (
-    <GruposPage />
-) : (
-    <PainelSolicitacoes
-        usuario={usuarioLogado}
-        solicitacoes={solicitacoes}
-        erro={erroSolicitacoes}
-        abrirPaginaCotacao={abrirPaginaCotacao}
-        abrirPaginaCompra={abrirPaginaCompra}
-    />
-)}
-
+            ) : paginaRenderizada === 'orcamento-comercial' ? (
+                <OrcamentoComercialPage
+                    abrirKanban={() => navegar('kanban')}
+                />
+            ) : paginaRenderizada === 'kanban' ? (
+                <PainelKanbanPage
+                    usuario={usuarioLogado}
+                    abrirFormulario={() => navegar('orcamento-comercial')}
+                />
+            ) : paginaRenderizada === 'clientes' ? (
+                <ClientesPage />
+            ) : paginaRenderizada === 'projetos-os' ? (
+                <ProjetosOsPage />
+            ) : paginaRenderizada === 'prazos-internos' ? (
+                <PrazosInternosPage />
+            ) : paginaRenderizada === 'usuarios' ? (
+                <UsuariosPage />
+            ) : paginaRenderizada === 'grupos' ? (
+                <GruposPage />
+            ) : (
+                <PainelSolicitacoes
+                    usuario={usuarioLogado}
+                    solicitacoes={solicitacoes}
+                    erro={erroSolicitacoes}
+                    abrirPaginaCotacao={abrirPaginaCotacao}
+                    abrirPaginaCompra={abrirPaginaCompra}
+                />
+            )}
         </Layout>
     );
 }

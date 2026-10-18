@@ -1,0 +1,132 @@
+/* Identidade de Fornecedores/Catálogo, restrita aos formulários T5 e T7. */
+.solicitacao-material.formulario-projeto-page {
+    width: 100%; max-width: none; min-height: calc(100vh - 100px);
+    padding: 22px; border-radius: 10px; color: #172b4d;
+    background: linear-gradient(135deg, rgba(31,60,122,.08), rgba(239,125,0,.05)), #f6f8fb;
+}
+
+.formulario-projeto-page .solicitacao-material-titulo {
+    position: relative; min-height: 156px; margin-bottom: 20px; padding: 28px 30px;
+    overflow: hidden; border-radius: 10px;
+    background: radial-gradient(circle at 88% 18%, rgba(102,210,203,.24), transparent 28%),
+        linear-gradient(145deg, #162d62 0%, #1f3c7a 58%, #142957 100%);
+    box-shadow: 0 18px 36px rgba(31,60,122,.18);
+}
+.formulario-projeto-page .solicitacao-material-titulo::before {
+    position: absolute; inset: 0; content: ''; opacity: .18; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,.2) .7px, transparent .7px);
+    background-size: 22px 22px;
+}
+.formulario-projeto-page .solicitacao-material-titulo::after {
+    position: absolute; right: 30px; bottom: 28px; width: 64px; height: 5px;
+    border-radius: 999px; background: #ef7d00; content: '';
+    box-shadow: 0 0 0 6px rgba(239,125,0,.12);
+}
+.formulario-projeto-page .solicitacao-material-titulo > * { position: relative; z-index: 1; }
+.formulario-projeto-page .formulario-page-label {
+    display: flex; align-items: center; gap: 11px; margin-bottom: 12px;
+    color: rgba(255,255,255,.76); font-size: 10px; font-weight: 800;
+    letter-spacing: .18em; text-transform: uppercase;
+}
+.formulario-projeto-page .formulario-page-label::before {
+    width: 28px; height: 2px; background: #ef7d00; content: '';
+}
+.formulario-projeto-page .solicitacao-material-titulo h1 {
+    margin: 0; color: #fff; font-size: clamp(28px, 3vw, 40px); font-weight: 700; line-height: 1.12;
+}
+.formulario-projeto-page .solicitacao-material-titulo p {
+    max-width: 680px; margin-top: 12px; padding-right: 70px;
+    color: rgba(255,255,255,.82); font-size: 13px; line-height: 1.6;
+}
+.formulario-projeto-page .formulario-solicitacao {
+    padding: 24px; border: 1px solid #dce3eb; border-radius: 10px;
+    background: rgba(255,255,255,.96); box-shadow: 0 14px 34px rgba(31,60,122,.1);
+}
+.formulario-projeto-page .formulario-cabecalho {
+    margin: -24px -24px 0; padding: 18px 24px; border-bottom: 1px solid #e4e9ef;
+    border-radius: 10px 10px 0 0; background: linear-gradient(90deg, #fff 0%, #f2f6fb 100%);
+}
+.formulario-projeto-page .formulario-cabecalho h2 {
+    display: flex; align-items: center; gap: 10px; color: #1f3c7a; font-size: 16px; font-weight: 800;
+}
+.formulario-projeto-page .formulario-cabecalho h2::before {
+    width: 6px; height: 24px; flex-shrink: 0; border-radius: 999px; background: #ef7d00; content: '';
+}
+.formulario-projeto-page .formulario-cabecalho p {
+    margin-top: 8px; color: #637287; font-size: 12px; line-height: 1.5;
+}
+.formulario-projeto-page .formulario-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding-top: 24px;
+}
+.formulario-projeto-page .campo-formulario { min-width: 0; gap: 8px; }
+.formulario-projeto-page .campo-formulario label {
+    color: #526174; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+    line-height: 1.5; text-transform: uppercase;
+}
+.formulario-projeto-page .campo-formulario input,
+.formulario-projeto-page .campo-formulario select,
+.formulario-projeto-page .campo-formulario textarea {
+    width: 100%; min-width: 0; min-height: 44px; padding: 11px 12px;
+    border: 1px solid #dce3eb; border-radius: 7px; background: #fff;
+    color: #25364a; font-family: inherit; font-size: 13px; line-height: 1.5;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.formulario-projeto-page .campo-formulario input:focus,
+.formulario-projeto-page .campo-formulario select:focus,
+.formulario-projeto-page .campo-formulario textarea:focus {
+    outline: none; border-color: #1f3c7a;
+    box-shadow: 0 0 0 3px rgba(31,60,122,.11), inset 4px 0 0 #ef7d00;
+}
+.formulario-projeto-page .campo-formulario input[readonly] { background: #f2f6fb; color: #637287; }
+.formulario-projeto-page .campo-formulario textarea { min-height: 110px; resize: vertical; }
+.formulario-projeto-page .campo-formulario input::placeholder,
+.formulario-projeto-page .campo-formulario textarea::placeholder { color: #6c7b8d; }
+.formulario-projeto-page .campo-formulario small,
+.formulario-projeto-page .campo-formulario > span {
+    color: #637287; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere;
+}
+.formulario-projeto-page .formulario-acoes {
+    flex-wrap: wrap; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #e4e9ef;
+}
+.formulario-projeto-page .btn-secundario,
+.formulario-projeto-page .btn-confirmar {
+    min-height: 44px; padding: 11px 18px; border: 1px solid #dce3eb; border-radius: 7px;
+    background: #fff; color: #1f3c7a; font-size: 13px; font-weight: 700; line-height: 1.5;
+    cursor: pointer; transition: background 160ms ease, box-shadow 160ms ease;
+}
+.formulario-projeto-page .btn-secundario:hover:not(:disabled) { border-color: #b9c8df; background: #edf2fa; }
+.formulario-projeto-page .btn-confirmar {
+    border-color: #1f3c7a; background: #1f3c7a; color: #fff; box-shadow: 0 4px 10px rgba(31,60,122,.16);
+}
+.formulario-projeto-page .btn-confirmar:hover:not(:disabled) { background: #162d62; }
+.formulario-projeto-page button:focus-visible { outline: 3px solid #ef7d00; outline-offset: 3px; }
+.formulario-projeto-page button:disabled,
+.formulario-projeto-page fieldset:disabled button { opacity: .55; cursor: not-allowed; box-shadow: none; }
+.formulario-projeto-page .mensagem-formulario {
+    margin-bottom: 16px; padding: 13px 15px; border: 1px solid rgba(239,125,0,.24);
+    border-left: 5px solid #ef7d00; border-radius: 8px; background: #fff8f1;
+    color: #6f3c00; font-size: 13px; font-weight: 600; line-height: 1.6;
+}
+.formulario-projeto-page .formulario-carregando {
+    margin: 16px 0; padding: 12px 16px; border: 1px solid #dce3eb; border-radius: 7px;
+    background: #edf2fa; color: #1f3c7a; font-size: 13px;
+}
+.formulario-projeto-page .link-voltar-painel {
+    min-height: 44px; margin-top: 16px; padding: 10px 0; color: #1f3c7a;
+    font-size: 13px; font-weight: 600; text-underline-offset: 4px;
+}
+@media (max-width: 700px) {
+    .solicitacao-material.formulario-projeto-page { padding: 14px; }
+    .formulario-projeto-page .solicitacao-material-titulo { padding: 22px; }
+    .formulario-projeto-page .solicitacao-material-titulo::after { display: none; }
+    .formulario-projeto-page .solicitacao-material-titulo p { padding-right: 0; }
+    .formulario-projeto-page .formulario-solicitacao { padding: 18px; }
+    .formulario-projeto-page .formulario-cabecalho { margin: -18px -18px 0; padding: 16px 18px; }
+    .formulario-projeto-page .formulario-grid { grid-template-columns: 1fr; }
+    .formulario-projeto-page .formulario-acoes { flex-direction: column; }
+    .formulario-projeto-page .formulario-acoes button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .formulario-projeto-page input, .formulario-projeto-page select,
+    .formulario-projeto-page textarea, .formulario-projeto-page button { transition: none; }
+}

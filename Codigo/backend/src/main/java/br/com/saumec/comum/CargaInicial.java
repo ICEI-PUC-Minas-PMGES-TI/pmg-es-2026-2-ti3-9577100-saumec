@@ -6,6 +6,7 @@ import br.com.saumec.usuario.Usuario;
 import br.com.saumec.usuario.UsuarioRepository;
 import br.com.saumec.usuario.UsuarioService;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,7 +19,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Em producao o data.sql nao roda. Na primeira vez que o sistema sobe com o
- * banco vazio, esta classe cria os quatro grupos e o primeiro Administrador
+ * banco vazio, esta classe cria os grupos iniciais e o primeiro Administrador
  * (e-mail e senha vem das variaveis SAUMEC_ADMIN_EMAIL e SAUMEC_ADMIN_SENHA).
  * Nas vezes seguintes nao faz nada.
  */
@@ -29,7 +30,7 @@ public class CargaInicial implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(CargaInicial.class);
 
     private static final List<String> GRUPOS =
-            List.of("Funcionário", "Comprador", "Administrador", "Almoxarifado");
+            List.of("Funcionário", "Comprador", "Administrador", "Almoxarifado", "Comercial", "Projetista", "Gestor");
 
     private final GrupoRepository grupoRepository;
     private final UsuarioRepository usuarioRepository;
@@ -53,13 +54,19 @@ public class CargaInicial implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments argumentos) {
-        if (grupoRepository.count() == 0) {
-            for (String nome : GRUPOS) {
-                Grupo grupo = new Grupo();
-                grupo.setNome(nome);
-                grupoRepository.save(grupo);
+        List<String> gruposCriados = new ArrayList<>();
+        for (String nome : GRUPOS) {
+            if (grupoRepository.existsByNomeIgnoreCase(nome)) {
+                continue;
             }
-            log.info("Grupos iniciais criados: {}", GRUPOS);
+
+            Grupo grupo = new Grupo();
+            grupo.setNome(nome);
+            grupoRepository.save(grupo);
+            gruposCriados.add(nome);
+        }
+        if (!gruposCriados.isEmpty()) {
+            log.info("Grupos iniciais criados: {}", gruposCriados);
         }
 
         if (usuarioRepository.count() > 0) {

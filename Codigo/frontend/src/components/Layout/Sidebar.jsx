@@ -4,18 +4,18 @@ import { obterItensMenu } from '../../auth/permissoes';
 function Sidebar({ usuario, onNavegar, onSair, paginaAtual }) {
     return (
         <aside className="sidebar">
-
-            <div className="menu-titulo">
-                MENU
+            <div className="sidebar-heading">
+                <span className="menu-titulo">NAVEGAÇÃO</span>
+                <span className="sidebar-caption">Área de trabalho</span>
             </div>
 
-            <nav>
-
+            <nav aria-label="Navegação principal">
                 {obterItensMenu(usuario).map((item) => (
                     <button
                         key={item.pagina}
                         type="button"
-                        className={paginaAtual === item.pagina ? 'active' : ''}
+                        className={`sidebar-link${paginaAtual === item.pagina ? ' active' : ''}`}
+                        aria-current={paginaAtual === item.pagina ? 'page' : undefined}
                         onClick={() => onNavegar(item.pagina)}
                     >
                         {item.texto}
@@ -23,14 +23,13 @@ function Sidebar({ usuario, onNavegar, onSair, paginaAtual }) {
                 ))}
 
                 <button
+                    className="sidebar-link sidebar-logout"
                     type="button"
                     onClick={onSair}
                 >
                     Sair
                 </button>
-
             </nav>
-
         </aside>
     );
 }

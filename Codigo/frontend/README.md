@@ -330,7 +330,9 @@ Solicitações
 
 Nova solicitação
 
-Orçamentos
+Novo orçamento
+
+Painel Kanban
 
 Estoque
 
@@ -585,7 +587,8 @@ A aplicação poderá futuramente possuir páginas como:
 Dashboard
 Solicitações
 Nova solicitação
-Orçamentos
+Novo orçamento
+Painel Kanban
 Estoque
 Projetos
 Usuários
@@ -1324,7 +1327,8 @@ Possíveis áreas futuras:
 Dashboard
 Solicitações
 Nova solicitação
-Orçamentos
+Novo orçamento
+Painel Kanban
 Estoque
 Projetos
 Usuários
