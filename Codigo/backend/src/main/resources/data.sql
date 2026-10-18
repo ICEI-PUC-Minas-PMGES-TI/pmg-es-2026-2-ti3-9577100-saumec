@@ -193,3 +193,16 @@ UPDATE projeto_os SET tipo = 'PROJETO', cliente_nome = 'Cliente de demonstraçã
     descricao = 'Reforma das instalações do Galpão A' WHERE id = 1;
 UPDATE projeto_os SET tipo = 'OS', projeto_pai_id = 1,
     cliente_nome = 'Cliente de demonstração' WHERE id IN (2, 3);
+
+-- T1: clientes de exemplo; o projeto PROJ-001 (e suas OS) passa a apontar para o cliente 1.
+INSERT INTO cliente (id, nome, cpf_cnpj, contato, telefone, email, cidade, ativo, observacao) VALUES
+    (1, 'Cervejaria Serra Azul Ltda', '45.123.987/0001-55', 'Paulo Mendes', '(31) 3555-1200',
+        'compras@serraazul.example', 'Belo Horizonte', TRUE, 'Linha de envase de garrafas de vidro.'),
+    (2, 'Bebidas Vale Verde S.A.', '67.890.123/0001-44', 'Renata Alves', '(31) 3444-8800',
+        'engenharia@valeverde.example', 'Contagem', TRUE, NULL),
+    (3, 'Marcos Pereira', '123.456.789-09', NULL, '(31) 99876-5432',
+        'marcos.pereira@example.com', 'Sete Lagoas', TRUE, 'Cervejaria artesanal em implantação.');
+ALTER TABLE cliente ALTER COLUMN id RESTART WITH 4;
+
+UPDATE projeto_os SET cliente_id = 1, cliente_nome = 'Cervejaria Serra Azul Ltda',
+    cliente_documento = '45.123.987/0001-55' WHERE id IN (1, 2, 3);

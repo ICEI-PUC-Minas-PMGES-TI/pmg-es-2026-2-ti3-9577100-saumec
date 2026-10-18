@@ -9,21 +9,6 @@ import {
 
 import '../styles/orcamentoComercial.css';
 
-const clientesDemonstracao = [
-    {
-        id: 999001,
-        nome: 'Construtora Horizonte (demonstração)',
-        cnpjCpf: '12.345.678/0001-90',
-        contato: 'contato@horizonte.example'
-    },
-    {
-        id: 999002,
-        nome: 'Indústria Vale Verde (demonstração)',
-        cnpjCpf: '98.765.432/0001-10',
-        contato: '(31) 3333-4444'
-    }
-];
-
 const materialVazio = { materialCatalogoId: '', quantidade: '1' };
 
 const formularioInicial = {
@@ -34,41 +19,23 @@ const formularioInicial = {
     precoEstimado: ''
 };
 
-function documentoDoCliente(cliente) {
-    return cliente.cnpjCpf || cliente.cpfCnpj || cliente.documento
-        || cliente.cnpj || cliente.cpf || '';
-}
-
-function contatoDoCliente(cliente) {
-    return cliente.contato || cliente.telefone || cliente.email || '';
-}
-
 function OrcamentoComercialPage({ abrirKanban }) {
     const [clientes, setClientes] = useState([]);
     const [materiaisCatalogo, setMateriaisCatalogo] = useState([]);
     const [formulario, setFormulario] = useState(formularioInicial);
     const [erro, setErro] = useState('');
-    const [clientesDemonstrativos, setClientesDemonstrativos] = useState(false);
     const [carregando, setCarregando] = useState(true);
     const [salvando, setSalvando] = useState(false);
 
     useEffect(() => {
         async function carregarDados() {
             try {
-                const listaMateriais = await buscarMateriaisCatalogo();
+                const [listaMateriais, listaClientes] = await Promise.all([
+                    buscarMateriaisCatalogo(),
+                    buscarClientes()
+                ]);
                 setMateriaisCatalogo(listaMateriais.filter((material) => material.ativo));
-
-                try {
-                    const listaClientes = await buscarClientes();
-                    setClientes(listaClientes);
-                } catch (falhaClientes) {
-                    if (falhaClientes.response?.status !== 404) {
-                        throw falhaClientes;
-                    }
-
-                    setClientes(clientesDemonstracao);
-                    setClientesDemonstrativos(true);
-                }
+                setClientes(listaClientes.filter((cliente) => cliente.ativo));
             } catch (falha) {
                 setErro(mensagemDeErro(falha, 'Não foi possível carregar os dados do orçamento.'));
             } finally {
@@ -134,11 +101,9 @@ function OrcamentoComercialPage({ abrirKanban }) {
 
         setSalvando(true);
         try {
+            // Nome, documento e contato do cliente vêm do cadastro, na API.
             await cadastrarOrcamentoComercial({
                 clienteId: Number(cliente.id),
-                clienteNome: cliente.nome,
-                clienteDocumento: documentoDoCliente(cliente),
-                clienteContato: contatoDoCliente(cliente),
                 levantamentoTecnico: formulario.levantamentoTecnico,
                 materiaisPrevistos: formulario.materiaisPrevistos.map((item) => ({
                     materialCatalogoId: Number(item.materialCatalogoId),
@@ -175,11 +140,10 @@ function OrcamentoComercialPage({ abrirKanban }) {
             </header>
 
             {erro && <p className="orcamento-mensagem erro" role="alert">{erro}</p>}
-            {clientesDemonstrativos && (
+            {!carregando && !erro && clientes.length === 0 && (
                 <p className="orcamento-aviso" role="status">
-                    O módulo de Clientes (T1) ainda não está disponível. Selecione um cliente
-                    demonstrativo; ele será substituído pela lista cadastrada quando a API T1
-                    estiver integrada.
+                    Nenhum cliente ativo cadastrado. Cadastre o cliente na tela Clientes antes de
+                    registrar o orçamento.
                 </p>
             )}
 
@@ -198,8 +162,7 @@ function OrcamentoComercialPage({ abrirKanban }) {
                             <option value="">Selecione um cliente</option>
                             {clientes.map((cliente) => (
                                 <option key={cliente.id} value={cliente.id}>
-                                    {cliente.nome}{documentoDoCliente(cliente)
-                                        ? ` — ${documentoDoCliente(cliente)}` : ''}
+                                    {cliente.nome} — {cliente.cpfCnpj}
                                 </option>
                             ))}
                         </select>

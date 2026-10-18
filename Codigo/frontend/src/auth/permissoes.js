@@ -21,6 +21,7 @@ const paginasPorPerfil = {
     Comercial: [
         'orcamento-comercial',
         'kanban-orcamentos',
+        'clientes',
         'painel',
         'catalogo-materiais',
     ],
@@ -41,6 +42,7 @@ const paginasPorPerfil = {
         'prazos-internos',
         'orcamento-comercial',
         'kanban-orcamentos',
+        'clientes',
     ],
 };
 
@@ -99,6 +101,10 @@ export const itensMenu = [
     {
         pagina: 'cotacao',
         texto: 'Cotações de compra',
+    },
+    {
+        pagina: 'clientes',
+        texto: 'Clientes',
     },
     {
         pagina: 'orcamento-comercial',

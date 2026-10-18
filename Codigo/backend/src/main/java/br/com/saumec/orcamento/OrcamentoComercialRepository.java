@@ -8,4 +8,6 @@ public interface OrcamentoComercialRepository extends JpaRepository<OrcamentoCom
 
     @EntityGraph(attributePaths = {"materiaisPrevistos", "materiaisPrevistos.materialCatalogo"})
     List<OrcamentoComercial> findAllByOrderByCriadoEmDesc();
+
+    boolean existsByClienteId(Long clienteId);
 }

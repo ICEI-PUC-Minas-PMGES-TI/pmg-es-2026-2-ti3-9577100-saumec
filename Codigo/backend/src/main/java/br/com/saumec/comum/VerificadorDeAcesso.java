@@ -37,6 +37,8 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
     private static final String COMPRADOR = "Comprador";
     private static final String ALMOXARIFADO = "Almoxarifado";
     private static final String COMERCIAL = "Comercial";
+    private static final String PROJETISTA = "Projetista";
+    private static final String GESTOR = "Gestor";
 
     // /api/solicitacoes/{id}/cotacoes... e /api/solicitacoes/{id}/status
     private static final Pattern ROTA_DE_COMPRAS_NA_SOLICITACAO =
@@ -87,7 +89,7 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
 
         if (caminho.startsWith("/api/projetos-os")
                 && (caminho.endsWith("/prazos") || !metodo.equals("GET"))
-                && !Set.of("Projetista", "Gestor").contains(grupo)) {
+                && !Set.of(PROJETISTA, GESTOR).contains(grupo)) {
             negar("Apenas Projetista, Gestor e Administrador podem gerenciar prazos e projetos.");
         }
 
@@ -98,6 +100,14 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
         if (caminho.startsWith("/api/orcamentos")
                 && !grupo.equals(COMERCIAL)) {
             negar("Apenas o Comercial pode registrar e consultar orçamentos.");
+        }
+
+        // Clientes: o Comercial cadastra; projetos e Kanban também consultam a lista.
+        if (caminho.startsWith("/api/clientes")) {
+            boolean podeConsultar = Set.of(COMERCIAL, PROJETISTA, GESTOR).contains(grupo);
+            if (!podeConsultar || (!metodo.equals("GET") && !grupo.equals(COMERCIAL))) {
+                negar("Apenas o Comercial e o Administrador podem cadastrar e alterar clientes.");
+            }
         }
 
         if ((caminho.startsWith("/api/compras")

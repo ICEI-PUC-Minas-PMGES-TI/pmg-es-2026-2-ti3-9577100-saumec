@@ -120,15 +120,31 @@ export async function excluirFornecedor(id) {
     await api.delete(`/fornecedores/${id}`);
 }
 
+// ---------- Clientes ----------
+
+export async function buscarClientes() {
+    const response = await api.get('/clientes');
+    return response.data;
+}
+
+export async function cadastrarCliente(dados) {
+    const response = await api.post('/clientes', dados);
+    return response.data;
+}
+
+export async function atualizarCliente(id, dados) {
+    const response = await api.put(`/clientes/${id}`, dados);
+    return response.data;
+}
+
+export async function excluirCliente(id) {
+    await api.delete(`/clientes/${id}`);
+}
+
 // ---------- Catálogo de materiais ----------
 
 export async function buscarMateriaisCatalogo() {
     const response = await api.get('/materiais');
-    return response.data;
-}
-
-export async function buscarClientes() {
-    const response = await api.get('/clientes');
     return response.data;
 }
 
