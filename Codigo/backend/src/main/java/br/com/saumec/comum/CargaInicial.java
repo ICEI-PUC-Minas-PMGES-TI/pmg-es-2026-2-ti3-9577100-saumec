@@ -30,7 +30,7 @@ public class CargaInicial implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(CargaInicial.class);
 
     private static final List<String> GRUPOS =
-            List.of("Funcionário", "Comprador", "Administrador", "Almoxarifado", "Comercial");
+            List.of("Funcionário", "Comprador", "Administrador", "Almoxarifado", "Comercial", "Projetista", "Gestor");
 
     private final GrupoRepository grupoRepository;
     private final UsuarioRepository usuarioRepository;

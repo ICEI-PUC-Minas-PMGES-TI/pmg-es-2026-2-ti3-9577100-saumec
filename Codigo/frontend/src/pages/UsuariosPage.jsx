@@ -155,7 +155,8 @@ function UsuariosPage() {
 
         link.click();
 
-        URL.revokeObjectURL(link.href);
+        // Revogar na hora cancela o download em alguns navegadores (Firefox).
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
 
     return (

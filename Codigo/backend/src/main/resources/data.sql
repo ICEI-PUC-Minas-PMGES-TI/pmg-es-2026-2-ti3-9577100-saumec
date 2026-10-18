@@ -4,7 +4,9 @@ INSERT INTO grupo (id, nome) VALUES
 (2, 'Comprador'),
 (3, 'Administrador'),
 (4, 'Almoxarifado'),
-(5, 'Comercial');
+(5, 'Comercial'),
+(6, 'Projetista'),
+(7, 'Gestor');
 
 -- O valor abaixo corresponde à hash BCrypt da senha "123123"
 INSERT INTO usuario (nome, email, senha, ativo, grupo_id)
@@ -13,7 +15,9 @@ VALUES
 ('João Silva', 'joao@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 1),
 ('Maria Souza', 'maria@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 2),
 ('Carlos Lima', 'carlos@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 4),
-('Ana Costa', 'ana@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 5);
+('Ana Costa', 'ana@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 5),
+('Pedro Rocha', 'pedro@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 6),
+('Lúcia Martins', 'lucia@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 7);
 
 
 
@@ -105,7 +109,7 @@ VALUES
 
 ALTER TABLE solicitacao ALTER COLUMN id RESTART WITH 27;
 
-ALTER TABLE grupo ALTER COLUMN id RESTART WITH 6;
+ALTER TABLE grupo ALTER COLUMN id RESTART WITH 8;
 
 ALTER TABLE fornecedor ALTER COLUMN id RESTART WITH 4;
 
@@ -206,3 +210,15 @@ ALTER TABLE cliente ALTER COLUMN id RESTART WITH 4;
 
 UPDATE projeto_os SET cliente_id = 1, cliente_nome = 'Cervejaria Serra Azul Ltda',
     cliente_documento = '45.123.987/0001-55' WHERE id IN (1, 2, 3);
+
+-- As solicitações de exemplo foram criadas antes do prazo desejado e do Projeto/OS (T7);
+-- sem isso o painel mostrava "—" em "Necessária para" em todas elas.
+UPDATE solicitacao SET data_necessidade = '2026-09-10', projeto_os_id = 2, setor_projeto = 'OS-002 — Manutenção Predial' WHERE id = 17;
+UPDATE solicitacao SET data_necessidade = '2026-09-12', projeto_os_id = 3, setor_projeto = 'OS-003 — Subestação' WHERE id = 18;
+UPDATE solicitacao SET data_necessidade = '2026-10-03', projeto_os_id = 1, setor_projeto = 'PROJ-001 — Reforma Galpão A' WHERE id IN (19, 23, 24);
+UPDATE solicitacao SET data_necessidade = '2026-09-20' WHERE id = 20;
+UPDATE solicitacao SET data_necessidade = '2026-09-25' WHERE id = 21;
+UPDATE solicitacao SET data_necessidade = '2026-09-30' WHERE id = 22;
+
+-- A compra de exemplo não tinha fornecedor (o recebimento mostrava "-").
+UPDATE compra SET fornecedor_id = 2 WHERE id = 1;
