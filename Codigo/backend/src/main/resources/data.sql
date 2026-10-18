@@ -67,7 +67,8 @@ VALUES
 ('Maria Souza', 'maria@empresa.com',
  '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 2),
 ('Carlos Lima', 'carlos@empresa.com',
- '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 4);
+ '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 4),
+ ('Ana Costa', 'ana@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 5);
 
 -- ============================================================
 -- 7. SOLICITAÇÕES DE EXEMPLO

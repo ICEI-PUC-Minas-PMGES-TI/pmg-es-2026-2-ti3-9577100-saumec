@@ -1,30 +1,39 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import '../../styles/modalEditarUsuario.css';
 
-const telasDisponiveis = [
-    { pagina: 'painel', texto: 'Solicitações' },
-    { pagina: 'solicitacao-material', texto: 'Nova solicitação' },
-    { pagina: 'catalogo-materiais', texto: 'Catálogo de materiais' },
-    { pagina: 'cotacao', texto: 'Orçamentos' },
-    { pagina: 'compras', texto: 'Compras' },
-    { pagina: 'fornecedores', texto: 'Fornecedores' },
-    { pagina: 'estoque', texto: 'Estoque' },
-    { pagina: 'recebimento-materiais', texto: 'Recebimento' },
-    { pagina: 'usuarios', texto: 'Usuários' },
-    { pagina: 'grupos', texto: 'Grupos' },
-];
+import {
+    paginasDisponiveis,
+    obterPaginasPadrao,
+} from '../../auth/permissoes';
 
 function ModalGrupo({ grupo, fecharModal, salvarGrupo }) {
     const editando = Boolean(grupo);
 
-    const [nome, setNome] = useState(grupo?.nome || '');
-    const [ativo, setAtivo] = useState(grupo?.ativo ?? true);
-    const [paginasPermitidas, setPaginasPermitidas] = useState(
-        grupo?.paginasPermitidas || []
-    );
+    const [nome, setNome] = useState('');
+    const [ativo, setAtivo] = useState(true);
+    const [paginasPermitidas, setPaginasPermitidas] = useState([]);
     const [erro, setErro] = useState('');
     const [salvando, setSalvando] = useState(false);
+
+    useEffect(() => {
+        setNome(grupo?.nome || '');
+        setAtivo(grupo?.ativo ?? true);
+
+        const paginasSalvas = Array.isArray(grupo?.paginasPermitidas)
+            ? grupo.paginasPermitidas
+            : [];
+
+        const paginasPadrao = grupo
+            ? obterPaginasPadrao(grupo.nome)
+            : [];
+
+        setPaginasPermitidas(
+            [...new Set([...paginasPadrao, ...paginasSalvas])]
+        );
+
+        setErro('');
+    }, [grupo]);
 
     function alternarPagina(pagina) {
         setPaginasPermitidas((anteriores) =>
@@ -140,7 +149,7 @@ function ModalGrupo({ grupo, fecharModal, salvarGrupo }) {
                         </p>
 
                         <div className="lista-permissoes">
-                            {telasDisponiveis.map((tela) => (
+                            {paginasDisponiveis.map((tela) => (
                                 <label
                                     key={tela.pagina}
                                     className="permissao-item"
@@ -153,6 +162,7 @@ function ModalGrupo({ grupo, fecharModal, salvarGrupo }) {
                                         onChange={() =>
                                             alternarPagina(tela.pagina)
                                         }
+                                        disabled={salvando}
                                     />
 
                                     <span>{tela.texto}</span>

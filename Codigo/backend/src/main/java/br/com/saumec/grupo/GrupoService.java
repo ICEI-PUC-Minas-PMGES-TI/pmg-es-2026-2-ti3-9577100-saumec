@@ -1,17 +1,95 @@
 
 package br.com.saumec.grupo;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class GrupoService {
 
     private final GrupoRepository repository;
 
+    private static final Map<String, Set<String>> PERMISSOES_PADRAO =
+        Map.of(
+            "Funcionário", Set.of(
+                "painel",
+                "solicitacao-material",
+                "catalogo-materiais"
+            ),
+            "Comprador", Set.of(
+                "painel",
+                "catalogo-materiais",
+                "cotacao",
+                "compras",
+                "fornecedores",
+                "estoque"
+            ),
+            "Almoxarifado", Set.of(
+                "painel",
+                "catalogo-materiais",
+                "estoque",
+                "recebimento-materiais"
+            ),
+            "Comercial", Set.of(
+                "orcamento-comercial",
+                "kanban",
+                "clientes",
+                "painel",
+                "catalogo-materiais"
+            ),
+            "Projetista", Set.of(
+                "projetos-os",
+                "prazos-internos",
+                "kanban",
+                "painel",
+                "solicitacao-material",
+                "catalogo-materiais"
+            ),
+            "Gestor", Set.of(
+                "projetos-os",
+                "prazos-internos",
+                "kanban",
+                "painel",
+                "catalogo-materiais"
+            ),
+            "Administrador", Set.of(
+                "painel",
+                "solicitacao-material",
+                "catalogo-materiais",
+                "cotacao",
+                "compras",
+                "fornecedores",
+                "estoque",
+                "recebimento-materiais",
+                "usuarios",
+                "grupos",
+                "projetos-os",
+                "prazos-internos",
+                "orcamento-comercial",
+                "kanban",
+                "clientes"
+            )
+        );
+
     public GrupoService(GrupoRepository repository) {
         this.repository = repository;
+    }
+
+    private Set<String> obterPermissoesPadrao(String nome) {
+        return PERMISSOES_PADRAO.entrySet()
+            .stream()
+            .filter(entry ->
+                entry.getKey().equalsIgnoreCase(nome.trim())
+            )
+            .map(Map.Entry::getValue)
+            .findFirst()
+            .map(LinkedHashSet::new)
+            .orElseGet(LinkedHashSet::new);
     }
 
     public Grupo criar(Grupo grupo) {
@@ -34,6 +112,13 @@ public class GrupoService {
         grupo.setId(null);
         grupo.setNome(nome);
 
+        if (grupo.getPaginasPermitidas() == null
+                || grupo.getPaginasPermitidas().isEmpty()) {
+            grupo.setPaginasPermitidas(
+                obterPermissoesPadrao(nome)
+            );
+        }
+
         return repository.save(grupo);
     }
 
@@ -41,8 +126,9 @@ public class GrupoService {
         return repository.findAll();
     }
 
+    @Transactional
     public Grupo atualizar(Long id, Grupo grupo) {
-        Grupo grupoExistente = repository.findById(id)
+        Grupo existente = repository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException(
                 "Grupo não encontrado."
             ));
@@ -63,15 +149,15 @@ public class GrupoService {
             );
         }
 
-        grupoExistente.setNome(nome);
+        existente.setNome(nome);
+        existente.setAtivo(grupo.getAtivo());
 
-        // Atualiza as permissões quando elas forem enviadas.
         if (grupo.getPaginasPermitidas() != null) {
-            grupoExistente.setPaginasPermitidas(
+            existente.setPaginasPermitidas(
                 grupo.getPaginasPermitidas()
             );
         }
 
-        return repository.save(grupoExistente);
+        return repository.save(existente);
     }
 }

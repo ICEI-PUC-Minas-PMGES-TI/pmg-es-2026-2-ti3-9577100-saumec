@@ -134,3 +134,26 @@ export const itensMenu = [
     { pagina: 'usuarios', texto: 'Usuários' },
     { pagina: 'grupos', texto: 'Grupos' },
 ];
+
+
+export const paginasDisponiveis = [
+    { pagina: 'painel', texto: 'Solicitações' },
+    { pagina: 'solicitacao-material', texto: 'Nova solicitação' },
+    { pagina: 'catalogo-materiais', texto: 'Catálogo de materiais' },
+    { pagina: 'cotacao', texto: 'Cotações de compra' },
+    { pagina: 'compras', texto: 'Compras' },
+    { pagina: 'fornecedores', texto: 'Fornecedores' },
+    { pagina: 'estoque', texto: 'Estoque' },
+    { pagina: 'recebimento-materiais', texto: 'Recebimento de materiais' },
+    { pagina: 'usuarios', texto: 'Usuários' },
+    { pagina: 'grupos', texto: 'Grupos' },
+    { pagina: 'projetos-os', texto: 'Projetos e OS' },
+    { pagina: 'prazos-internos', texto: 'Prazos internos' },
+    { pagina: 'orcamento-comercial', texto: 'Orçamento comercial' },
+    { pagina: 'kanban', texto: 'Painel Kanban' },
+    { pagina: 'clientes', texto: 'Clientes' },
+];
+
+export function obterPaginasPadrao(perfil) {
+    return paginasPorPerfil[perfil] || [];
+}
