@@ -1,11 +1,11 @@
 
-function Modal({ titulo, subtitulo, fecharModal, children }) {
+function Modal({ titulo, subtitulo, fecharModal, children, className = '' }) {
     return (
         <div className="modal-fundo" onClick={fecharModal}>
 
             { }
             <div
-                className="modal-caixa"
+                className={`modal-caixa ${className}`.trim()}
                 onClick={(event) => event.stopPropagation()}
             >
 

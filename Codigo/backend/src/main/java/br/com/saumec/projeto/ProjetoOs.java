@@ -1,10 +1,13 @@
 package br.com.saumec.projeto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
 /** Projeto do cliente ou ordem de serviço, compartilhado por T3, T5 e T7. */
 @Entity
+// Referências preguiçosas (orçamento, solicitação) chegam como proxy do Hibernate.
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class ProjetoOs {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -18,6 +21,8 @@ public class ProjetoOs {
     @ManyToOne
     @JoinColumn(name = "projeto_pai_id")
     private ProjetoOs projetoPai;
+    // Cliente cadastrado (T1). Projetos antigos podem ter só o nome digitado.
+    private Long clienteId;
     @Column(length = 150)
     private String clienteNome;
     @Column(length = 30)
@@ -31,6 +36,8 @@ public class ProjetoOs {
     public void setTipo(TipoProjetoOs tipo) { this.tipo = tipo; }
     public ProjetoOs getProjetoPai() { return projetoPai; }
     public void setProjetoPai(ProjetoOs projetoPai) { this.projetoPai = projetoPai; }
+    public Long getClienteId() { return clienteId; }
+    public void setClienteId(Long clienteId) { this.clienteId = clienteId; }
     public String getClienteNome() { return clienteNome; }
     public void setClienteNome(String clienteNome) { this.clienteNome = clienteNome; }
     public String getClienteDocumento() { return clienteDocumento; }

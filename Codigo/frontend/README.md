@@ -332,7 +332,7 @@ Nova solicitação
 
 Novo orçamento
 
-Kanban de orçamentos
+Painel Kanban
 
 Estoque
 
@@ -588,7 +588,7 @@ Dashboard
 Solicitações
 Nova solicitação
 Novo orçamento
-Kanban de orçamentos
+Painel Kanban
 Estoque
 Projetos
 Usuários
@@ -1328,7 +1328,7 @@ Dashboard
 Solicitações
 Nova solicitação
 Novo orçamento
-Kanban de orçamentos
+Painel Kanban
 Estoque
 Projetos
 Usuários

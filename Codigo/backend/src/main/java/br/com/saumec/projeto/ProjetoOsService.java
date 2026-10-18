@@ -1,5 +1,7 @@
 package br.com.saumec.projeto;
 
+import br.com.saumec.cliente.Cliente;
+import br.com.saumec.cliente.ClienteRepository;
 import java.util.List;
 import java.util.Locale;
 import java.util.NoSuchElementException;
@@ -11,7 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ProjetoOsService {
     private final ProjetoOsRepository repository;
-    public ProjetoOsService(ProjetoOsRepository repository) { this.repository = repository; }
+    private final ClienteRepository clientes;
+    public ProjetoOsService(ProjetoOsRepository repository, ClienteRepository clientes) {
+        this.repository = repository;
+        this.clientes = clientes;
+    }
     public List<ProjetoOs> listar() { return repository.findAll(Sort.by("codigo")); }
     public ProjetoOs buscar(Long id) {
         return repository.findById(id).orElseThrow(() -> new NoSuchElementException("Projeto/OS não encontrado."));
@@ -36,6 +42,7 @@ public class ProjetoOsService {
         if (dados.dataInicio() != null && dados.prazoEntrega() != null && dados.prazoEntrega().isBefore(dados.dataInicio()))
             throw new IllegalArgumentException("O prazo de entrega não pode ser anterior à data de início.");
         ProjetoOs pai = null;
+        Long clienteId;
         String clienteNome;
         String clienteDocumento;
         if (tipo == TipoProjetoOs.OS) {
@@ -48,12 +55,22 @@ public class ProjetoOsService {
             if (entidade.getId() != null && (entidade.getProjetoPai() == null
                     || !pai.getId().equals(entidade.getProjetoPai().getId())))
                 throw new IllegalArgumentException("O projeto da OS não pode ser trocado após o cadastro.");
+            clienteId = pai.getClienteId();
             clienteNome = pai.getClienteNome();
             clienteDocumento = pai.getClienteDocumento();
         } else {
             if (dados.projetoPaiId() != null) throw new IllegalArgumentException("Um projeto não pode ter projeto pai.");
-            clienteNome = obrigatorio(dados.clienteNome(), "cliente", 150);
-            clienteDocumento = opcional(dados.clienteDocumento(), "documento do cliente", 30);
+            if (dados.clienteId() != null) {
+                // Cliente do cadastro (T1): nome e documento vêm dele, não do que foi digitado.
+                Cliente cliente = buscarCliente(dados.clienteId(), entidade.getClienteId());
+                clienteId = cliente.getId();
+                clienteNome = cliente.getNome();
+                clienteDocumento = cliente.getCpfCnpj();
+            } else {
+                clienteId = null;
+                clienteNome = obrigatorio(dados.clienteNome(), "cliente", 150);
+                clienteDocumento = opcional(dados.clienteDocumento(), "documento do cliente", 30);
+            }
             if (!ativo && entidade.getId() != null && repository.existsByProjetoPaiIdAndAtivoTrue(entidade.getId()))
                 throw new IllegalStateException("Inative as ordens de serviço vinculadas antes de inativar o projeto.");
         }
@@ -61,6 +78,7 @@ public class ProjetoOsService {
         entidade.setNome(nome);
         entidade.setTipo(tipo);
         entidade.setProjetoPai(pai);
+        entidade.setClienteId(clienteId);
         entidade.setClienteNome(clienteNome);
         entidade.setClienteDocumento(clienteDocumento);
         entidade.setDescricao(descricao);
@@ -71,11 +89,20 @@ public class ProjetoOsService {
         if (tipo == TipoProjetoOs.PROJETO) {
             // Mantém os dados do cliente consistentes nas OS, inclusive nas já inativas.
             for (ProjetoOs os : repository.findByProjetoPaiId(salvo.getId())) {
+                os.setClienteId(clienteId);
                 os.setClienteNome(clienteNome);
                 os.setClienteDocumento(clienteDocumento);
             }
         }
         return salvo;
+    }
+    // Cliente inativo só é aceito se já era o cliente do projeto (edição de cadastro antigo).
+    private Cliente buscarCliente(Long id, Long clienteAtual) {
+        Cliente cliente = clientes.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Cliente não encontrado. Selecione um cliente cadastrado."));
+        if (!cliente.isAtivo() && !id.equals(clienteAtual))
+            throw new IllegalArgumentException("O cliente " + cliente.getNome() + " está inativo.");
+        return cliente;
     }
     private String obrigatorio(String valor, String campo, int limite) {
         String normalizado = opcional(valor, campo, limite);

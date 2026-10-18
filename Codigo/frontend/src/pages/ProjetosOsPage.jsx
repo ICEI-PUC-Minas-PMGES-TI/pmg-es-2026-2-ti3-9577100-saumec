@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { buscarProjetosOs, cadastrarProjetoOs, atualizarProjetoOs, mensagemDeErro } from '../services/solicitacoesApi';
+import { buscarClientes, buscarProjetosOs, cadastrarProjetoOs, atualizarProjetoOs, mensagemDeErro } from '../services/solicitacoesApi';
 import { formatarData } from '../utils/formatacao';
 import '../styles/solicitacaoMaterial.css';
 import '../styles/formulariosProjeto.css';
 import '../styles/projetosOs.css';
 
-const vazio = { codigo: '', nome: '', tipo: 'PROJETO', projetoPaiId: '', clienteNome: '',
+const vazio = { codigo: '', nome: '', tipo: 'PROJETO', projetoPaiId: '', clienteId: '', clienteNome: '',
     clienteDocumento: '', descricao: '', dataInicio: '', prazoEntrega: '', ativo: true };
 
 export default function ProjetosOsPage() {
     const [registros, setRegistros] = useState([]);
+    const [clientes, setClientes] = useState([]);
     const [dados, setDados] = useState(vazio);
     const [editandoId, setEditandoId] = useState(null);
     const [busca, setBusca] = useState('');
@@ -31,11 +32,15 @@ export default function ProjetosOsPage() {
         buscarProjetosOs().then(lista => { if (ativo) setRegistros(lista); })
             .catch(erro => { if (ativo) setMensagem(mensagemDeErro(erro, 'Não foi possível carregar os projetos e OS.')); })
             .finally(() => { if (ativo) setCarregando(false); });
+        // O cliente do projeto vem do cadastro de clientes (T1).
+        buscarClientes().then(lista => { if (ativo) setClientes(lista); })
+            .catch(erro => { if (ativo) setMensagem(mensagemDeErro(erro, 'Não foi possível carregar os clientes.')); });
         return () => { ativo = false; };
     }, []);
 
     const projetos = registros.filter(p => p.tipo === 'PROJETO' || !p.tipo);
     const projetoPai = projetos.find(p => String(p.id) === String(dados.projetoPaiId));
+    const clienteEscolhido = clientes.find(c => String(c.id) === String(dados.clienteId));
     const filtrados = registros.filter(p => {
         const texto = [p.codigo, p.nome, p.clienteNome, p.projetoPai?.codigo, p.projetoPai?.nome].join(' ').toLocaleLowerCase('pt-BR');
         return texto.includes(busca.trim().toLocaleLowerCase('pt-BR'))
@@ -51,7 +56,7 @@ export default function ProjetosOsPage() {
     function limpar() { setDados({ ...vazio }); setEditandoId(null); }
     function editar(p) {
         setDados({ codigo: p.codigo, nome: p.nome, tipo: p.tipo || 'PROJETO', projetoPaiId: p.projetoPai?.id || '',
-            clienteNome: p.clienteNome || '', clienteDocumento: p.clienteDocumento || '', descricao: p.descricao || '',
+            clienteId: p.clienteId || '', clienteNome: p.clienteNome || '', clienteDocumento: p.clienteDocumento || '', descricao: p.descricao || '',
             dataInicio: p.dataInicio || '', prazoEntrega: p.prazoEntrega || '', ativo: p.ativo });
         setEditandoId(p.id);
         setMensagem('');
@@ -59,7 +64,7 @@ export default function ProjetosOsPage() {
     async function salvar(event) {
         event.preventDefault();
         if (salvando) return;
-        if (!dados.codigo.trim() || !dados.nome.trim() || (dados.tipo === 'PROJETO' && !dados.clienteNome.trim())
+        if (!dados.codigo.trim() || !dados.nome.trim() || (dados.tipo === 'PROJETO' && !dados.clienteId)
                 || (dados.tipo === 'OS' && !dados.projetoPaiId)) {
             setMensagem('Preencha os campos obrigatórios do projeto ou da OS.'); return;
         }
@@ -69,6 +74,7 @@ export default function ProjetosOsPage() {
         setSalvando(true);
         const payload = { ...dados, codigo: dados.codigo.trim(), nome: dados.nome.trim(),
             projetoPaiId: dados.tipo === 'OS' ? Number(dados.projetoPaiId) : null,
+            clienteId: dados.tipo === 'PROJETO' ? Number(dados.clienteId) : null,
             dataInicio: dados.dataInicio || null, prazoEntrega: dados.prazoEntrega || null };
         try {
             const salvo = editandoId ? await atualizarProjetoOs(editandoId, payload) : await cadastrarProjetoOs(payload);
@@ -125,11 +131,18 @@ export default function ProjetosOsPage() {
                             {dados.tipo === 'PROJETO' && <>
                                 <div className="campo-formulario campo-completo">
                                     <label htmlFor="projeto-cliente">Cliente *</label>
-                                    <input id="projeto-cliente" name="clienteNome" value={dados.clienteNome} onChange={campo} maxLength={150} placeholder="Nome ou razão social do cliente" required />
+                                    <select id="projeto-cliente" name="clienteId" value={dados.clienteId} onChange={campo} required>
+                                        <option value="">Selecione o cliente</option>
+                                        {clientes.filter(c => c.ativo || String(c.id) === String(dados.clienteId)).map(c =>
+                                            <option key={c.id} value={c.id}>{c.nome}{!c.ativo ? ' (inativo)' : ''}</option>)}
+                                    </select>
+                                    {editandoId && !dados.clienteId && dados.clienteNome &&
+                                        <small>Cadastro antigo com o cliente “{dados.clienteNome}” digitado. Selecione o cliente cadastrado.</small>}
+                                    {!clientes.length && <small>Nenhum cliente cadastrado. O Comercial cadastra os clientes na tela Clientes.</small>}
                                 </div>
                                 <div className="campo-formulario campo-completo">
                                     <label htmlFor="projeto-documento">Documento do cliente</label>
-                                    <input id="projeto-documento" name="clienteDocumento" value={dados.clienteDocumento} onChange={campo} maxLength={30} placeholder="CPF/CNPJ ou identificação" />
+                                    <input id="projeto-documento" value={clienteEscolhido?.cpfCnpj || ''} readOnly placeholder="Preenchido pelo cadastro do cliente" />
                                 </div>
                             </>}
                             <div className="campo-formulario">

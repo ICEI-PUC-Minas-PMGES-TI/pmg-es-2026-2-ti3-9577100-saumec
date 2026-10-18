@@ -14,6 +14,8 @@ const usuariosDesenvolvimento = [
   { perfil: "Comprador", email: "maria@empresa.com" },
   { perfil: "Almoxarifado", email: "carlos@empresa.com" },
   { perfil: "Comercial", email: "ana@empresa.com" },
+  { perfil: "Projetista", email: "pedro@empresa.com" },
+  { perfil: "Gestor", email: "lucia@empresa.com" },
 ];
 
 function LoginCadastro({ navegarAposLogin }) {

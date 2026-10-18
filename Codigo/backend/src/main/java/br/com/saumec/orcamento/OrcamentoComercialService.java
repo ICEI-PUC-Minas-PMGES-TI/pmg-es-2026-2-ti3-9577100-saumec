@@ -1,5 +1,7 @@
 package br.com.saumec.orcamento;
 
+import br.com.saumec.cliente.Cliente;
+import br.com.saumec.cliente.ClienteService;
 import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
 import java.math.BigDecimal;
@@ -15,13 +17,16 @@ public class OrcamentoComercialService {
 
     private final OrcamentoComercialRepository orcamentoRepository;
     private final MaterialCatalogoRepository materialRepository;
+    private final ClienteService clienteService;
 
     public OrcamentoComercialService(
             OrcamentoComercialRepository orcamentoRepository,
-            MaterialCatalogoRepository materialRepository
+            MaterialCatalogoRepository materialRepository,
+            ClienteService clienteService
     ) {
         this.orcamentoRepository = orcamentoRepository;
         this.materialRepository = materialRepository;
+        this.clienteService = clienteService;
     }
 
     @Transactional(readOnly = true)
@@ -33,11 +38,14 @@ public class OrcamentoComercialService {
     public OrcamentoComercial cadastrar(OrcamentoComercialRequest dados) {
         validar(dados);
 
+        // Os dados do cliente vêm do cadastro (T1), não do que a tela enviou.
+        Cliente cliente = clienteService.buscarAtivo(dados.clienteId());
+
         OrcamentoComercial orcamento = new OrcamentoComercial();
-        orcamento.setClienteId(dados.clienteId());
-        orcamento.setClienteNome(dados.clienteNome().trim());
-        orcamento.setClienteDocumento(textoOpcional(dados.clienteDocumento()));
-        orcamento.setClienteContato(textoOpcional(dados.clienteContato()));
+        orcamento.setClienteId(cliente.getId());
+        orcamento.setClienteNome(cliente.getNome());
+        orcamento.setClienteDocumento(cliente.getCpfCnpj());
+        orcamento.setClienteContato(contatoDoCliente(cliente));
         orcamento.setLevantamentoTecnico(dados.levantamentoTecnico().trim());
         orcamento.setPrazoEstimadoDias(dados.prazoEstimadoDias());
         orcamento.setPrecoEstimado(dados.precoEstimado());
@@ -68,9 +76,6 @@ public class OrcamentoComercialService {
         }
         if (dados.clienteId() == null || dados.clienteId() <= 0) {
             throw new IllegalArgumentException("Selecione um cliente cadastrado.");
-        }
-        if (dados.clienteNome() == null || dados.clienteNome().isBlank()) {
-            throw new IllegalArgumentException("O nome do cliente é obrigatório.");
         }
         if (dados.levantamentoTecnico() == null || dados.levantamentoTecnico().isBlank()) {
             throw new IllegalArgumentException("O levantamento técnico é obrigatório.");
@@ -106,7 +111,11 @@ public class OrcamentoComercialService {
         }
     }
 
-    private String textoOpcional(String texto) {
-        return texto == null || texto.isBlank() ? null : texto.trim();
+    private String contatoDoCliente(Cliente cliente) {
+        String contato = String.join(" · ", java.util.stream.Stream.of(
+                        cliente.getContato(), cliente.getTelefone(), cliente.getEmail())
+                .filter(texto -> texto != null && !texto.isBlank())
+                .toList());
+        return contato.isEmpty() ? null : contato;
     }
 }

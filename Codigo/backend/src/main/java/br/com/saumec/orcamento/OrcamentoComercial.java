@@ -1,5 +1,6 @@
 package br.com.saumec.orcamento;
 
+import br.com.saumec.projeto.ProjetoOs;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -7,9 +8,12 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +48,26 @@ public class OrcamentoComercial {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime criadoEm = LocalDateTime.now();
+
+    private LocalDateTime etapaAtualizadaEm;
+
+    // Campos preenchidos no Kanban (T6), cada um na sua etapa.
+    // Venda
+    @Column(length = 60)
+    private String numeroContrato;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal valorVenda;
+
+    private LocalDate dataEntregaAcordada;
+
+    // Projeto
+    @ManyToOne
+    @JoinColumn(name = "projeto_os_id")
+    private ProjetoOs projetoOs;
+
+    // Entrega
+    private LocalDate dataEntregaEfetiva;
 
     @OneToMany(mappedBy = "orcamento", cascade = CascadeType.ALL,
             orphanRemoval = true, fetch = FetchType.EAGER)
@@ -120,6 +144,54 @@ public class OrcamentoComercial {
 
     public LocalDateTime getCriadoEm() {
         return criadoEm;
+    }
+
+    public LocalDateTime getEtapaAtualizadaEm() {
+        return etapaAtualizadaEm;
+    }
+
+    public void setEtapaAtualizadaEm(LocalDateTime etapaAtualizadaEm) {
+        this.etapaAtualizadaEm = etapaAtualizadaEm;
+    }
+
+    public String getNumeroContrato() {
+        return numeroContrato;
+    }
+
+    public void setNumeroContrato(String numeroContrato) {
+        this.numeroContrato = numeroContrato;
+    }
+
+    public BigDecimal getValorVenda() {
+        return valorVenda;
+    }
+
+    public void setValorVenda(BigDecimal valorVenda) {
+        this.valorVenda = valorVenda;
+    }
+
+    public LocalDate getDataEntregaAcordada() {
+        return dataEntregaAcordada;
+    }
+
+    public void setDataEntregaAcordada(LocalDate dataEntregaAcordada) {
+        this.dataEntregaAcordada = dataEntregaAcordada;
+    }
+
+    public ProjetoOs getProjetoOs() {
+        return projetoOs;
+    }
+
+    public void setProjetoOs(ProjetoOs projetoOs) {
+        this.projetoOs = projetoOs;
+    }
+
+    public LocalDate getDataEntregaEfetiva() {
+        return dataEntregaEfetiva;
+    }
+
+    public void setDataEntregaEfetiva(LocalDate dataEntregaEfetiva) {
+        this.dataEntregaEfetiva = dataEntregaEfetiva;
     }
 
     public List<MaterialOrcamentoPrevisto> getMateriaisPrevistos() {

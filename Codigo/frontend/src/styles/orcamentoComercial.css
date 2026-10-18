@@ -6,15 +6,13 @@
     color: #222;
 }
 
-.orcamento-comercial-header,
-.orcamento-kanban-titulo {
+.orcamento-comercial-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
-.orcamento-comercial-header h1,
-.orcamento-kanban-titulo h2 {
+.orcamento-comercial-header h1 {
     margin: 4px 0;
 }
 
@@ -30,8 +28,7 @@
     letter-spacing: .08em;
 }
 
-.orcamento-painel,
-.orcamento-kanban {
+.orcamento-painel {
     padding: 20px;
     border: 1px solid #d8dde5;
     border-radius: 8px;
@@ -162,94 +159,8 @@
     color: #785a12;
 }
 
-.orcamento-kanban-titulo {
-    margin-bottom: 16px;
-}
-
-.orcamento-kanban-titulo h2 {
-    font-size: 19px;
-}
-
-.orcamento-contagem,
-.orcamento-coluna-titulo span {
-    color: #5c6675;
-    font-size: 13px;
-}
-
-.orcamento-coluna {
-    width: min(100%, 520px);
-    min-height: 130px;
-    padding: 12px;
-    border-radius: 7px;
-    background: #f1f4f8;
-}
-
-.orcamento-coluna-titulo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-}
-
-.orcamento-coluna-titulo h3 {
-    margin: 0;
-    font-size: 15px;
-}
-
-.orcamento-vazio {
-    padding: 10px 4px;
-    color: #6b7280;
-    font-size: 13px;
-}
-
-.orcamento-cartao {
-    margin-top: 10px;
-    padding: 14px;
-    border: 1px solid #d9dfe8;
-    border-radius: 6px;
-    background: #fff;
-    box-shadow: 0 2px 5px #1a2b4310;
-}
-
-.orcamento-cartao-topo {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    color: #657184;
-    font-size: 11px;
-}
-
-.orcamento-cartao h4 {
-    margin: 12px 0 5px;
-    font-size: 15px;
-}
-
-.orcamento-cartao p,
-.orcamento-cartao li {
-    color: #4b5563;
-    font-size: 13px;
-    line-height: 1.45;
-}
-
-.orcamento-cartao-preco {
-    margin: 4px 0;
-    color: #1c4e89 !important;
-    font-weight: 700;
-}
-
-.orcamento-cartao ul {
-    padding-left: 18px;
-}
-
-.orcamento-cartao-levantamento {
-    padding-top: 10px;
-    border-top: 1px solid #edf0f4;
-    white-space: pre-wrap;
-}
-
 @media (max-width: 650px) {
-    .orcamento-painel,
-    .orcamento-kanban {
+    .orcamento-painel {
         padding: 14px;
     }
 

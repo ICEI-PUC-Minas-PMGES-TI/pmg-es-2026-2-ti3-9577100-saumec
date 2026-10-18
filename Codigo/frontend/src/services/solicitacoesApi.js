@@ -120,15 +120,54 @@ export async function excluirFornecedor(id) {
     await api.delete(`/fornecedores/${id}`);
 }
 
+// ---------- Clientes ----------
+
+export async function buscarClientes() {
+    const response = await api.get('/clientes');
+    return response.data;
+}
+
+export async function cadastrarCliente(dados) {
+    const response = await api.post('/clientes', dados);
+    return response.data;
+}
+
+export async function atualizarCliente(id, dados) {
+    const response = await api.put(`/clientes/${id}`, dados);
+    return response.data;
+}
+
+export async function excluirCliente(id) {
+    await api.delete(`/clientes/${id}`);
+}
+
+// ---------- Painel Kanban ----------
+
+export async function buscarEtapasKanban() {
+    return (await api.get('/kanban/etapas')).data;
+}
+
+// Cada card vem como { orcamento, pendencias, proximaEtapa }.
+export async function buscarKanban() {
+    return (await api.get('/kanban')).data;
+}
+
+export async function buscarHistoricoKanban(id) {
+    return (await api.get(`/kanban/${id}/historico`)).data;
+}
+
+export async function salvarDadosKanban(id, dados) {
+    return (await api.put(`/kanban/${id}/dados`, dados)).data;
+}
+
+export async function avancarCardKanban(id) {
+    return (await api.post(`/kanban/${id}/avancar`)).data;
+}
+
 // ---------- Catálogo de materiais ----------
 
 export async function buscarMateriaisCatalogo() {
     const response = await api.get('/materiais');
-    return response.data;
-}
-
-export async function buscarClientes() {
-    const response = await api.get('/clientes');
     return response.data;
 }
 

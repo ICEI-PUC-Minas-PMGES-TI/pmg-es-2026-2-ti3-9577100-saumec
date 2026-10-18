@@ -1,0 +1,39 @@
+/* A tela de clientes reaproveita o visual de fornecedoresPage.css;
+   aqui ficam só os ajustes do formulário e das colunas. */
+
+.clientes-campos {
+    margin: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.clientes-campo-largo {
+    margin-bottom: 15px;
+}
+
+.clientes-page .clientes-table {
+    /* Cabe ao lado do formulário em 1440 px sem rolar na horizontal. */
+    min-width: 640px;
+}
+
+.clientes-table th:first-child,
+.clientes-table td:first-child {
+    width: 158px;
+}
+
+.clientes-table th:nth-child(3),
+.clientes-table td:nth-child(3) {
+    width: 150px;
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+.clientes-table th:nth-child(4),
+.clientes-table td:nth-child(4) {
+    width: 30%;
+}
+
+.clientes-table th:nth-child(5),
+.clientes-table td:nth-child(5) {
+    width: 84px;
+}

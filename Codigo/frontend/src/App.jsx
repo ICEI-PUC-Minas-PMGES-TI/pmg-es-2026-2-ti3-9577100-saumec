@@ -14,8 +14,9 @@ import RecebimentoMateriaisPage from './pages/RecebimentoMateriaisPage';
 import EstoquePage from './pages/EstoquePage';
 import OrcamentoComercialPage from './pages/OrcamentoComercialPage';
 import ProjetosOsPage from './pages/ProjetosOsPage';
+import ClientesPage from './pages/ClientesPage';
 import PrazosInternosPage from './pages/PrazosInternosPage';
-import OrcamentoKanbanPage from './pages/OrcamentoKanbanPage';
+import PainelKanbanPage from './pages/PainelKanbanPage';
 import {
     obterPaginaInicial,
     usuarioPodeAcessar
@@ -193,9 +194,14 @@ function App() {
             ) : paginaRenderizada === 'estoque' ? (
                 <EstoquePage />
             ) : paginaRenderizada === 'orcamento-comercial' ? (
-                <OrcamentoComercialPage abrirKanban={() => navegar('kanban-orcamentos')} />
-            ) : paginaRenderizada === 'kanban-orcamentos' ? (
-                <OrcamentoKanbanPage abrirFormulario={() => navegar('orcamento-comercial')} />
+                <OrcamentoComercialPage abrirKanban={() => navegar('kanban')} />
+            ) : paginaRenderizada === 'kanban' ? (
+                <PainelKanbanPage
+                    usuario={usuarioLogado}
+                    abrirFormulario={() => navegar('orcamento-comercial')}
+                />
+            ) : paginaRenderizada === 'clientes' ? (
+                <ClientesPage />
             ) : paginaRenderizada === 'projetos-os' ? (
                 <ProjetosOsPage />
             ) : paginaRenderizada === 'prazos-internos' ? (
