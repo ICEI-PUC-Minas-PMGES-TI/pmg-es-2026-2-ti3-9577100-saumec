@@ -141,6 +141,29 @@ export async function excluirCliente(id) {
     await api.delete(`/clientes/${id}`);
 }
 
+// ---------- Painel Kanban ----------
+
+export async function buscarEtapasKanban() {
+    return (await api.get('/kanban/etapas')).data;
+}
+
+// Cada card vem como { orcamento, pendencias, proximaEtapa }.
+export async function buscarKanban() {
+    return (await api.get('/kanban')).data;
+}
+
+export async function buscarHistoricoKanban(id) {
+    return (await api.get(`/kanban/${id}/historico`)).data;
+}
+
+export async function salvarDadosKanban(id, dados) {
+    return (await api.put(`/kanban/${id}/dados`, dados)).data;
+}
+
+export async function avancarCardKanban(id) {
+    return (await api.post(`/kanban/${id}/avancar`)).data;
+}
+
 // ---------- Catálogo de materiais ----------
 
 export async function buscarMateriaisCatalogo() {

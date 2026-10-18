@@ -110,6 +110,10 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             }
         }
 
+        if (caminho.startsWith("/api/kanban") && !Set.of(COMERCIAL, PROJETISTA, GESTOR).contains(grupo)) {
+            negar("Apenas Comercial, Projetista, Gestor e Administrador podem usar o painel Kanban.");
+        }
+
         if ((caminho.startsWith("/api/compras")
                 || caminho.startsWith("/api/fornecedores")
                 || ROTA_DE_COMPRAS_NA_SOLICITACAO.matcher(caminho).matches())

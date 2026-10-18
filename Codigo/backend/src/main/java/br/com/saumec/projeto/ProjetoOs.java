@@ -1,10 +1,13 @@
 package br.com.saumec.projeto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
 /** Projeto do cliente ou ordem de serviço, compartilhado por T3, T5 e T7. */
 @Entity
+// Referências preguiçosas (orçamento, solicitação) chegam como proxy do Hibernate.
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class ProjetoOs {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

@@ -20,13 +20,13 @@ const paginasPorPerfil = {
     ],
     Comercial: [
         'orcamento-comercial',
-        'kanban-orcamentos',
+        'kanban',
         'clientes',
         'painel',
         'catalogo-materiais',
     ],
-    Projetista: ['projetos-os', 'prazos-internos', 'painel', 'solicitacao-material', 'catalogo-materiais'],
-    Gestor: ['projetos-os', 'prazos-internos', 'painel', 'catalogo-materiais'],
+    Projetista: ['projetos-os', 'prazos-internos', 'kanban', 'painel', 'solicitacao-material', 'catalogo-materiais'],
+    Gestor: ['projetos-os', 'prazos-internos', 'kanban', 'painel', 'catalogo-materiais'],
     // O Administrador acessa todas as telas.
     Administrador: [
         'painel',
@@ -41,7 +41,7 @@ const paginasPorPerfil = {
         'projetos-os',
         'prazos-internos',
         'orcamento-comercial',
-        'kanban-orcamentos',
+        'kanban',
         'clientes',
     ],
 };
@@ -111,8 +111,8 @@ export const itensMenu = [
         texto: 'Novo orçamento',
     },
     {
-        pagina: 'kanban-orcamentos',
-        texto: 'Kanban de orçamentos',
+        pagina: 'kanban',
+        texto: 'Painel Kanban',
     },
     {
         pagina: 'compras',
