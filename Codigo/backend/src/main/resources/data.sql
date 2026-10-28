@@ -43,7 +43,12 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 (3, 'estoque'),
 (3, 'recebimento-materiais'),
 (3, 'usuarios'),
-(3, 'grupos');
+(3, 'grupos'),
+(3, 'projetos-os'),
+(3, 'prazos-internos'),
+(3, 'orcamento-comercial'),
+(3, 'kanban'),
+(3, 'clientes');
 
 -- ============================================================
 -- 5. PERMISSÕES DO ALMOXARIFADO
@@ -53,6 +58,37 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 (4, 'catalogo-materiais'),
 (4, 'estoque'),
 (4, 'recebimento-materiais');
+
+-- ============================================================
+-- 5b. PERMISSÕES DO COMERCIAL
+-- ============================================================
+INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
+(5, 'painel'),
+(5, 'catalogo-materiais'),
+(5, 'clientes'),
+(5, 'orcamento-comercial'),
+(5, 'kanban');
+
+-- ============================================================
+-- 5c. PERMISSÕES DO PROJETISTA
+-- ============================================================
+INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
+(6, 'painel'),
+(6, 'solicitacao-material'),
+(6, 'catalogo-materiais'),
+(6, 'projetos-os'),
+(6, 'prazos-internos'),
+(6, 'kanban');
+
+-- ============================================================
+-- 5d. PERMISSÕES DO GESTOR
+-- ============================================================
+INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
+(7, 'painel'),
+(7, 'catalogo-materiais'),
+(7, 'projetos-os'),
+(7, 'prazos-internos'),
+(7, 'kanban');
 
 -- ============================================================
 -- 6. USUÁRIOS DE TESTE
@@ -68,7 +104,9 @@ VALUES
  '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 2),
 ('Carlos Lima', 'carlos@empresa.com',
  '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 4),
- ('Ana Costa', 'ana@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 5);
+ ('Ana Costa', 'ana@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 5),
+ ('Pedro Alves', 'pedro@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 6),
+ ('Rafael Nunes', 'rafael@empresa.com', '$2a$10$JLj2izR0ARquq4dFBqHpu.HZDMQx2cI1Otw5rcaZXO421Sx8Od7ci', TRUE, 7);
 
 -- ============================================================
 -- 7. SOLICITAÇÕES DE EXEMPLO
@@ -159,6 +197,36 @@ VALUES
  'Compra criada para teste de recebimento.', NULL, 19);
 
 -- ============================================================
+-- 10b. CLIENTES (T1 — RF05)
+-- ============================================================
+INSERT INTO cliente
+(id, nome, cpf_cnpj, contato, telefone, email, cidade, ativo, observacao)
+VALUES
+(1, 'Cervejaria Serra Azul Ltda', '45.123.987/0001-55',
+ 'Joana Prado', '(31) 3444-1000', 'compras@serraazul.example', 'Betim', TRUE,
+ 'Cliente com projeto em andamento.'),
+(2, 'Bebidas Vale Verde S.A.', '67.890.123/0001-44',
+ 'Marcos Dias', '(31) 3444-2000', 'contato@valeverde.example', 'Contagem', TRUE,
+ 'Novo relacionamento comercial.'),
+(3, 'Laticínios Bom Campo Ltda', '52.998.224/0001-72',
+ 'Clara Matos', '(31) 3444-3000', 'clara@bomcampo.example', 'Sete Lagoas', TRUE,
+ NULL);
+
+-- ============================================================
+-- 10c. PROJETOS E OS (T3 — base para o Kanban)
+-- ============================================================
+INSERT INTO projeto_os
+(id, codigo, nome, ativo, tipo, projeto_pai_id,
+ cliente_id, cliente_nome, cliente_documento, descricao, data_inicio, prazo_entrega)
+VALUES
+(1, 'PROJ-001', 'Reforma Galpão A', TRUE, 'PROJETO', NULL,
+ 1, 'Cervejaria Serra Azul Ltda', '45.123.987/0001-55',
+ 'Reforma elétrica e estrutural do Galpão A.', '2026-09-01', '2026-12-01'),
+(2, 'OS-002', 'Manutenção da esteira transportadora', TRUE, 'OS', 1,
+ 1, 'Cervejaria Serra Azul Ltda', '45.123.987/0001-55',
+ 'Ordem de serviço de manutenção corretiva.', '2026-09-15', '2026-10-30');
+
+-- ============================================================
 -- 11. REINICIALIZAÇÃO DOS IDs
 -- ============================================================
 ALTER TABLE solicitacao ALTER COLUMN id RESTART WITH 27;
@@ -166,6 +234,8 @@ ALTER TABLE grupo ALTER COLUMN id RESTART WITH 5;
 ALTER TABLE fornecedor ALTER COLUMN id RESTART WITH 4;
 ALTER TABLE material_catalogo ALTER COLUMN id RESTART WITH 5;
 ALTER TABLE compra ALTER COLUMN id RESTART WITH 2;
+ALTER TABLE cliente ALTER COLUMN id RESTART WITH 4;
+ALTER TABLE projeto_os ALTER COLUMN id RESTART WITH 3;
 
 -- ============================================================
 -- 12. DADOS DE EXEMPLO DO ESTOQUE (T6)
