@@ -1,3 +1,4 @@
+
 package br.com.saumec.comum;
 
 import br.com.saumec.usuario.Usuario;
@@ -8,6 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.regex.Pattern;
+
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,19 +17,6 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * Confere, antes de cada chamada da API, se quem chamou fez login.
- *
- * Ao fazer login, o usuario recebe um token (um codigo aleatorio com validade).
- * O React manda esse token em toda chamada, no cabecalho
- * "Authorization: Bearer <token>". Aqui procuramos o usuario dono
- * do token e conferimos se o grupo dele pode usar aquela parte da API.
- *
- * O usuario encontrado fica guardado na requisicao (atributo USUARIO_LOGADO),
- * para os controladores saberem quem esta chamando.
- *
- * So o login fica liberado. Criar usuario e tarefa do Administrador.
- */
 @Configuration
 public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor {
 
@@ -40,7 +29,6 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
     private static final String PROJETISTA = "Projetista";
     private static final String GESTOR = "Gestor";
 
-    // /api/solicitacoes/{id}/cotacoes... e /api/solicitacoes/{id}/status
     private static final Pattern ROTA_DE_COMPRAS_NA_SOLICITACAO =
             Pattern.compile("^/api/solicitacoes/\\d+/(cotacoes(/.*)?|status)$");
 
@@ -64,12 +52,19 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
         String caminho = requisicao.getRequestURI();
         String metodo = requisicao.getMethod();
 
-        // OPTIONS e a pergunta que o navegador faz antes da chamada de verdade (CORS).
-        if (metodo.equals("OPTIONS") || caminho.equals("/api/usuarios/login")) {
+        // Permite as requisições preliminares do navegador (CORS).
+        if (metodo.equals("OPTIONS")) {
             return true;
         }
 
-        Usuario usuario = buscarUsuarioDoToken(requisicao.getHeader("Authorization"));
+        // O login não exige autenticação.
+        if (caminho.equals("/api/usuarios/login")) {
+            return true;
+        }
+
+        Usuario usuario = buscarUsuarioDoToken(
+                requisicao.getHeader("Authorization")
+        );
 
         if (usuario == null || !usuario.isAtivo()) {
             throw new ResponseStatusException(
@@ -80,63 +75,150 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
 
         requisicao.setAttribute(USUARIO_LOGADO, usuario);
 
-        String grupo = usuario.getGrupo() == null ? "" : usuario.getGrupo().getNome();
+        String grupo = usuario.getGrupo() == null
+                ? ""
+                : usuario.getGrupo().getNome();
 
-        // O Administrador pode usar todas as partes do sistema.
+        // O Administrador tem acesso completo.
         if (grupo.equals(ADMINISTRADOR)) {
             return true;
         }
 
-        if (caminho.startsWith("/api/projetos-os")
-                && (caminho.endsWith("/prazos") || !metodo.equals("GET"))
-                && !Set.of(PROJETISTA, GESTOR).contains(grupo)) {
-            negar("Apenas Projetista, Gestor e Administrador podem gerenciar prazos e projetos.");
+        // Permite sair e trocar a própria senha.
+        if (caminho.equals("/api/usuarios/logout")
+                || caminho.matches("^/api/usuarios/\\d+/senha$")) {
+            return true;
         }
 
+        // Regras específicas que já existiam na main.
+        // Projetos/OS (T3/T5): consulta liberada a qualquer autenticado
+        // (o Kanban precisa listar os Projetos/OS); escrita e prazos só
+        // para Projetista, Gestor e Administrador.
+        if (caminho.startsWith("/api/projetos-os")) {
+            boolean escrita = caminho.endsWith("/prazos") || !metodo.equals("GET");
+            if (escrita && !Set.of(PROJETISTA, GESTOR).contains(grupo)) {
+                negar("Apenas Projetista, Gestor e Administrador podem gerenciar prazos e projetos.");
+            }
+            return true;
+        }
+
+        // Orçamento comercial (RF05/T2): registrar e consultar só o Comercial.
+        if (caminho.startsWith("/api/orcamentos")) {
+            if (!grupo.equals(COMERCIAL)) {
+                negar("Apenas o Comercial pode registrar e consultar orçamentos.");
+            }
+            return true;
+        }
+
+        // Clientes (RF05/T1): cadastrar, editar e inativar só o Comercial
+        // (e o Administrador, já liberado acima). A consulta é liberada também
+        // ao Projetista e ao Gestor, porque Projetos/OS e o Kanban mostram o
+        // cliente do card.
+        if (caminho.startsWith("/api/clientes")) {
+            if (metodo.equals("GET")) {
+                if (!Set.of(COMERCIAL, PROJETISTA, GESTOR).contains(grupo)) {
+                    negar("Você não tem permissão para consultar clientes.");
+                }
+            } else if (!grupo.equals(COMERCIAL)) {
+                negar("Apenas o Comercial pode gerenciar clientes.");
+            }
+            return true;
+        }
+
+        // Catálogo de materiais (RF08): consulta liberada a quem tem a tela;
+        // alterar (criar, editar, excluir) só Comprador, Almoxarifado e Admin.
+        if (caminho.startsWith("/api/materiais")
+                && !metodo.equals("GET")
+                && !Set.of(COMPRADOR, ALMOXARIFADO).contains(grupo)) {
+            negar("Apenas o Comprador e o Almoxarifado podem alterar o catálogo de materiais.");
+        }
+
+        // Mantém a criação e o gerenciamento de usuários restritos
+        // ao Administrador.
         if (rotaDoAdministrador(caminho, metodo)) {
             negar("Apenas o Administrador pode usar esta função.");
         }
 
-        if (caminho.startsWith("/api/orcamentos")
-                && !grupo.equals(COMERCIAL)) {
-            negar("Apenas o Comercial pode registrar e consultar orçamentos.");
+        // Descobre qual permissão é necessária para a rota.
+        String pagina = obterPaginaNecessaria(caminho, metodo);
+
+        // Não libera uma rota desconhecida sem uma regra de acesso.
+        if (pagina == null) {
+            negar("A rota da API ainda não possui uma regra de acesso configurada.");
         }
 
-        // Clientes: o Comercial cadastra; projetos e Kanban também consultam a lista.
-        if (caminho.startsWith("/api/clientes")) {
-            boolean podeConsultar = Set.of(COMERCIAL, PROJETISTA, GESTOR).contains(grupo);
-            if (!podeConsultar || (!metodo.equals("GET") && !grupo.equals(COMERCIAL))) {
-                negar("Apenas o Comercial e o Administrador podem cadastrar e alterar clientes.");
-            }
-        }
+        Set<String> permissoes = usuario.getGrupo() == null
+                ? Set.of()
+                : usuario.getGrupo().getPaginasPermitidas();
 
-        if (caminho.startsWith("/api/kanban") && !Set.of(COMERCIAL, PROJETISTA, GESTOR).contains(grupo)) {
-            negar("Apenas Comercial, Projetista, Gestor e Administrador podem usar o painel Kanban.");
-        }
+        if (permissoes == null || !permissoes.contains(pagina)) {
+            String mensagem = switch (pagina) {
+                case "compras", "cotacao", "fornecedores" ->
+                        "Apenas o Comprador pode usar esta função.";
+                case "recebimento-materiais" ->
+                        "Apenas o Almoxarifado pode usar esta função.";
+                case "estoque" ->
+                        "Você não tem permissão para consultar o estoque.";
+                case "usuarios", "grupos" ->
+                        "Apenas o Administrador pode usar esta função.";
+                case "kanban" ->
+                        "Apenas Comercial, Projetista e Gestor podem usar o painel Kanban.";
+                default ->
+                        "Seu grupo não tem permissão para acessar esta função.";
+            };
 
-        if ((caminho.startsWith("/api/compras")
-                || caminho.startsWith("/api/fornecedores")
-                || ROTA_DE_COMPRAS_NA_SOLICITACAO.matcher(caminho).matches())
-                && !grupo.equals(COMPRADOR)) {
-            negar("Apenas o Comprador pode usar esta função.");
-        }
-
-        if (caminho.startsWith("/api/recebimentos") && !grupo.equals(ALMOXARIFADO)) {
-            negar("Apenas o Almoxarifado pode usar esta função.");
-        }
-
-        if (caminho.startsWith("/api/estoque") && !Set.of(COMPRADOR, ALMOXARIFADO).contains(grupo)) {
-            negar("Apenas Compras, Almoxarifado e Administrador podem consultar o estoque.");
-        }
-
-        // Todos consultam o catalogo; so Compras e Almoxarifado alteram.
-        if (caminho.startsWith("/api/materiais")
-                && !metodo.equals("GET")
-                && !Set.of(COMPRADOR, ALMOXARIFADO).contains(grupo)) {
-            negar("Apenas Compras, Almoxarifado e Administrador podem alterar o catálogo.");
+            negar(mensagem);
         }
 
         return true;
+    }
+
+    private String obterPaginaNecessaria(String caminho, String metodo) {
+
+        if (caminho.startsWith("/api/compras")) {
+            return "compras";
+        }
+
+        if (caminho.startsWith("/api/fornecedores")) {
+            return "fornecedores";
+        }
+
+        // Painel Kanban (RF09, RF10, RF11): Comercial, Projetista e Gestor.
+        if (caminho.startsWith("/api/kanban")) {
+            return "kanban";
+        }
+
+        if (ROTA_DE_COMPRAS_NA_SOLICITACAO.matcher(caminho).matches()) {
+            return "cotacao";
+        }
+
+        if (caminho.startsWith("/api/estoque")) {
+            return "estoque";
+        }
+
+        if (caminho.startsWith("/api/recebimentos")) {
+            return "recebimento-materiais";
+        }
+
+        if (caminho.startsWith("/api/materiais")) {
+            return "catalogo-materiais";
+        }
+
+        if (caminho.startsWith("/api/grupos")) {
+            return "grupos";
+        }
+
+        if (caminho.startsWith("/api/usuarios")) {
+            return "usuarios";
+        }
+
+        if (caminho.startsWith("/api/solicitacoes")) {
+            return metodo.equals("POST")
+                    ? "solicitacao-material"
+                    : "painel";
+        }
+
+        return null;
     }
 
     private Usuario buscarUsuarioDoToken(String cabecalho) {
@@ -152,9 +234,6 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
                 .orElse(null);
     }
 
-    // Gerenciar usuarios e criar grupos e so do Administrador.
-    // Sair e trocar a propria senha ficam liberados para qualquer usuario logado
-    // (o UsuarioController confere se a senha trocada e a do proprio usuario).
     private boolean rotaDoAdministrador(String caminho, String metodo) {
         if (caminho.startsWith("/api/grupos")) {
             return metodo.equals("POST");
@@ -168,5 +247,4 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
     private void negar(String mensagem) {
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, mensagem);
     }
-
 }

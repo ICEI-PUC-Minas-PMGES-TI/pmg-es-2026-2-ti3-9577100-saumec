@@ -341,7 +341,6 @@ function UsuariosPage() {
                 <ModalEditarUsuario
                     usuario={usuarioSelecionado}
                     grupos={grupos}
-                    grupos={grupos}
                     fecharModal={() =>
                         setUsuarioSelecionado(null)
                     }

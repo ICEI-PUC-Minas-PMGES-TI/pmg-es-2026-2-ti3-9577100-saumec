@@ -1,9 +1,11 @@
+
 const paginasPorPerfil = {
     Funcionário: [
         'painel',
         'solicitacao-material',
         'catalogo-materiais',
     ],
+
     Comprador: [
         'painel',
         'catalogo-materiais',
@@ -12,12 +14,14 @@ const paginasPorPerfil = {
         'fornecedores',
         'estoque',
     ],
+
     Almoxarifado: [
         'painel',
         'catalogo-materiais',
         'estoque',
         'recebimento-materiais',
     ],
+
     Comercial: [
         'orcamento-comercial',
         'kanban',
@@ -25,9 +29,24 @@ const paginasPorPerfil = {
         'painel',
         'catalogo-materiais',
     ],
-    Projetista: ['projetos-os', 'prazos-internos', 'kanban', 'painel', 'solicitacao-material', 'catalogo-materiais'],
-    Gestor: ['projetos-os', 'prazos-internos', 'kanban', 'painel', 'catalogo-materiais'],
-    // O Administrador acessa todas as telas.
+
+    Projetista: [
+        'projetos-os',
+        'prazos-internos',
+        'kanban',
+        'painel',
+        'solicitacao-material',
+        'catalogo-materiais',
+    ],
+
+    Gestor: [
+        'projetos-os',
+        'prazos-internos',
+        'kanban',
+        'painel',
+        'catalogo-materiais',
+    ],
+
     Administrador: [
         'painel',
         'solicitacao-material',
@@ -38,6 +57,7 @@ const paginasPorPerfil = {
         'estoque',
         'recebimento-materiais',
         'usuarios',
+        'grupos',
         'projetos-os',
         'prazos-internos',
         'orcamento-comercial',
@@ -51,6 +71,15 @@ export function obterPerfilUsuario(usuario) {
 }
 
 export function obterPaginasPermitidas(usuario) {
+    const paginasDoGrupo = usuario?.grupo?.paginasPermitidas;
+
+    // Prioriza as permissões configuradas no backend.
+    if (Array.isArray(paginasDoGrupo)) {
+        return paginasDoGrupo;
+    }
+
+    // Compatibilidade com usuários cujo grupo ainda não
+    // possui a lista de permissões carregada.
     const perfil = obterPerfilUsuario(usuario);
 
     return paginasPorPerfil[perfil] || [];
@@ -68,70 +97,66 @@ export function obterPaginaInicial(usuario) {
     return obterPaginasPermitidas(usuario)[0] || 'login';
 }
 
-// Itens do menu lateral que o usuário pode ver (mesma regra das páginas).
+// Itens do menu lateral seguem as permissões do usuário.
 export function obterItensMenu(usuario) {
-    return itensMenu.filter((item) => usuarioPodeAcessar(usuario, item.pagina));
+    return itensMenu.filter((item) =>
+        usuarioPodeAcessar(usuario, item.pagina)
+    );
 }
 
-// Comprador e Administrador veem a fila inteira e fazem cotação e compra.
+// Pode comprar se o grupo tiver acesso à cotação ou às compras.
 export function podeComprar(usuario) {
-    return ['Comprador', 'Administrador'].includes(obterPerfilUsuario(usuario));
+    return (
+        usuarioPodeAcessar(usuario, 'cotacao') ||
+        usuarioPodeAcessar(usuario, 'compras')
+    );
 }
 
-// Todos consultam o catálogo; só Compras, Almoxarifado e Administrador alteram.
+// Consulta ao catálogo é ampla, mas só Comprador, Almoxarifado e
+// Administrador podem alterá-lo (criar, editar e excluir materiais).
 export function podeEditarCatalogo(usuario) {
-    return ['Comprador', 'Almoxarifado', 'Administrador'].includes(obterPerfilUsuario(usuario));
+    return ['Comprador', 'Almoxarifado', 'Administrador'].includes(
+        obterPerfilUsuario(usuario)
+    );
 }
 
 export const itensMenu = [
     { pagina: 'projetos-os', texto: 'Projetos e OS' },
     { pagina: 'prazos-internos', texto: 'Prazos internos' },
-    {
-        pagina: 'painel',
-        texto: 'Solicitações',
-    },
-    {
-        pagina: 'solicitacao-material',
-        texto: 'Nova solicitação',
-    },
-    {
-        pagina: 'catalogo-materiais',
-        texto: 'Catálogo de materiais',
-    },
-    {
-        pagina: 'cotacao',
-        texto: 'Cotações de compra',
-    },
-    {
-        pagina: 'clientes',
-        texto: 'Clientes',
-    },
-    {
-        pagina: 'orcamento-comercial',
-        texto: 'Novo orçamento',
-    },
-    {
-        pagina: 'kanban',
-        texto: 'Painel Kanban',
-    },
-    {
-        pagina: 'compras',
-        texto: 'Compras',
-    },
-    {
-        pagina: 'fornecedores',
-        texto: 'Fornecedores',
-    },
-    {
-        pagina: 'estoque',
-        texto: 'Estoque',
-    },
-    {
-        pagina: 'recebimento-materiais',
-        texto: 'Recebimento',
-    },
-    {
-        pagina: 'usuarios',
-        texto: 'Usuários',
-    },
+    { pagina: 'painel', texto: 'Solicitações' },
+    { pagina: 'solicitacao-material', texto: 'Nova solicitação' },
+    { pagina: 'catalogo-materiais', texto: 'Catálogo de materiais' },
+    { pagina: 'cotacao', texto: 'Cotações de compra' },
+    { pagina: 'clientes', texto: 'Clientes' },
+    { pagina: 'orcamento-comercial', texto: 'Novo orçamento' },
+    { pagina: 'kanban', texto: 'Painel Kanban' },
+    { pagina: 'compras', texto: 'Compras' },
+    { pagina: 'fornecedores', texto: 'Fornecedores' },
+    { pagina: 'estoque', texto: 'Estoque' },
+    { pagina: 'recebimento-materiais', texto: 'Recebimento' },
+    { pagina: 'usuarios', texto: 'Usuários' },
+    { pagina: 'grupos', texto: 'Grupos' },
 ];
+
+
+export const paginasDisponiveis = [
+    { pagina: 'painel', texto: 'Solicitações' },
+    { pagina: 'solicitacao-material', texto: 'Nova solicitação' },
+    { pagina: 'catalogo-materiais', texto: 'Catálogo de materiais' },
+    { pagina: 'cotacao', texto: 'Cotações de compra' },
+    { pagina: 'compras', texto: 'Compras' },
+    { pagina: 'fornecedores', texto: 'Fornecedores' },
+    { pagina: 'estoque', texto: 'Estoque' },
+    { pagina: 'recebimento-materiais', texto: 'Recebimento de materiais' },
+    { pagina: 'usuarios', texto: 'Usuários' },
+    { pagina: 'grupos', texto: 'Grupos' },
+    { pagina: 'projetos-os', texto: 'Projetos e OS' },
+    { pagina: 'prazos-internos', texto: 'Prazos internos' },
+    { pagina: 'orcamento-comercial', texto: 'Orçamento comercial' },
+    { pagina: 'kanban', texto: 'Painel Kanban' },
+    { pagina: 'clientes', texto: 'Clientes' },
+];
+
+export function obterPaginasPadrao(perfil) {
+    return paginasPorPerfil[perfil] || [];
+}
