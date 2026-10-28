@@ -91,15 +91,46 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
         }
 
         // Regras específicas que já existiam na main.
-        if (caminho.startsWith("/api/projetos-os")
-                && (caminho.endsWith("/prazos") || !metodo.equals("GET"))
-                && !Set.of(PROJETISTA, GESTOR).contains(grupo)) {
-            negar("Apenas Projetista, Gestor e Administrador podem gerenciar prazos e projetos.");
+        // Projetos/OS (T3/T5): consulta liberada a qualquer autenticado
+        // (o Kanban precisa listar os Projetos/OS); escrita e prazos só
+        // para Projetista, Gestor e Administrador.
+        if (caminho.startsWith("/api/projetos-os")) {
+            boolean escrita = caminho.endsWith("/prazos") || !metodo.equals("GET");
+            if (escrita && !Set.of(PROJETISTA, GESTOR).contains(grupo)) {
+                negar("Apenas Projetista, Gestor e Administrador podem gerenciar prazos e projetos.");
+            }
+            return true;
         }
 
-        if (caminho.startsWith("/api/orcamentos")
-                && !grupo.equals(COMERCIAL)) {
-            negar("Apenas o Comercial pode registrar e consultar orçamentos.");
+        // Orçamento comercial (RF05/T2): registrar e consultar só o Comercial.
+        if (caminho.startsWith("/api/orcamentos")) {
+            if (!grupo.equals(COMERCIAL)) {
+                negar("Apenas o Comercial pode registrar e consultar orçamentos.");
+            }
+            return true;
+        }
+
+        // Clientes (RF05/T1): cadastrar, editar e inativar só o Comercial
+        // (e o Administrador, já liberado acima). A consulta é liberada também
+        // ao Projetista e ao Gestor, porque Projetos/OS e o Kanban mostram o
+        // cliente do card.
+        if (caminho.startsWith("/api/clientes")) {
+            if (metodo.equals("GET")) {
+                if (!Set.of(COMERCIAL, PROJETISTA, GESTOR).contains(grupo)) {
+                    negar("Você não tem permissão para consultar clientes.");
+                }
+            } else if (!grupo.equals(COMERCIAL)) {
+                negar("Apenas o Comercial pode gerenciar clientes.");
+            }
+            return true;
+        }
+
+        // Catálogo de materiais (RF08): consulta liberada a quem tem a tela;
+        // alterar (criar, editar, excluir) só Comprador, Almoxarifado e Admin.
+        if (caminho.startsWith("/api/materiais")
+                && !metodo.equals("GET")
+                && !Set.of(COMPRADOR, ALMOXARIFADO).contains(grupo)) {
+            negar("Apenas o Comprador e o Almoxarifado podem alterar o catálogo de materiais.");
         }
 
         // Mantém a criação e o gerenciamento de usuários restritos
@@ -130,6 +161,8 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
                         "Você não tem permissão para consultar o estoque.";
                 case "usuarios", "grupos" ->
                         "Apenas o Administrador pode usar esta função.";
+                case "kanban" ->
+                        "Apenas Comercial, Projetista e Gestor podem usar o painel Kanban.";
                 default ->
                         "Seu grupo não tem permissão para acessar esta função.";
             };
@@ -148,6 +181,11 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
 
         if (caminho.startsWith("/api/fornecedores")) {
             return "fornecedores";
+        }
+
+        // Painel Kanban (RF09, RF10, RF11): Comercial, Projetista e Gestor.
+        if (caminho.startsWith("/api/kanban")) {
+            return "kanban";
         }
 
         if (ROTA_DE_COMPRAS_NA_SOLICITACAO.matcher(caminho).matches()) {
