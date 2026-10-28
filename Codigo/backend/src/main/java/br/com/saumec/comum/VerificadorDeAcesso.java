@@ -125,6 +125,14 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             return true;
         }
 
+        // Catálogo de materiais (RF08): consulta liberada a quem tem a tela;
+        // alterar (criar, editar, excluir) só Comprador, Almoxarifado e Admin.
+        if (caminho.startsWith("/api/materiais")
+                && !metodo.equals("GET")
+                && !Set.of(COMPRADOR, ALMOXARIFADO).contains(grupo)) {
+            negar("Apenas o Comprador e o Almoxarifado podem alterar o catálogo de materiais.");
+        }
+
         // Mantém a criação e o gerenciamento de usuários restritos
         // ao Administrador.
         if (rotaDoAdministrador(caminho, metodo)) {

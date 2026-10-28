@@ -112,9 +112,12 @@ export function podeComprar(usuario) {
     );
 }
 
-// Pode editar o catálogo se tiver acesso à tela do catálogo.
+// Consulta ao catálogo é ampla, mas só Comprador, Almoxarifado e
+// Administrador podem alterá-lo (criar, editar e excluir materiais).
 export function podeEditarCatalogo(usuario) {
-    return usuarioPodeAcessar(usuario, 'catalogo-materiais');
+    return ['Comprador', 'Almoxarifado', 'Administrador'].includes(
+        obterPerfilUsuario(usuario)
+    );
 }
 
 export const itensMenu = [

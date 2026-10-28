@@ -105,7 +105,7 @@ public class GrupoService {
 
         if (repository.existsByNomeIgnoreCase(nome)) {
             throw new IllegalArgumentException(
-                "Já existe um grupo com esse nome."
+                "Já existe um grupo com o nome " + nome + "."
             );
         }
 
