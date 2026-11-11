@@ -69,7 +69,8 @@ Abra <http://localhost:8080/h2-console>, use `jdbc:h2:mem:saumec`, usuário `sa`
 | Consultar clientes; painel Kanban | Comercial, Projetista e Gestor |
 | Cadastrar e alterar projetos/OS; prazos internos | Projetista e Gestor |
 | Recebimentos | Almoxarifado |
-| Estoque; alterar o catálogo | Comprador e Almoxarifado |
+| Consultar estoque | Comprador e Almoxarifado |
+| Registrar baixa de material; alterar o catálogo | Almoxarifado |
 | Consultar catálogo e solicitações; criar solicitação | Todos (Funcionário e Almoxarifado veem só as próprias solicitações) |
 
 O Administrador pode tudo.
@@ -88,6 +89,7 @@ O Administrador pode tudo.
 | `GET /api/orcamentos` · `POST /api/orcamentos` | Lista e registra orçamentos comerciais; cada novo registro entra na etapa “Orçamento” |
 | `GET /api/recebimentos/pendentes` · `POST /api/recebimentos/{id}/confirmar` | Compras a receber · confirma e dá entrada no estoque |
 | `GET /api/estoque` | Saldo por material, paginado (`busca`, `ordenarPor`, `direcao`, `pagina`, `tamanho`) |
+| `GET /api/estoque/{materialId}/saldo` · `POST /api/estoque/baixas` | Consulta saldo · registra consumo vinculado a Projeto/OS sem permitir saldo negativo |
 | `/api/materiais`, `/api/fornecedores`, `/api/clientes` | CRUD do catálogo, dos fornecedores e dos clientes |
 | `GET/POST /api/projetos-os` · `PUT /api/projetos-os/{id}` | Projetos do cliente e ordens de serviço |
 | `GET/PUT /api/projetos-os/{id}/prazos` | Prazos internos de cada setor |
