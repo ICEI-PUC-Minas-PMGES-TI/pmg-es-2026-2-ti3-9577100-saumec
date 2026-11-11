@@ -22,6 +22,7 @@ import PainelKanbanPage from './pages/PainelKanbanPage';
 import AcompanhamentoProjetosPage from './pages/AcompanhamentoProjetosPage';
 import IndicadoresComprasPage from './pages/IndicadoresComprasPage';
 import SobrasPage from './pages/SobrasPage';
+import HistoricoPage from './pages/HistoricoPage';
 
 import {
     obterPaginaInicial,
@@ -223,6 +224,8 @@ function App() {
                 <AcompanhamentoProjetosPage />
             ) : paginaRenderizada === 'indicadores-compras' ? (
                 <IndicadoresComprasPage />
+            ) : paginaRenderizada === 'historico' ? (
+                <HistoricoPage />
             ) : paginaRenderizada === 'projetos-os' ? (
                 <ProjetosOsPage />
             ) : paginaRenderizada === 'prazos-internos' ? (

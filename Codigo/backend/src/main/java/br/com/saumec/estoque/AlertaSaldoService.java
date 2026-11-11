@@ -22,7 +22,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * RF30 (T4): avisa o comprador quando o material de uma solicitação já tem
  * saldo em estoque. Só vale antes da compra e não impede a cotação.
- * As sobras (T2) entram neste cálculo quando forem registradas no sistema.
+ * Sobras registradas e ainda não devolvidas também contam como saldo
+ * disponível; depois da devolução elas entram pela movimentação de estoque.
  */
 @Service
 public class AlertaSaldoService {

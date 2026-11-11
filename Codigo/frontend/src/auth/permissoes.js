@@ -43,6 +43,7 @@ const paginasPorPerfil = {
     Gestor: [
         'acompanhamento-projetos',
         'indicadores-compras',
+        'historico',
         'projetos-os',
         'prazos-internos',
         'kanban',
@@ -53,6 +54,7 @@ const paginasPorPerfil = {
     Administrador: [
         'acompanhamento-projetos',
         'indicadores-compras',
+        'historico',
         'painel',
         'solicitacao-material',
         'catalogo-materiais',
@@ -99,7 +101,28 @@ export function usuarioPodeAcessar(usuario, pagina) {
     return obterPaginasPermitidas(usuario).includes(pagina);
 }
 
+// Primeira tela de cada perfil depois do login. A ordem das permissões
+// que vem do backend não é garantida, e sem esta lista vários perfis
+// caíam no Catálogo de materiais.
+const paginaInicialPorPerfil = {
+    Funcionário: 'painel',
+    Comprador: 'painel',
+    Almoxarifado: 'recebimento-materiais',
+    Comercial: 'orcamento-comercial',
+    Projetista: 'painel',
+    Gestor: 'acompanhamento-projetos',
+    Administrador: 'painel',
+};
+
 export function obterPaginaInicial(usuario) {
+    const paginaDoPerfil =
+        paginaInicialPorPerfil[obterPerfilUsuario(usuario)];
+
+    // Usa a tela do perfil só se o grupo ainda tiver acesso a ela.
+    if (paginaDoPerfil && usuarioPodeAcessar(usuario, paginaDoPerfil)) {
+        return paginaDoPerfil;
+    }
+
     return obterPaginasPermitidas(usuario)[0] || 'login';
 }
 
@@ -129,6 +152,7 @@ export function podeEditarCatalogo(usuario) {
 export const itensMenu = [
     { pagina: 'acompanhamento-projetos', texto: 'Acompanhamento de projetos' },
     { pagina: 'indicadores-compras', texto: 'Indicadores de compras' },
+    { pagina: 'historico', texto: 'Histórico' },
     { pagina: 'projetos-os', texto: 'Projetos e OS' },
     { pagina: 'prazos-internos', texto: 'Prazos internos' },
     { pagina: 'painel', texto: 'Solicitações' },
@@ -151,6 +175,7 @@ export const itensMenu = [
 export const paginasDisponiveis = [
     { pagina: 'acompanhamento-projetos', texto: 'Acompanhamento de projetos' },
     { pagina: 'indicadores-compras', texto: 'Indicadores de compras' },
+    { pagina: 'historico', texto: 'Histórico de alterações' },
     { pagina: 'painel', texto: 'Solicitações' },
     { pagina: 'solicitacao-material', texto: 'Nova solicitação' },
     { pagina: 'catalogo-materiais', texto: 'Catálogo de materiais' },

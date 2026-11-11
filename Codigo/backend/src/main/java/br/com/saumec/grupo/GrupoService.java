@@ -33,7 +33,8 @@ public class GrupoService {
                 "painel",
                 "catalogo-materiais",
                 "estoque",
-                "recebimento-materiais"
+                "recebimento-materiais",
+                "sobras"
             ),
             "Comercial", Set.of(
                 "orcamento-comercial",
@@ -53,6 +54,7 @@ public class GrupoService {
             "Gestor", Set.of(
                 "acompanhamento-projetos",
                 "indicadores-compras",
+                "historico",
                 "projetos-os",
                 "prazos-internos",
                 "kanban",
@@ -62,6 +64,7 @@ public class GrupoService {
             "Administrador", Set.of(
                 "acompanhamento-projetos",
                 "indicadores-compras",
+                "historico",
                 "painel",
                 "solicitacao-material",
                 "catalogo-materiais",
@@ -70,6 +73,7 @@ public class GrupoService {
                 "fornecedores",
                 "estoque",
                 "recebimento-materiais",
+                "sobras",
                 "usuarios",
                 "grupos",
                 "projetos-os",

@@ -1,9 +1,9 @@
 package br.com.saumec.estoque;
 
 import br.com.saumec.estoque.MovimentacaoEstoqueRepository.SaldoMaterial;
+import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
 import br.com.saumec.solicitacao.Solicitacao;
-import br.com.saumec.materialcatalogo.MaterialCatalogo;
 
 import java.text.Collator;
 import java.text.Normalizer;
@@ -120,6 +120,8 @@ public class EstoqueService {
         return movimentacaoRepository.save(entrada);
     }
 
+    // Chamado quando uma sobra de Projeto/OS volta ao almoxarifado (Sprint 4).
+    // A devolucao soma ao saldo como uma entrada.
     @Transactional
     public MovimentacaoEstoque registrarDevolucao(MaterialCatalogo material, Integer quantidade, String observacao) {
         MovimentacaoEstoque devolucao = new MovimentacaoEstoque();

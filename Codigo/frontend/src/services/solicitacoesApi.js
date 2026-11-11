@@ -79,6 +79,12 @@ export async function criarSolicitacao(dados) {
     return response.data;
 }
 
+// RF12 e RF43 (T5): histórico de alterações, do Gestor e do Administrador.
+export async function buscarHistorico(filtros = {}, signal) {
+    const response = await api.get('/historico', { params: filtros, signal });
+    return response.data;
+}
+
 // ---------- Cotações ----------
 
 export async function buscarCotacoes(idSolicitacao) {
