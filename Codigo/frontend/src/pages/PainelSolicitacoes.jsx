@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import FiltroPainelSolicitacoes from '../components/Filters/FiltroPainelSolicitacoes';
 import TabelaPainelSolicitacoes from '../components/Table/TabelaPainelSolicitacoes';
 import ModalPainelSolicitacao from '../components/ModalPainelSolicitacao';
-import { podeComprar } from '../auth/permissoes';
+import { podeComprar, usuarioPodeAcessar } from '../auth/permissoes';
+import { buscarAlertasSaldo } from '../services/solicitacoesApi';
 
 const filtrosIniciais = {
     pesquisa: '',
@@ -29,6 +30,36 @@ function PainelSolicitacoes({
         useState(null);
 
     const acoesDeCompra = podeComprar(usuario);
+
+    // RF30 (T4): aviso de saldo em estoque, só para quem compra. O aviso
+    // não bloqueia a cotação; se a consulta falhar, o painel segue normal.
+    const veAlertas = acoesDeCompra && usuarioPodeAcessar(usuario, 'estoque');
+    const [alertasSaldo, setAlertasSaldo] = useState({});
+
+    useEffect(() => {
+        if (!veAlertas) {
+            return undefined;
+        }
+
+        let ativo = true;
+
+        buscarAlertasSaldo()
+            .then((alertas) => {
+                if (!ativo) return;
+                const porSolicitacao = {};
+                alertas.forEach((alerta) => {
+                    porSolicitacao[alerta.solicitacaoId] = alerta;
+                });
+                setAlertasSaldo(porSolicitacao);
+            })
+            .catch(() => {
+                if (ativo) setAlertasSaldo({});
+            });
+
+        return () => {
+            ativo = false;
+        };
+    }, [veAlertas, solicitacoes]);
 
     const itensPorPagina = 6;
 
@@ -117,6 +148,7 @@ function PainelSolicitacoes({
 
                 <TabelaPainelSolicitacoes
                     solicitacoes={solicitacoesDaPagina}
+                    alertasSaldo={veAlertas ? alertasSaldo : {}}
                     abrirDetalhes={setSolicitacaoSelecionada}
                     abrirPaginaCotacao={abrirPaginaCotacao}
                     abrirPaginaCompra={abrirPaginaCompra}

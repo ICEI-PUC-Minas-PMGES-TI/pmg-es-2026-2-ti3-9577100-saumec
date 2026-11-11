@@ -60,6 +60,12 @@ export async function buscarAcompanhamentoProjetos(filtros = {}, signal) {
     return response.data;
 }
 
+// RF42 (T7): indicadores de compras do gestor.
+export async function buscarIndicadoresCompras(filtros = {}) {
+    const response = await api.get('/indicadores-compras', { params: filtros });
+    return response.data;
+}
+
 export async function buscarSolicitacoes(filtros = {}) {
     const response = await api.get('/solicitacoes', {
         params: filtros,
@@ -221,6 +227,12 @@ export async function buscarEstoque(parametros = {}) {
         params: parametros,
     });
 
+    return response.data;
+}
+
+// RF30 (T4): solicitações antes da compra cujo material já tem saldo.
+export async function buscarAlertasSaldo() {
+    const response = await api.get('/estoque/alertas-saldo');
     return response.data;
 }
 

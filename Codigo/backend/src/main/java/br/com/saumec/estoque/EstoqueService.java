@@ -158,7 +158,7 @@ public class EstoqueService {
         return comparador.thenComparing(porMaterial);
     }
 
-    private String normalizar(String texto) {
+    static String normalizar(String texto) {
         if (texto == null) {
             return "";
         }

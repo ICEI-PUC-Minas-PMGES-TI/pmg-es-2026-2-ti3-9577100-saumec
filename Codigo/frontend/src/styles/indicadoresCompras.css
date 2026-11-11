@@ -1,0 +1,33 @@
+/* RF42 (T7): mesma linguagem visual do Acompanhamento de projetos (T6). */
+.indicadores-page { color: #172b4d; max-width: 1600px; margin: 0 auto; }
+.indicadores-topo { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px; border-radius: 10px; background: #1f3c7a; color: #fff; }
+.indicadores-topo h1 { font-size: clamp(24px, 2.5vw, 34px); line-height: 1.2; }
+.indicadores-topo p { margin-top: 12px; max-width: 72ch; color: #e0e8f6; line-height: 1.6; font-size: 14px; }
+.indicadores-page button { min-height: 44px; padding: 10px 16px; border: 1px solid #bdc9da; border-radius: 7px; background: #fff; color: #1f3c7a; font: inherit; font-size: 14px; cursor: pointer; }
+.indicadores-page button:hover:not(:disabled) { background: #edf2fa; border-color: #1f3c7a; }
+.indicadores-page button:disabled { opacity: .55; cursor: not-allowed; }
+.indicadores-page :focus-visible { outline: 3px solid #ef7d00; outline-offset: 3px; }
+.indicadores-filtros { display: grid; grid-template-columns: 1fr 1fr 2fr auto; align-items: end; gap: 18px; margin-top: 24px; }
+.indicadores-filtros > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.indicadores-filtros label { font-size: 13px; font-weight: 700; }
+.indicadores-filtros input, .indicadores-filtros select { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid #bdc9da; border-radius: 7px; color: #25364a; background: #fff; font: inherit; font-weight: 400; }
+.indicadores-nota { margin: 10px 0 22px; color: #526174; font-size: 12px; line-height: 1.6; }
+.indicadores-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 26px; }
+.indicadores-card { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid #dce3eb; border-left: 5px solid #1f3c7a; border-radius: 10px; background: #fff; }
+.indicadores-card.atrasados { border-left-color: #c53030; }
+.indicadores-card.prazo { border-left-color: #ef7d00; }
+.indicadores-card span { color: #526174; font-size: 13px; font-weight: 700; }
+.indicadores-card strong { color: #1f3c7a; font-size: 32px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.indicadores-card small { color: #526174; font-size: 12px; line-height: 1.5; }
+.indicadores-subtitulo { margin-bottom: 12px; color: #1f3c7a; font-size: 18px; }
+.indicadores-tabela { width: 100%; overflow-x: auto; border: 1px solid #dce3eb; border-radius: 10px; background: #fff; }
+.indicadores-tabela table { width: 100%; min-width: 720px; border-collapse: collapse; text-align: left; font-size: 13px; }
+.indicadores-tabela th { background: #edf2fa; color: #1f3c7a; font-weight: 700; }
+.indicadores-tabela th, .indicadores-tabela td { padding: 14px 16px; border: 0; border-bottom: 1px solid #e4e9ef; vertical-align: top; line-height: 1.5; }
+.indicadores-tabela tr:last-child td { border-bottom: 0; }
+.indicadores-atraso { display: inline-block; white-space: nowrap; padding: 4px 8px; border-radius: 5px; background: #fce8e6; color: #a1271c; font-weight: 700; font-size: 12px; }
+.indicadores-estado, .indicadores-erro { padding: 24px; background: #fff; border: 1px solid #dce3eb; border-radius: 10px; line-height: 1.6; }
+.indicadores-erro { margin-bottom: 20px; color: #a1271c; background: #fff5f3; }
+.indicadores-erro button { margin-top: 12px; }
+@media (max-width: 900px) { .indicadores-filtros { grid-template-columns: 1fr 1fr; } .indicadores-cards { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .indicadores-topo { padding: 22px; align-items: flex-start; flex-direction: column; gap: 16px; } .indicadores-filtros { grid-template-columns: 1fr; } }

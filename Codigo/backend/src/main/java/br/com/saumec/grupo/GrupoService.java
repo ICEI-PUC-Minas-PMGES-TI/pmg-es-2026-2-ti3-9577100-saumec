@@ -52,6 +52,7 @@ public class GrupoService {
             ),
             "Gestor", Set.of(
                 "acompanhamento-projetos",
+                "indicadores-compras",
                 "projetos-os",
                 "prazos-internos",
                 "kanban",
@@ -60,6 +61,7 @@ public class GrupoService {
             ),
             "Administrador", Set.of(
                 "acompanhamento-projetos",
+                "indicadores-compras",
                 "painel",
                 "solicitacao-material",
                 "catalogo-materiais",

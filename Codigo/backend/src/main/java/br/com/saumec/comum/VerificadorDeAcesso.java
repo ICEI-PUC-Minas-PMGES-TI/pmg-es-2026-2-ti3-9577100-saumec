@@ -168,6 +168,8 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
                         "Apenas o Almoxarifado pode usar esta função.";
                 case "estoque" ->
                         "Você não tem permissão para consultar o estoque.";
+                case "indicadores-compras" ->
+                        "Apenas Gestor e Administrador podem consultar os indicadores de compras.";
                 case "usuarios", "grupos" ->
                         "Apenas o Administrador pode usar esta função.";
                 case "kanban" ->
@@ -186,6 +188,11 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
 
         if (caminho.startsWith("/api/compras")) {
             return "compras";
+        }
+
+        // Indicadores de compras (RF42/T7): consulta do Gestor e do Administrador.
+        if (caminho.startsWith("/api/indicadores-compras")) {
+            return "indicadores-compras";
         }
 
         if (caminho.startsWith("/api/fornecedores")) {

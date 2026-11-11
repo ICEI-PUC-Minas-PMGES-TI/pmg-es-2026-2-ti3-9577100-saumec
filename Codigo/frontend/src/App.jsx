@@ -20,6 +20,7 @@ import ClientesPage from './pages/ClientesPage';
 import PrazosInternosPage from './pages/PrazosInternosPage';
 import PainelKanbanPage from './pages/PainelKanbanPage';
 import AcompanhamentoProjetosPage from './pages/AcompanhamentoProjetosPage';
+import IndicadoresComprasPage from './pages/IndicadoresComprasPage';
 
 import {
     obterPaginaInicial,
@@ -217,6 +218,8 @@ function App() {
                 <ClientesPage />
             ) : paginaRenderizada === 'acompanhamento-projetos' ? (
                 <AcompanhamentoProjetosPage />
+            ) : paginaRenderizada === 'indicadores-compras' ? (
+                <IndicadoresComprasPage />
             ) : paginaRenderizada === 'projetos-os' ? (
                 <ProjetosOsPage />
             ) : paginaRenderizada === 'prazos-internos' ? (
