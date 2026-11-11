@@ -11,6 +11,7 @@ import {
 import ModalGrupo from '../../components/modal/ModalGrupo';
 
 import '../../styles/usuariosPage.css';
+import '../../styles/padraoTelas.css';
 
 function GruposPage() {
     const [grupos, setGrupos] = useState([]);
@@ -21,24 +22,32 @@ function GruposPage() {
     const [grupoSelecionado, setGrupoSelecionado] = useState(null);
     const [modalAberto, setModalAberto] = useState(false);
 
-    async function carregarGrupos() {
-        try {
-            const dados = await buscarTodosGrupos();
-            setGrupos(dados);
-        } catch (erro) {
-            setMensagem(
-                mensagemDeErro(
-                    erro,
-                    'Não foi possível carregar os grupos.'
-                )
-            );
-        } finally {
-            setCarregando(false);
-        }
-    }
-
+    // Carrega os grupos ao abrir a tela. A flag evita atualizar o estado
+    // depois que a tela foi fechada.
     useEffect(() => {
-        carregarGrupos();
+        let ativo = true;
+
+        buscarTodosGrupos()
+            .then((dados) => {
+                if (ativo) setGrupos(dados);
+            })
+            .catch((erro) => {
+                if (ativo) {
+                    setMensagem(
+                        mensagemDeErro(
+                            erro,
+                            'Não foi possível carregar os grupos.'
+                        )
+                    );
+                }
+            })
+            .finally(() => {
+                if (ativo) setCarregando(false);
+            });
+
+        return () => {
+            ativo = false;
+        };
     }, []);
 
     const gruposFiltrados = useMemo(() => {
@@ -107,10 +116,14 @@ function GruposPage() {
     }
 
     return (
-        <section className="painel-principal">
-            <div className="titulo-pagina">
-                <h1>Gerenciamento de Grupos</h1>
-            </div>
+        <>
+        <section className="tela-padrao grupos-page">
+            <header className="tela-hero">
+                <div>
+                    <span className="tela-hero-label">Administração</span>
+                    <h1>Gerenciamento de Grupos</h1>
+                </div>
+            </header>
 
             {mensagem && (
                 <p className="mensagem-formulario" role="status">
@@ -118,10 +131,13 @@ function GruposPage() {
                 </p>
             )}
 
-            <div className="barra-acoes-usuarios">
-                <div className="busca-box">
+            <div className="tela-cartao">
+            <h2 className="tela-cartao-titulo">Grupos cadastrados</h2>
+
+            <div className="tela-barra">
+                <div className="tela-campo">
                     <label htmlFor="pesquisaGrupo">
-                        BUSCA RÁPIDA
+                        Busca rápida
                     </label>
 
                     <input
@@ -133,7 +149,7 @@ function GruposPage() {
                     />
                 </div>
 
-                <div className="botoes-topo">
+                <div className="tela-barra-acoes">
                     <button
                         type="button"
                         className="btn-confirmar"
@@ -147,7 +163,7 @@ function GruposPage() {
                 </div>
             </div>
 
-            <div className="table-container">
+            <div className="tela-tabela">
                 <table className="tabela-usuarios">
                     <thead>
                         <tr>
@@ -201,7 +217,11 @@ function GruposPage() {
                                         {grupo.paginasPermitidas?.length ?? 0}
                                     </td>
 
-                                    <td>{grupo.ativo ? 'Sim' : 'Não'}</td>
+                                    <td>
+                                        <span className={`tela-selo ${grupo.ativo ? 'ativo' : 'inativo'}`}>
+                                            {grupo.ativo ? 'Sim' : 'Não'}
+                                        </span>
+                                    </td>
 
                                     <td style={{ textAlign: 'center' }}>
                                         <span
@@ -218,16 +238,19 @@ function GruposPage() {
                 </table>
             </div>
 
-            <div className="rodape-tabela">
+            <div className="tela-rodape">
                 <span>
                     Exibindo {gruposFiltrados.length} grupos
                 </span>
 
                 <span>● ativo ○ inativo</span>
             </div>
+            </div>
+        </section>
 
             {modalAberto && (
                 <ModalGrupo
+                    key={grupoSelecionado?.id ?? 'novo'}
                     grupo={grupoSelecionado}
                     fecharModal={() => {
                         setModalAberto(false);
@@ -236,7 +259,7 @@ function GruposPage() {
                     salvarGrupo={handleSalvarGrupo}
                 />
             )}
-        </section>
+        </>
     );
 }
 

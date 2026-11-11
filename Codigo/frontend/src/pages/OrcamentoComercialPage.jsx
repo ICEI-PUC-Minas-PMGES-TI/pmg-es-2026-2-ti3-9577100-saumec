@@ -7,6 +7,7 @@ import {
     mensagemDeErro
 } from '../services/solicitacoesApi';
 
+import '../styles/padraoTelas.css';
 import '../styles/orcamentoComercial.css';
 
 const materialVazio = { materialCatalogoId: '', quantidade: '1' };
@@ -123,20 +124,21 @@ function OrcamentoComercialPage({ abrirKanban }) {
     }
 
     return (
-        <section className="orcamento-comercial-page">
-            <header className="orcamento-comercial-header">
+        <section className="orcamento-comercial-page tela-padrao">
+            <header className="tela-hero">
                 <div>
-                    <span className="orcamento-comercial-eyebrow">COMERCIAL</span>
+                    <span className="tela-hero-label">Comercial</span>
                     <h1>Orçamento comercial</h1>
                     <p>Registre uma nova proposta comercial.</p>
                 </div>
-                <button
-                    className="orcamento-botao secundario"
-                    type="button"
-                    onClick={abrirKanban}
-                >
-                    Ver Kanban
-                </button>
+                <div className="tela-hero-acoes">
+                    <button
+                        type="button"
+                        onClick={abrirKanban}
+                    >
+                        Ver Kanban
+                    </button>
+                </div>
             </header>
 
             {erro && <p className="orcamento-mensagem erro" role="alert">{erro}</p>}
@@ -147,8 +149,8 @@ function OrcamentoComercialPage({ abrirKanban }) {
                 </p>
             )}
 
-            <section className="orcamento-painel">
-                <h2>Novo orçamento</h2>
+            <section className="orcamento-painel tela-cartao">
+                <h2 className="tela-cartao-titulo">Novo orçamento</h2>
                 <form className="orcamento-formulario" onSubmit={salvar}>
                     <div className="orcamento-campo">
                         <label htmlFor="orcamento-cliente">Cliente *</label>

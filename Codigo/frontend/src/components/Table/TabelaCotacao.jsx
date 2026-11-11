@@ -27,7 +27,7 @@ function TabelaCotacao({ cotacoes, quantidade, selecionada, selecionar, podeEsco
                     <tbody>
                         {cotacoes.length === 0 ? (
                             <tr>
-                                <td colSpan="9">
+                                <td colSpan="9" className="tela-vazio">
                                     Nenhuma cotação registrada. Use o formulário abaixo para registrar a primeira.
                                 </td>
                             </tr>
@@ -52,7 +52,9 @@ function TabelaCotacao({ cotacoes, quantidade, selecionada, selecionar, podeEsco
                                     <td>{cotacao.condicaoPagamento}</td>
                                     <td>{formatarData(cotacao.validade)}</td>
                                     <td>{cotacao.observacao || '—'}</td>
-                                    <td>{cotacao.aprovada ? <strong>Aprovada</strong> : 'Em análise'}</td>
+                                    <td>{cotacao.aprovada
+                                        ? <span className="tela-selo ativo">Aprovada</span>
+                                        : <span className="tela-selo">Em análise</span>}</td>
                                 </tr>
                             ))
                         )}

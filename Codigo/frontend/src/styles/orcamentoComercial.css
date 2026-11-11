@@ -1,43 +1,18 @@
+/* Orçamento comercial: complementa o padrão de styles/padraoTelas.css. */
+
 .orcamento-comercial-page {
     display: grid;
-    gap: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-    color: #222;
+    align-content: start;
+    gap: 18px;
 }
 
-.orcamento-comercial-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+.orcamento-comercial-page .tela-hero,
+.orcamento-comercial-page .tela-cartao {
+    margin-bottom: 0;
 }
 
-.orcamento-comercial-header h1 {
-    margin: 4px 0;
-}
-
-.orcamento-comercial-header p {
-    margin: 6px 0 0;
-    color: #666;
-}
-
-.orcamento-comercial-eyebrow {
-    color: #687387;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .08em;
-}
-
-.orcamento-painel {
-    padding: 20px;
-    border: 1px solid #d8dde5;
-    border-radius: 8px;
-    background: #fff;
-}
-
-.orcamento-painel h2 {
-    margin: 0 0 18px;
-    font-size: 18px;
+.orcamento-painel .orcamento-formulario {
+    padding: 20px 18px;
 }
 
 .orcamento-formulario,
@@ -50,10 +25,13 @@
     gap: 18px;
 }
 
-.orcamento-campo label {
-    color: #414a59;
-    font-size: 13px;
-    font-weight: 600;
+.orcamento-campo label,
+.orcamento-materiais legend {
+    color: #526174;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
 }
 
 .orcamento-campo input,
@@ -61,37 +39,41 @@
 .orcamento-campo textarea {
     box-sizing: border-box;
     width: 100%;
-    min-height: 40px;
-    padding: 9px 11px;
-    border: 1px solid #c5ccd6;
-    border-radius: 5px;
-    background: #fff;
-    color: #222;
+    min-height: 42px;
+    padding: 11px 12px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    outline: none;
+    background: #ffffff;
+    color: #25364a;
     font: inherit;
+    font-size: 13px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .orcamento-campo textarea {
     resize: vertical;
 }
 
-.orcamento-campo :focus {
-    outline: 2px solid #99b8e4;
-    outline-offset: 1px;
+.orcamento-campo input:focus,
+.orcamento-campo select:focus,
+.orcamento-campo textarea:focus {
+    border-color: #1f3c7a;
+    box-shadow: 0 0 0 3px rgba(31, 60, 122, 0.11), inset 4px 0 0 #ef7d00;
 }
 
 .orcamento-materiais {
     display: grid;
     gap: 14px;
+    margin: 0;
     padding: 16px;
-    border: 1px solid #d8dde5;
-    border-radius: 6px;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    background: #f8fafc;
 }
 
 .orcamento-materiais legend {
     padding: 0 6px;
-    color: #414a59;
-    font-size: 13px;
-    font-weight: 700;
 }
 
 .orcamento-material-linha {
@@ -110,60 +92,88 @@
 .orcamento-acoes {
     display: flex;
     justify-content: flex-end;
+    padding-top: 16px;
+    border-top: 1px solid #e4e9ef;
 }
 
 .orcamento-botao,
 .orcamento-remover-material {
     min-height: 38px;
-    padding: 8px 14px;
-    border: 1px solid #b7c0cc;
-    border-radius: 5px;
-    background: #f6f8fa;
-    color: #243247;
+    padding: 0 16px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #526174;
     font: inherit;
+    font-size: 13px;
+    font-weight: 800;
     cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.orcamento-materiais > .orcamento-botao {
+    justify-self: start;
+}
+
+.orcamento-botao:hover:not(:disabled),
+.orcamento-remover-material:hover:not(:disabled) {
+    border-color: rgba(239, 125, 0, 0.42);
+    background: #fff7ef;
+    color: #9a5200;
 }
 
 .orcamento-botao.principal {
-    border-color: #245da8;
-    background: #245da8;
-    color: #fff;
-    font-weight: 600;
+    border-color: #1f3c7a;
+    background: #1f3c7a;
+    box-shadow: 0 7px 14px rgba(31, 60, 122, 0.16);
+    color: #ffffff;
+}
+
+.orcamento-botao.principal:hover:not(:disabled) {
+    background: #192f62;
+    color: #ffffff;
 }
 
 .orcamento-botao:disabled,
 .orcamento-remover-material:disabled {
     cursor: not-allowed;
-    opacity: .55;
+    opacity: 0.55;
+    box-shadow: none;
 }
 
 .orcamento-mensagem,
 .orcamento-aviso {
     margin: 0;
-    padding: 12px 14px;
-    border-radius: 5px;
+    padding: 13px 15px;
+    border: 1px solid transparent;
+    border-left-width: 5px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
 }
 
 .orcamento-mensagem.erro {
-    background: #fff0f0;
-    color: #9d2222;
+    border-color: rgba(197, 48, 48, 0.24);
+    border-left-color: #c53030;
+    background: #fff5f3;
+    color: #a1271c;
 }
 
 .orcamento-mensagem.sucesso {
-    background: #edf8ef;
-    color: #216b35;
+    border-color: rgba(25, 161, 161, 0.24);
+    border-left-color: #19a1a1;
+    background: #edf8f7;
+    color: #126660;
 }
 
 .orcamento-aviso {
-    background: #fff8e6;
-    color: #785a12;
+    border-color: rgba(239, 125, 0, 0.24);
+    border-left-color: #ef7d00;
+    background: #fff8f1;
+    color: #6f3c00;
 }
 
 @media (max-width: 650px) {
-    .orcamento-painel {
-        padding: 14px;
-    }
-
     .orcamento-material-linha,
     .orcamento-dados-comerciais {
         grid-template-columns: 1fr;

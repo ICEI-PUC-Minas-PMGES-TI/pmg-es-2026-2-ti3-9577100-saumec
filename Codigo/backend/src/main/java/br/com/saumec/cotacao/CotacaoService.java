@@ -2,6 +2,9 @@ package br.com.saumec.cotacao;
 
 import br.com.saumec.fornecedor.Fornecedor;
 import br.com.saumec.fornecedor.FornecedorRepository;
+import br.com.saumec.historico.AcaoHistorico;
+import br.com.saumec.historico.HistoricoService;
+import br.com.saumec.historico.TipoEntidade;
 import br.com.saumec.solicitacao.Cotacao;
 import br.com.saumec.solicitacao.Solicitacao;
 import br.com.saumec.solicitacao.SolicitacaoRepository;
@@ -19,15 +22,18 @@ public class CotacaoService {
     private final PropostaFornecedorRepository repository;
     private final SolicitacaoRepository solicitacaoRepository;
     private final FornecedorRepository fornecedorRepository;
+    private final HistoricoService historicoService;
 
     public CotacaoService(
             PropostaFornecedorRepository repository,
             SolicitacaoRepository solicitacaoRepository,
-            FornecedorRepository fornecedorRepository
+            FornecedorRepository fornecedorRepository,
+            HistoricoService historicoService
     ) {
         this.repository = repository;
         this.solicitacaoRepository = solicitacaoRepository;
         this.fornecedorRepository = fornecedorRepository;
+        this.historicoService = historicoService;
     }
 
     public List<PropostaFornecedor> listar(Long idSolicitacao) {
@@ -78,10 +84,22 @@ public class CotacaoService {
         dados.setDataCotacao(LocalDate.now());
         dados.setAprovada(false);
 
+        String statusAnterior = solicitacao.getStatus();
         solicitacao.setStatus(StatusSolicitacao.COTADO.getTexto());
         solicitacaoRepository.save(solicitacao);
 
-        return repository.save(dados);
+        PropostaFornecedor salva = repository.save(dados);
+
+        String descricao = "Proposta do fornecedor " + fornecedor.getNome() + " registrada";
+        if (!StatusSolicitacao.COTADO.getTexto().equals(statusAnterior)) {
+            descricao += "; " + HistoricoService.mudanca(
+                    "Status", statusAnterior, StatusSolicitacao.COTADO.getTexto());
+        }
+        historicoService.registrar(TipoEntidade.SOLICITACAO, solicitacao.getId(),
+                HistoricoService.identificar(solicitacao.getId(), solicitacao.getMaterial()),
+                AcaoHistorico.EDICAO, descricao);
+
+        return salva;
     }
 
     // Aprova uma das cotacoes: ela vira a cotacao da solicitacao e libera a compra.
@@ -113,10 +131,19 @@ public class CotacaoService {
         aprovada.setObservacao(escolhida.getObservacao());
         aprovada.setDataAprovacao(LocalDate.now());
 
+        String statusAnterior = solicitacao.getStatus();
         solicitacao.setCotacao(aprovada);
         solicitacao.setStatus(StatusSolicitacao.APROVADO.getTexto());
 
-        return solicitacaoRepository.save(solicitacao);
+        Solicitacao salva = solicitacaoRepository.save(solicitacao);
+
+        historicoService.registrar(TipoEntidade.SOLICITACAO, salva.getId(),
+                HistoricoService.identificar(salva.getId(), salva.getMaterial()),
+                AcaoHistorico.EDICAO,
+                HistoricoService.mudanca("Status", statusAnterior, salva.getStatus())
+                        + "; cotação do fornecedor " + aprovada.getFornecedor() + " aprovada");
+
+        return salva;
     }
 
     private Solicitacao buscarSolicitacao(Long id) {

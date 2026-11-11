@@ -6,6 +6,10 @@ public class RecebimentoRequest {
 
     private String observacao;
 
+    private TipoDivergencia tipo;
+
+    private String descricaoDivergencia;
+
     public Integer getQuantidadeRecebida() {
         return quantidadeRecebida;
     }
@@ -20,6 +24,22 @@ public class RecebimentoRequest {
 
     public void setObservacao(String observacao) {
         this.observacao = observacao;
+    }
+
+    public TipoDivergencia getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(TipoDivergencia tipo) {
+        this.tipo = tipo;
+    }
+
+    public String getDescricaoDivergencia() {
+        return descricaoDivergencia;
+    }
+
+    public void setDescricaoDivergencia(String descricaoDivergencia) {
+        this.descricaoDivergencia = descricaoDivergencia;
     }
 
 }

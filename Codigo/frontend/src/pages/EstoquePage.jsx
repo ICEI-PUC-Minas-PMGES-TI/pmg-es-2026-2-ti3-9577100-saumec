@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { buscarEstoque } from '../services/solicitacoesApi';
 
+import '../styles/padraoTelas.css';
 import '../styles/estoquePage.css';
 
 const itensPorPagina = 10;
@@ -116,14 +117,21 @@ function EstoquePage() {
     }
 
     return (
-        <section className="painel-principal">
+        <section className="tela-padrao estoque-page">
 
-            <div className="titulo-pagina">
-                <h1>Consulta de Estoque</h1>
-            </div>
+            <header className="tela-hero">
+                <div>
+                    <span className="tela-hero-label">Almoxarifado</span>
+                    <h1>Consulta de Estoque</h1>
+                </div>
+            </header>
 
-            <section className="filters busca-estoque">
-                <div className="filtro">
+            <div className="tela-cartao">
+
+            <h2 className="tela-cartao-titulo">Saldo dos materiais</h2>
+
+            <section className="tela-barra busca-estoque">
+                <div className="tela-campo">
                     <label htmlFor="busca-estoque">Buscar material</label>
 
                     <input
@@ -136,7 +144,7 @@ function EstoquePage() {
                 </div>
             </section>
 
-            <div className="table-container">
+            <div className="tela-tabela">
 
                 <table className="tabela-estoque">
 
@@ -235,7 +243,7 @@ function EstoquePage() {
 
             </div>
 
-            <div className="rodape-tabela">
+            <div className="tela-rodape">
 
                 <span>
                     {dados &&
@@ -265,6 +273,8 @@ function EstoquePage() {
                     </button>
 
                 </div>
+
+            </div>
 
             </div>
 

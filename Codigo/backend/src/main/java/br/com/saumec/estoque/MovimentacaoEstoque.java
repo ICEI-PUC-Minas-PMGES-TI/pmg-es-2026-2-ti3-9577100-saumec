@@ -11,12 +11,13 @@ import jakarta.persistence.ManyToOne;
 import java.time.LocalDate;
 
 /**
- * Cada entrada ou baixa de um material do catalogo.
+ * Cada entrada, devolucao ou baixa de um material do catalogo.
  *
- * O saldo do estoque nunca e digitado: ele e a soma das entradas
- * menos a soma das baixas deste material.
+ * O saldo do estoque nunca e digitado: ele e a soma das entradas e
+ * devolucoes menos a soma das baixas deste material.
  *
- * Tipos usados: "Entrada" (ex.: recebimento confirmado na T5) e "Baixa".
+ * Tipos usados: "Entrada" (recebimento confirmado na T5), "Devolução"
+ * (sobra de Projeto/OS devolvida ao estoque) e "Baixa".
  */
 @Entity
 public class MovimentacaoEstoque {
@@ -24,6 +25,8 @@ public class MovimentacaoEstoque {
     public static final String ENTRADA = "Entrada";
 
     public static final String BAIXA = "Baixa";
+
+    public static final String DEVOLUCAO = "Devolução";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

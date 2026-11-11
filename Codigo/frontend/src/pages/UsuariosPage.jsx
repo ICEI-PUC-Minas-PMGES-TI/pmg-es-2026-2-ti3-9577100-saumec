@@ -12,6 +12,7 @@ import ModalEditarUsuario from '../components/modal/ModalEditarUsuario';
 import ModalNovoUsuario from '../components/modal/ModalNovoUsuario';
 
 import '../styles/usuariosPage.css';
+import '../styles/padraoTelas.css';
 
 function UsuariosPage() {
     const [usuarios, setUsuarios] = useState([]);
@@ -160,18 +161,26 @@ function UsuariosPage() {
     }
 
     return (
-        <section className="painel-principal">
+        <>
+        <section className="tela-padrao usuarios-page">
 
-            <div className="titulo-pagina">
-                <h1>Gerenciamento de Usuários</h1>
-            </div>
+            <header className="tela-hero">
+                <div>
+                    <span className="tela-hero-label">Administração</span>
+                    <h1>Gerenciamento de Usuários</h1>
+                </div>
+            </header>
 
             {mensagem && <p className="mensagem-formulario" role="status">{mensagem}</p>}
 
-            <div className="barra-acoes-usuarios">
+            <div className="tela-cartao">
 
-                <div className="busca-box">
-                    <label htmlFor="pesquisaUsuario">BUSCA RÁPIDA</label>
+            <h2 className="tela-cartao-titulo">Usuários cadastrados</h2>
+
+            <div className="tela-barra">
+
+                <div className="tela-campo">
+                    <label htmlFor="pesquisaUsuario">Busca rápida</label>
 
                     <input
                         id="pesquisaUsuario"
@@ -182,7 +191,7 @@ function UsuariosPage() {
                     />
                 </div>
 
-                <div className="botoes-topo">
+                <div className="tela-barra-acoes">
 
                     <button
                         type="button"
@@ -204,7 +213,7 @@ function UsuariosPage() {
 
             </div>
 
-            <div className="table-container">
+            <div className="tela-tabela">
 
                 <table className="tabela-usuarios">
 
@@ -291,7 +300,9 @@ function UsuariosPage() {
                                     </td>
 
                                     <td>
-                                        {u.ativo ? 'Sim' : 'Não'}
+                                        <span className={`tela-selo ${u.ativo ? 'ativo' : 'inativo'}`}>
+                                            {u.ativo ? 'Sim' : 'Não'}
+                                        </span>
                                     </td>
 
                                     <td style={{ textAlign: 'center' }}>
@@ -323,7 +334,7 @@ function UsuariosPage() {
 
             </div>
 
-            <div className="rodape-tabela">
+            <div className="tela-rodape">
 
                 <span>
                     Exibindo {usuariosFiltrados.length} usuários
@@ -334,6 +345,10 @@ function UsuariosPage() {
                 </span>
 
             </div>
+
+            </div>
+
+        </section>
 
             {/* Modal para Editar Usuário Existente */}
             {usuarioSelecionado && (
@@ -363,8 +378,7 @@ function UsuariosPage() {
                 />
 
             )}
-
-        </section>
+        </>
     );
 }
 

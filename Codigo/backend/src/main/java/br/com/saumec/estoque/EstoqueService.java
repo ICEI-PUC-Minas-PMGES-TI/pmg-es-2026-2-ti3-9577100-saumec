@@ -120,6 +120,19 @@ public class EstoqueService {
         return movimentacaoRepository.save(entrada);
     }
 
+    // Chamado quando uma sobra de Projeto/OS volta ao almoxarifado (Sprint 4).
+    // A devolucao soma ao saldo como uma entrada.
+    @Transactional
+    public MovimentacaoEstoque registrarDevolucao(MaterialCatalogo material, Integer quantidade, String observacao) {
+        MovimentacaoEstoque devolucao = new MovimentacaoEstoque();
+        devolucao.setMaterial(material);
+        devolucao.setTipo(MovimentacaoEstoque.DEVOLUCAO);
+        devolucao.setQuantidade(quantidade);
+        devolucao.setDataMovimentacao(LocalDate.now());
+        devolucao.setObservacao(observacao);
+        return movimentacaoRepository.save(devolucao);
+    }
+
     private MaterialCatalogo buscarPeloNome(String nomeMaterial) {
         String nomeProcurado = normalizar(nomeMaterial);
 

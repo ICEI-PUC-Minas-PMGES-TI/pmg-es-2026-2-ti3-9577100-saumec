@@ -304,6 +304,17 @@
     width: 168px;
 }
 
+/* Material e status: as mesmas larguras que vinham da antiga regra global de tabelas. */
+.catalogo-table th:nth-child(2),
+.catalogo-table td:nth-child(2) {
+    width: 110px;
+}
+
+.catalogo-table th:nth-child(7),
+.catalogo-table td:nth-child(7) {
+    width: 75px;
+}
+
 .catalogo-table th:nth-child(4),
 .catalogo-table td:nth-child(4),
 .catalogo-table th:nth-child(6),

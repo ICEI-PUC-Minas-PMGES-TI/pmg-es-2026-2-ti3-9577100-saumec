@@ -13,6 +13,7 @@ import { STATUS } from '../../data/statusSolicitacao';
 import { hojeISO } from '../../utils/formatacao';
 
 import '../../styles/cotacao.css';
+import '../../styles/padraoTelas.css';
 import '../../styles/compra.css';
 
 const dadosIniciais = {
@@ -147,7 +148,7 @@ function CompraPage({ orcamentoInicial, atualizarSolicitacao }) {
     }
 
     return (
-        <section className="compra-page">
+        <section className="compra-page tela-padrao">
 
             <div className="quote-header">
 

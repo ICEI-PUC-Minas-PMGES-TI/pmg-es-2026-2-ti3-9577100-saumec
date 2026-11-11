@@ -1,5 +1,8 @@
 package br.com.saumec.solicitacao;
 
+import br.com.saumec.historico.AcaoHistorico;
+import br.com.saumec.historico.HistoricoService;
+import br.com.saumec.historico.TipoEntidade;
 import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
 import br.com.saumec.usuario.Usuario;
@@ -21,15 +24,18 @@ public class SolicitacaoService {
     private final SolicitacaoRepository repository;
     private final MaterialCatalogoRepository materialRepository;
     private final ProjetoOsRepository projetoRepository;
+    private final HistoricoService historicoService;
 
     public SolicitacaoService(
             SolicitacaoRepository repository,
             MaterialCatalogoRepository materialRepository,
-            ProjetoOsRepository projetoRepository) {
+            ProjetoOsRepository projetoRepository,
+            HistoricoService historicoService) {
 
         this.repository = repository;
         this.materialRepository = materialRepository;
         this.projetoRepository = projetoRepository;
+        this.historicoService = historicoService;
     }
 
     // Comprador e Administrador veem a fila inteira; os demais, so as proprias.
@@ -164,7 +170,13 @@ public class SolicitacaoService {
             solicitacao.setDescricao(solicitacao.getJustificativa());
         }
 
-        return repository.save(solicitacao);
+        Solicitacao salva = repository.save(solicitacao);
+
+        historicoService.registrar(TipoEntidade.SOLICITACAO, salva.getId(),
+                HistoricoService.identificar(salva.getId(), salva.getMaterial()),
+                AcaoHistorico.CRIACAO, "Solicitação criada com status " + salva.getStatus());
+
+        return salva;
     }
 
     // Mudanca manual de status. As mudancas do fluxo (cotacao, aprovacao,
@@ -185,7 +197,13 @@ public class SolicitacaoService {
 
         solicitacao.setStatus(novo.getTexto());
 
-        return repository.save(solicitacao);
+        Solicitacao salva = repository.save(solicitacao);
+
+        historicoService.registrar(TipoEntidade.SOLICITACAO, salva.getId(),
+                HistoricoService.identificar(salva.getId(), salva.getMaterial()),
+                AcaoHistorico.EDICAO, HistoricoService.mudanca("Status", atual.getTexto(), novo.getTexto()));
+
+        return salva;
     }
 
     public static boolean veTodas(Usuario usuario) {

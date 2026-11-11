@@ -68,7 +68,7 @@ function FiltroPainelSolicitacoes({
                 <div className="filtro">
                     <label htmlFor="filtro-data-inicial">Período</label>
 
-                    <div style={{ display: 'flex', gap: '4px' }}>
+                    <div className="filtro-periodo">
 
                         <input
                             id="filtro-data-inicial"
@@ -109,16 +109,17 @@ function FiltroPainelSolicitacoes({
 
                 </div>
 
+                <div className="filtro filtro-acoes">
+                    <button
+                        type="button"
+                        className="btn-limpar"
+                        onClick={limparFiltros}
+                    >
+                        Limpar filtros
+                    </button>
+                </div>
+
             </div>
-
-
-            <button
-                type="button"
-                className="btn-limpar"
-                onClick={limparFiltros}
-            >
-                Limpar filtros
-            </button>
 
         </section>
     );

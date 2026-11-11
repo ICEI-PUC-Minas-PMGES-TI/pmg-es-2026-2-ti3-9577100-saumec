@@ -18,7 +18,13 @@
 
 .clientes-table th:first-child,
 .clientes-table td:first-child {
-    width: 158px;
+    width: 172px;
+}
+
+/* Nome: a mesma largura que vinha da antiga regra global de tabelas. */
+.clientes-table th:nth-child(2),
+.clientes-table td:nth-child(2) {
+    width: 110px;
 }
 
 .clientes-table th:nth-child(3),
