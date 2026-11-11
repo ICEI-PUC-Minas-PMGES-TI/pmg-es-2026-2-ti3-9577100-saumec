@@ -55,6 +55,17 @@ class EstoqueAcessoTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void compradorNaoPodeRegistrarBaixa() throws Exception {
+        mockMvc.perform(post("/api/estoque/baixas")
+                        .header("Authorization", "Bearer " + fazerLogin("maria@empresa.com"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"materialId\":1,\"quantidade\":1,\"projetoOsId\":1}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.erro").value(
+                        "Apenas o Almoxarifado pode registrar baixas de material."));
+    }
+
     private String fazerLogin(String email) throws Exception {
         String resposta = mockMvc.perform(post("/api/usuarios/login")
                         .contentType(MediaType.APPLICATION_JSON)

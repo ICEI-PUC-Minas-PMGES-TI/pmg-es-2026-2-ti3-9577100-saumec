@@ -1,6 +1,7 @@
 package br.com.saumec.estoque;
 
 import br.com.saumec.materialcatalogo.MaterialCatalogo;
+import br.com.saumec.projeto.ProjetoOs;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -35,6 +36,10 @@ public class MovimentacaoEstoque {
     @JoinColumn(name = "material_id", nullable = false)
     private MaterialCatalogo material;
 
+    @ManyToOne
+    @JoinColumn(name = "projeto_os_id")
+    private ProjetoOs projetoOs;
+
     private String tipo;
 
     private Integer quantidade;
@@ -57,6 +62,14 @@ public class MovimentacaoEstoque {
 
     public void setMaterial(MaterialCatalogo material) {
         this.material = material;
+    }
+
+    public ProjetoOs getProjetoOs() {
+        return projetoOs;
+    }
+
+    public void setProjetoOs(ProjetoOs projetoOs) {
+        this.projetoOs = projetoOs;
     }
 
     public String getTipo() {

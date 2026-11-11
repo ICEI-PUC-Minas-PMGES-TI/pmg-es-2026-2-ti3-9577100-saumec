@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 
-import { buscarEstoque } from '../services/solicitacoesApi';
+import {
+    buscarEstoque,
+    buscarMateriaisCatalogo,
+    buscarProjetosOs,
+    buscarSaldoEstoque,
+    mensagemDeErro,
+    registrarBaixaMaterial
+} from '../services/solicitacoesApi';
 
 import '../styles/estoquePage.css';
 
@@ -26,7 +33,9 @@ function formatarQuantidade(valor) {
     return Number(valor || 0).toLocaleString('pt-BR');
 }
 
-function EstoquePage() {
+function EstoquePage({ usuario }) {
+    const podeRegistrarBaixa = ['Almoxarifado', 'Administrador']
+        .includes(usuario?.grupo?.nome);
     const [termo, setTermo] = useState('');
 
     // Tudo o que é enviado para a API. A busca, a ordenação e a
@@ -39,6 +48,16 @@ function EstoquePage() {
     });
 
     const [resposta, setResposta] = useState(null);
+    const [materiais, setMateriais] = useState([]);
+    const [projetosOs, setProjetosOs] = useState([]);
+    const [materialId, setMaterialId] = useState('');
+    const [projetoOsId, setProjetoOsId] = useState('');
+    const [quantidade, setQuantidade] = useState('');
+    const [saldoDisponivel, setSaldoDisponivel] = useState(null);
+    const [carregandoOpcoes, setCarregandoOpcoes] = useState(true);
+    const [carregandoSaldo, setCarregandoSaldo] = useState(false);
+    const [salvandoBaixa, setSalvandoBaixa] = useState(false);
+    const [mensagemBaixa, setMensagemBaixa] = useState(null);
 
     // Espera o usuário parar de digitar para não chamar a API a cada tecla.
     useEffect(() => {
@@ -82,6 +101,61 @@ function EstoquePage() {
         };
     }, [consulta]);
 
+    useEffect(() => {
+        if (!podeRegistrarBaixa) {
+            setCarregandoOpcoes(false);
+            return undefined;
+        }
+
+        Promise.all([buscarMateriaisCatalogo(), buscarProjetosOs()])
+            .then(([listaMateriais, listaProjetos]) => {
+                setMateriais(listaMateriais.filter((material) => material.ativo));
+                setProjetosOs(listaProjetos.filter((projeto) => projeto.ativo));
+            })
+            .catch((erro) => {
+                setMensagemBaixa({
+                    tipo: 'erro',
+                    texto: mensagemDeErro(erro, 'Não foi possível carregar materiais e Projetos/OS.')
+                });
+            })
+            .finally(() => setCarregandoOpcoes(false));
+    }, [podeRegistrarBaixa]);
+
+    useEffect(() => {
+        if (!materialId) {
+            setSaldoDisponivel(null);
+            setCarregandoSaldo(false);
+            return undefined;
+        }
+
+        let ativa = true;
+        setSaldoDisponivel(null);
+        setCarregandoSaldo(true);
+        buscarSaldoEstoque(materialId)
+            .then((saldo) => {
+                if (ativa) {
+                    setSaldoDisponivel(saldo);
+                }
+            })
+            .catch((erro) => {
+                if (ativa) {
+                    setMensagemBaixa({
+                        tipo: 'erro',
+                        texto: mensagemDeErro(erro, 'Não foi possível consultar o saldo do material.')
+                    });
+                }
+            })
+            .finally(() => {
+                if (ativa) {
+                    setCarregandoSaldo(false);
+                }
+            });
+
+        return () => {
+            ativa = false;
+        };
+    }, [materialId]);
+
     // Enquanto a resposta da consulta atual não chega, a tela está carregando.
     const carregando = resposta?.consulta !== consulta;
     const erro = carregando ? '' : resposta?.erro;
@@ -115,12 +189,155 @@ function EstoquePage() {
         return consulta.direcao === 'asc' ? 'ascending' : 'descending';
     }
 
+    async function registrarBaixa(event) {
+        event.preventDefault();
+
+        const quantidadeNumerica = Number(quantidade);
+        if (!materialId || !projetoOsId || !Number.isInteger(quantidadeNumerica)
+                || quantidadeNumerica <= 0) {
+            setMensagemBaixa({
+                tipo: 'erro',
+                texto: 'Selecione o material e o Projeto/OS e informe uma quantidade inteira maior que zero.'
+            });
+            return;
+        }
+
+        setSalvandoBaixa(true);
+        setMensagemBaixa(null);
+        try {
+            await registrarBaixaMaterial({
+                materialId: Number(materialId),
+                quantidade: quantidadeNumerica,
+                projetoOsId: Number(projetoOsId)
+            });
+            setQuantidade('');
+            setMensagemBaixa({
+                tipo: 'sucesso',
+                texto: 'Baixa registrada. O saldo do estoque foi atualizado.'
+            });
+            setConsulta((atual) => ({ ...atual }));
+        } catch (erro) {
+            setMensagemBaixa({
+                tipo: 'erro',
+                texto: mensagemDeErro(erro, 'Não foi possível registrar a baixa.')
+            });
+            setSalvandoBaixa(false);
+            return;
+        }
+
+        try {
+            const novoSaldo = await buscarSaldoEstoque(materialId);
+            setSaldoDisponivel(novoSaldo);
+        } catch (erro) {
+            setSaldoDisponivel(null);
+            setMensagemBaixa({
+                tipo: 'erro',
+                texto: `Baixa registrada, mas não foi possível atualizar o saldo exibido. ${mensagemDeErro(erro, 'Consulte o estoque novamente.')}`
+            });
+        } finally {
+            setSalvandoBaixa(false);
+        }
+    }
+
     return (
         <section className="painel-principal">
 
             <div className="titulo-pagina">
                 <h1>Consulta de Estoque</h1>
             </div>
+
+            {podeRegistrarBaixa && (
+                <form className="form-baixa-estoque" onSubmit={registrarBaixa}>
+                    <h2>Baixa de material</h2>
+                    <p>Registre o consumo e vincule-o a um Projeto/OS ativo.</p>
+
+                    {mensagemBaixa && (
+                        <div
+                            className={`mensagem-baixa-estoque ${mensagemBaixa.tipo}`}
+                            role={mensagemBaixa.tipo === 'erro' ? 'alert' : 'status'}
+                        >
+                            {mensagemBaixa.texto}
+                        </div>
+                    )}
+
+                    <div className="campos-baixa-estoque">
+                        <div className="campo-baixa-estoque">
+                            <label htmlFor="baixa-material">Material *</label>
+                            <select
+                                id="baixa-material"
+                                value={materialId}
+                                onChange={(event) => {
+                                    setMaterialId(event.target.value);
+                                    setMensagemBaixa(null);
+                                }}
+                                required
+                                disabled={carregandoOpcoes || materiais.length === 0 || salvandoBaixa}
+                            >
+                                <option value="">
+                                    {carregandoOpcoes ? 'Carregando materiais...' : 'Selecione um material'}
+                                </option>
+                                {materiais.map((material) => (
+                                    <option key={material.id} value={material.id}>
+                                        {material.nome} ({material.unidadeMedida})
+                                    </option>
+                                ))}
+                            </select>
+                            {materialId && (
+                                <span className="saldo-disponivel-baixa">
+                                    {carregandoSaldo
+                                        ? 'Consultando saldo...'
+                                        : saldoDisponivel !== null
+                                            ? `Disponível: ${formatarQuantidade(saldoDisponivel)}`
+                                            : 'Saldo indisponível'}
+                                </span>
+                            )}
+                        </div>
+
+                        <div className="campo-baixa-estoque">
+                            <label htmlFor="baixa-quantidade">Quantidade *</label>
+                            <input
+                                id="baixa-quantidade"
+                                type="number"
+                                min="1"
+                                step="1"
+                                value={quantidade}
+                                onChange={(event) => setQuantidade(event.target.value)}
+                                required
+                                disabled={salvandoBaixa}
+                            />
+                        </div>
+
+                        <div className="campo-baixa-estoque">
+                            <label htmlFor="baixa-projeto-os">Projeto/OS *</label>
+                            <select
+                                id="baixa-projeto-os"
+                                value={projetoOsId}
+                                onChange={(event) => setProjetoOsId(event.target.value)}
+                                required
+                                disabled={carregandoOpcoes || projetosOs.length === 0 || salvandoBaixa}
+                            >
+                                <option value="">
+                                    {carregandoOpcoes ? 'Carregando Projetos/OS...' : 'Selecione um Projeto/OS'}
+                                </option>
+                                {projetosOs.map((projeto) => (
+                                    <option key={projeto.id} value={projeto.id}>
+                                        {projeto.codigo} — {projeto.nome}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="btn-baixa-estoque"
+                            disabled={carregandoOpcoes || carregandoSaldo || salvandoBaixa
+                                || (materialId !== '' && saldoDisponivel === null)}
+                        >
+                            {salvandoBaixa ? 'Registrando...' : 'Registrar baixa'}
+                        </button>
+                    </div>
+                </form>
+            )}
 
             <section className="filters busca-estoque">
                 <div className="filtro">

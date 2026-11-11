@@ -230,6 +230,16 @@ export async function buscarEstoque(parametros = {}) {
     return response.data;
 }
 
+export async function buscarSaldoEstoque(materialId) {
+    const response = await api.get(`/estoque/${materialId}/saldo`);
+    return response.data;
+}
+
+export async function registrarBaixaMaterial(dados) {
+    const response = await api.post('/estoque/baixas', dados);
+    return response.data;
+}
+
 // RF30 (T4): solicitações antes da compra cujo material já tem saldo.
 export async function buscarAlertasSaldo() {
     const response = await api.get('/estoque/alertas-saldo');

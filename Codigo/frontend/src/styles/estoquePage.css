@@ -2,6 +2,98 @@
   max-width: 420px;
 }
 
+.form-baixa-estoque {
+  margin-bottom: 20px;
+  padding: 18px;
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.form-baixa-estoque h2 {
+  margin: 0;
+  color: #1f3c7a;
+  font-size: 18px;
+}
+
+.form-baixa-estoque > p {
+  margin: 6px 0 16px;
+  color: #526174;
+  font-size: 13px;
+}
+
+.campos-baixa-estoque {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.campo-baixa-estoque {
+  display: flex;
+  flex: 1 1 190px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo-baixa-estoque label {
+  color: #526174;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.campo-baixa-estoque input,
+.campo-baixa-estoque select {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #dce3eb;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #25364a;
+  font: inherit;
+}
+
+.saldo-disponivel-baixa {
+  color: #526174;
+  font-size: 12px;
+}
+
+.btn-baixa-estoque {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #1f3c7a;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-baixa-estoque:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.mensagem-baixa-estoque {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.mensagem-baixa-estoque.erro {
+  border: 1px solid #e6b8b8;
+  background: #fff3f3;
+  color: #8a1f1f;
+}
+
+.mensagem-baixa-estoque.sucesso {
+  border: 1px solid #b8dfc3;
+  background: #f0fff4;
+  color: #276738;
+}
+
 /* Largura das colunas da tabela de estoque */
 .tabela-estoque th:nth-child(1),
 .tabela-estoque td:nth-child(1) {
