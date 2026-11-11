@@ -1,5 +1,6 @@
 package br.com.saumec.estoque;
 
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -10,9 +11,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class EstoqueController {
 
     private final EstoqueService service;
+    private final AlertaSaldoService alertaSaldoService;
 
-    public EstoqueController(EstoqueService service) {
+    public EstoqueController(EstoqueService service, AlertaSaldoService alertaSaldoService) {
         this.service = service;
+        this.alertaSaldoService = alertaSaldoService;
     }
 
     // Exemplo: /api/estoque?busca=cabo&ordenarPor=saldo&direcao=desc&pagina=1&tamanho=10
@@ -25,6 +28,12 @@ public class EstoqueController {
             @RequestParam(defaultValue = "10") int tamanho) {
 
         return service.consultar(busca, ordenarPor, direcao, pagina, tamanho);
+    }
+
+    // RF30 (T4): solicitações antes da compra cujo material já tem saldo.
+    @GetMapping("/alertas-saldo")
+    public List<AlertaSaldo> alertasDeSaldo() {
+        return alertaSaldoService.listar();
     }
 
 }

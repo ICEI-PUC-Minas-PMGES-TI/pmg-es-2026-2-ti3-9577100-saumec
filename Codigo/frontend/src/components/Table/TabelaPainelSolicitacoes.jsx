@@ -3,6 +3,7 @@ import { formatarData } from '../../utils/formatacao';
 
 function TabelaPainelSolicitacoes({
     solicitacoes,
+    alertasSaldo = {},
     abrirDetalhes,
     abrirPaginaCotacao,
     abrirPaginaCompra,
@@ -58,6 +59,18 @@ function TabelaPainelSolicitacoes({
 
                                 <td>
                                     <strong>{solicitacao.material}</strong>
+
+                                    {alertasSaldo[solicitacao.id] && (
+                                        <div
+                                            className="alerta-saldo"
+                                            title={alertasSaldo[solicitacao.id].saldoSuficiente
+                                                ? 'O saldo em estoque cobre a quantidade pedida. Verifique antes de cotar.'
+                                                : 'Há saldo em estoque, mas menor que a quantidade pedida.'}
+                                        >
+                                            ⚠ Saldo: {alertasSaldo[solicitacao.id].saldo}{' '}
+                                            {alertasSaldo[solicitacao.id].unidade}
+                                        </div>
+                                    )}
                                 </td>
 
                                 <td>{solicitacao.solicitante?.nome}</td>

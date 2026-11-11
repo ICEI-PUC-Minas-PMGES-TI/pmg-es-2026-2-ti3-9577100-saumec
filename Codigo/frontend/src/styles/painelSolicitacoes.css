@@ -233,6 +233,26 @@ td:nth-child(9) {
   white-space: nowrap;
 }
 
+/* RF30 (T4): aviso de saldo em estoque no painel do comprador. */
+.alerta-saldo {
+  display: block;
+  width: fit-content;
+
+  margin-top: 4px;
+  padding: 2px 7px;
+
+  border: 1px solid #f0c078;
+  border-radius: 5px;
+
+  background: #fdf1dd;
+  color: #8a4b00;
+
+  font-size: 9px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
 .status.pendente {
   background: #fff2cc;
 
