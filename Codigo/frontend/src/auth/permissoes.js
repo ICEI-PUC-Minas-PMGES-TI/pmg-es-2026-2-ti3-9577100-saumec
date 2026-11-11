@@ -40,6 +40,7 @@ const paginasPorPerfil = {
     ],
 
     Gestor: [
+        'acompanhamento-projetos',
         'projetos-os',
         'prazos-internos',
         'kanban',
@@ -48,6 +49,7 @@ const paginasPorPerfil = {
     ],
 
     Administrador: [
+        'acompanhamento-projetos',
         'painel',
         'solicitacao-material',
         'catalogo-materiais',
@@ -121,6 +123,7 @@ export function podeEditarCatalogo(usuario) {
 }
 
 export const itensMenu = [
+    { pagina: 'acompanhamento-projetos', texto: 'Acompanhamento de projetos' },
     { pagina: 'projetos-os', texto: 'Projetos e OS' },
     { pagina: 'prazos-internos', texto: 'Prazos internos' },
     { pagina: 'painel', texto: 'Solicitações' },
@@ -140,6 +143,7 @@ export const itensMenu = [
 
 
 export const paginasDisponiveis = [
+    { pagina: 'acompanhamento-projetos', texto: 'Acompanhamento de projetos' },
     { pagina: 'painel', texto: 'Solicitações' },
     { pagina: 'solicitacao-material', texto: 'Nova solicitação' },
     { pagina: 'catalogo-materiais', texto: 'Catálogo de materiais' },
