@@ -1,0 +1,724 @@
+/* Padrão visual das telas (mesma linguagem de Fornecedores, Catálogo e Kanban).
+   Tudo fica sob .tela-padrao para não alterar as telas que não usam esta classe. */
+
+.tela-padrao {
+    width: 100%;
+    min-height: calc(100vh - 100px);
+    padding: 22px;
+    border-radius: 10px;
+    background:
+        linear-gradient(135deg, rgba(31, 60, 122, 0.08), rgba(239, 125, 0, 0.05)),
+        #f6f8fb;
+    color: #172b4d;
+}
+
+.tela-padrao :focus-visible {
+    outline: 3px solid #ef7d00;
+    outline-offset: 3px;
+}
+
+/* ---------- Cabeçalho hero ---------- */
+
+.tela-padrao .tela-hero,
+.tela-padrao .quote-header {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 126px;
+    margin-bottom: 18px;
+    padding: 28px 30px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 10px;
+    background:
+        radial-gradient(circle at 88% 18%, rgba(102, 210, 203, 0.24), transparent 28%),
+        linear-gradient(145deg, #162d62 0%, #1f3c7a 58%, #142957 100%);
+    box-shadow: 0 18px 36px rgba(31, 60, 122, 0.18);
+    color: #ffffff;
+}
+
+.tela-padrao .tela-hero::before,
+.tela-padrao .quote-header::before {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 0.7px, transparent 0.7px);
+    background-size: 22px 22px;
+    content: "";
+    opacity: 0.18;
+    pointer-events: none;
+}
+
+.tela-padrao .tela-hero::after,
+.tela-padrao .quote-header::after {
+    position: absolute;
+    right: 30px;
+    bottom: 24px;
+    width: 86px;
+    height: 5px;
+    border-radius: 999px;
+    background: #ef7d00;
+    content: "";
+    box-shadow: 0 0 0 6px rgba(239, 125, 0, 0.12);
+}
+
+.tela-padrao .tela-hero > *,
+.tela-padrao .quote-header > * {
+    position: relative;
+    z-index: 1;
+}
+
+.tela-padrao .tela-hero-label,
+.tela-padrao .quote-page-label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 12px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.tela-padrao .tela-hero-label::before,
+.tela-padrao .quote-page-label::before {
+    width: 28px;
+    height: 2px;
+    background: #ef7d00;
+    content: "";
+}
+
+.tela-padrao .tela-hero h1,
+.tela-padrao .quote-header h1 {
+    max-width: 720px;
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 700;
+    line-height: 1.08;
+}
+
+.tela-padrao .tela-hero p {
+    max-width: 680px;
+    margin: 12px 0 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Botão sobre o hero: fica acima da barra laranja. */
+.tela-padrao .tela-hero-acoes {
+    align-self: flex-start;
+}
+
+.tela-padrao .tela-hero .tela-hero-acoes button {
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease;
+}
+
+.tela-padrao .tela-hero .tela-hero-acoes button:hover {
+    border-color: rgba(239, 125, 0, 0.7);
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Cartões ---------- */
+
+.tela-padrao .tela-cartao,
+.tela-padrao .quote-section {
+    margin-bottom: 18px;
+    overflow: hidden;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 14px 34px rgba(31, 60, 122, 0.1);
+}
+
+.tela-padrao .tela-cartao-titulo,
+.tela-padrao .quote-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 15px 18px;
+    border-bottom: 1px solid #e4e9ef;
+    background: linear-gradient(90deg, #ffffff 0%, #f2f6fb 100%);
+    color: #1f3c7a;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.tela-padrao .tela-cartao-titulo::before,
+.tela-padrao .quote-section-title::before {
+    width: 6px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: #ef7d00;
+    content: "";
+}
+
+/* ---------- Barra de busca / ações ---------- */
+
+.tela-padrao .tela-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 18px;
+    border-bottom: 1px solid #e4e9ef;
+    background: #f8fafc;
+}
+
+.tela-padrao .tela-campo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 220px;
+    max-width: 460px;
+}
+
+.tela-padrao .tela-campo label,
+.tela-padrao .quote-field label {
+    color: #526174;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.tela-padrao .tela-campo input,
+.tela-padrao .tela-campo select,
+.tela-padrao .quote-field input,
+.tela-padrao .quote-field select,
+.tela-padrao .quote-field textarea {
+    width: 100%;
+    height: auto;
+    min-height: 42px;
+    padding: 11px 12px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    outline: none;
+    background: #ffffff;
+    color: #25364a;
+    font: inherit;
+    font-size: 13px;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.tela-padrao .tela-campo input:focus,
+.tela-padrao .tela-campo select:focus,
+.tela-padrao .quote-field input:focus,
+.tela-padrao .quote-field select:focus,
+.tela-padrao .quote-field textarea:focus {
+    border-color: #1f3c7a;
+    box-shadow: 0 0 0 3px rgba(31, 60, 122, 0.11), inset 4px 0 0 #ef7d00;
+}
+
+.tela-padrao .quote-field input[readonly] {
+    background: #f2f6fb;
+    color: #637287;
+}
+
+.tela-padrao .tela-barra-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* ---------- Botões ---------- */
+
+.tela-padrao .btn-confirmar,
+.tela-padrao .quote-button {
+    min-height: 38px;
+    height: auto;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 7px;
+    background: #1f3c7a;
+    box-shadow: 0 7px 14px rgba(31, 60, 122, 0.16);
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.tela-padrao .btn-confirmar:hover:not(:disabled),
+.tela-padrao .quote-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: #192f62;
+    box-shadow: 0 10px 18px rgba(31, 60, 122, 0.22);
+}
+
+.tela-padrao .btn-secundario,
+.tela-padrao .btn-view,
+.tela-padrao .quote-button-secondary,
+.tela-padrao .pagination button {
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    background: #ffffff;
+    box-shadow: none;
+    color: #526174;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.tela-padrao .btn-secundario:hover:not(:disabled),
+.tela-padrao .btn-view:hover:not(:disabled),
+.tela-padrao .quote-button-secondary:hover:not(:disabled),
+.tela-padrao .pagination button:hover:not(:disabled) {
+    transform: none;
+    border-color: rgba(239, 125, 0, 0.42);
+    background: #fff7ef;
+    box-shadow: none;
+    color: #9a5200;
+}
+
+/* Ação principal da linha da tabela (Editar, Cotar). */
+.tela-padrao .btn-view {
+    border-color: #1f3c7a;
+    background: #1f3c7a;
+    color: #ffffff;
+}
+
+.tela-padrao .btn-view,
+.tela-padrao .quote-button-small {
+    min-height: 30px;
+    padding: 0 11px;
+    font-size: 12px;
+}
+
+.tela-padrao button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* ---------- Tabelas ---------- */
+
+.tela-padrao .tela-tabela,
+.tela-padrao .quote-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 0;
+    background: #ffffff;
+}
+
+.tela-padrao .tela-tabela table,
+.tela-padrao .quote-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.tela-padrao .tela-tabela th,
+.tela-padrao .tela-tabela td,
+.tela-padrao .quote-table th,
+.tela-padrao .quote-table td {
+    padding: 12px 13px;
+    border: 0;
+    border-bottom: 1px solid #e4e9ef;
+    color: #25364a;
+    font-size: 12px;
+    text-align: left;
+    vertical-align: middle;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.tela-padrao .tela-tabela th,
+.tela-padrao .quote-table th {
+    background: #f2f6fb;
+    color: #1f3c7a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    overflow-wrap: normal;
+}
+
+.tela-padrao .tela-tabela tbody tr,
+.tela-padrao .quote-table tbody tr {
+    transition: background 160ms ease;
+}
+
+.tela-padrao .tela-tabela tbody tr:hover,
+.tela-padrao .quote-table tbody tr:hover {
+    background: #f7fbff;
+}
+
+.tela-padrao .tela-tabela tbody tr:hover td:first-child,
+.tela-padrao .quote-table tbody tr:hover td:first-child {
+    box-shadow: inset 4px 0 0 #ef7d00;
+}
+
+.tela-padrao .tela-tabela tbody tr:last-child td,
+.tela-padrao .quote-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.tela-padrao .quote-table .selection-column {
+    width: 60px;
+    text-align: center;
+}
+
+.tela-padrao .quote-table input[type="radio"] {
+    accent-color: #ef7d00;
+}
+
+/* ---------- Selos de status ---------- */
+
+.tela-padrao .tela-selo {
+    display: inline-flex;
+    min-width: 52px;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #edf2fa;
+    color: #526174;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.tela-padrao .tela-selo.ativo {
+    background: rgba(25, 161, 161, 0.13);
+    color: #117574;
+}
+
+.tela-padrao .tela-selo.inativo {
+    background: rgba(239, 125, 0, 0.13);
+    color: #9a5200;
+}
+
+.tela-padrao .tela-selo.destaque {
+    background: #1f3c7a;
+    color: #ffffff;
+}
+
+/* ---------- Rodapé do cartão / paginação ---------- */
+
+.tela-padrao .tela-rodape {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 13px 18px;
+    border-top: 1px solid #e4e9ef;
+    background: #ffffff;
+    color: #718096;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tela-padrao .pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tela-padrao .pagina-atual {
+    padding: 0 6px;
+    color: #526174;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Mensagens ---------- */
+
+.tela-padrao .mensagem-formulario {
+    margin-bottom: 16px;
+    padding: 13px 15px;
+    border: 1px solid rgba(239, 125, 0, 0.24);
+    border-left: 5px solid #ef7d00;
+    border-radius: 8px;
+    background: #fff8f1;
+    color: #6f3c00;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.tela-padrao .tela-vazio {
+    padding: 26px !important;
+    color: #718096 !important;
+    text-align: center !important;
+}
+
+/* ---------- Cotação e compra (marcação quote-*) ---------- */
+
+.tela-padrao .quote-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0;
+}
+
+.tela-padrao .quote-summary-item {
+    min-height: 0;
+    padding: 14px 18px;
+    border: 0;
+    border-right: 1px solid #e4e9ef;
+    border-bottom: 1px solid #e4e9ef;
+}
+
+.tela-padrao .quote-summary-item span {
+    display: block;
+    margin-bottom: 6px;
+    color: #526174;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.tela-padrao .quote-summary-item strong {
+    color: #1f3c7a;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.tela-padrao .quote-form {
+    padding: 18px;
+}
+
+.tela-padrao .quote-field {
+    gap: 8px;
+}
+
+.tela-padrao .quote-form-actions {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #e4e9ef;
+}
+
+.tela-padrao .quote-bottom-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px 18px;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+@media (max-width: 700px) {
+    .tela-padrao {
+        padding: 14px;
+    }
+
+    .tela-padrao .tela-hero,
+    .tela-padrao .quote-header {
+        min-height: 112px;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px;
+    }
+
+    .tela-padrao .tela-hero::after,
+    .tela-padrao .quote-header::after {
+        display: none;
+    }
+
+    .tela-padrao .tela-campo {
+        max-width: none;
+    }
+
+    .tela-padrao .tela-barra-acoes,
+    .tela-padrao .tela-barra-acoes button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tela-padrao * {
+        transition: none !important;
+    }
+}
+
+/* ---------- Usuários e Grupos (tabela-usuarios) ---------- */
+
+.tela-padrao .tabela-usuarios th:nth-child(1),
+.tela-padrao .tabela-usuarios td:nth-child(1) {
+    width: 104px;
+}
+
+.tela-padrao .tabela-usuarios th:nth-child(2),
+.tela-padrao .tabela-usuarios td:nth-child(2) {
+    width: 72px;
+}
+
+.tela-padrao .tabela-usuarios th:nth-child(5),
+.tela-padrao .tabela-usuarios td:nth-child(5) {
+    width: 140px;
+}
+
+.tela-padrao .tabela-usuarios th:nth-child(6),
+.tela-padrao .tabela-usuarios td:nth-child(6),
+.tela-padrao .tabela-usuarios th:nth-child(7),
+.tela-padrao .tabela-usuarios td:nth-child(7) {
+    width: 96px;
+}
+
+.tela-padrao .indicador-status {
+    width: 11px;
+    height: 11px;
+    border: 2px solid #19a1a1;
+}
+
+.tela-padrao .indicador-status.ativo {
+    background: #19a1a1;
+}
+
+.tela-padrao .indicador-status.inativo {
+    border-color: #ef7d00;
+    background: #ffffff;
+}
+
+/* ---------- Modal de detalhes (Modal.jsx com className="modal-padrao") ---------- */
+
+.modal-caixa.modal-padrao {
+    max-width: 660px;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    box-shadow: 0 24px 48px rgba(22, 45, 98, 0.24);
+    color: #172b4d;
+}
+
+.modal-padrao .modal-topo {
+    padding: 18px 20px;
+    border-bottom: 1px solid #e4e9ef;
+    background: linear-gradient(90deg, #ffffff 0%, #f2f6fb 100%);
+}
+
+.modal-padrao .modal-topo h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #1f3c7a;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.modal-padrao .modal-topo h2::before {
+    width: 6px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: #ef7d00;
+    content: "";
+}
+
+.modal-padrao .modal-topo p {
+    margin-top: 6px;
+    padding-left: 16px;
+    color: #637287;
+    font-size: 13px;
+}
+
+.modal-padrao .btn-fechar {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    color: #526174;
+    font-size: 20px;
+}
+
+.modal-padrao .btn-fechar:hover {
+    border-color: rgba(239, 125, 0, 0.42);
+    background: #fff7ef;
+    color: #9a5200;
+}
+
+.modal-padrao .modal-corpo {
+    padding: 20px;
+}
+
+.modal-padrao .lista-detalhes {
+    overflow: hidden;
+    border: 1px solid #e4e9ef;
+    border-radius: 8px;
+}
+
+.modal-padrao .detalhe {
+    min-height: 0;
+    padding: 12px 14px;
+    border-color: #e4e9ef;
+}
+
+.modal-padrao .detalhe strong {
+    color: #526174;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.modal-padrao .detalhe span {
+    color: #25364a;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.modal-padrao .modal-aviso {
+    margin: 18px 0 12px;
+    padding: 11px 14px;
+    border: 1px solid rgba(25, 161, 161, 0.24);
+    border-left: 5px solid #19a1a1;
+    border-radius: 8px;
+    background: #edf8f7;
+    color: #126660;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.modal-padrao .modal-rodape {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e4e9ef;
+}
+
+.modal-padrao .btn-secundario {
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid #dce3eb;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #526174;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.modal-padrao .btn-secundario:hover {
+    border-color: rgba(239, 125, 0, 0.42);
+    background: #fff7ef;
+    color: #9a5200;
+}
+
+.modal-padrao :focus-visible {
+    outline: 3px solid #ef7d00;
+    outline-offset: 3px;
+}

@@ -29,7 +29,7 @@ function TabelaCompra({
                     <tbody>
                         {orcamentos.length === 0 ? (
                             <tr>
-                                <td colSpan="8">
+                                <td colSpan="8" className="tela-vazio">
                                     Nenhum orçamento aprovado aguardando compra.
                                 </td>
                             </tr>

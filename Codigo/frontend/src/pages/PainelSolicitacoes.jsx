@@ -6,6 +6,8 @@ import ModalPainelSolicitacao from '../components/ModalPainelSolicitacao';
 import { podeComprar, usuarioPodeAcessar } from '../auth/permissoes';
 import { buscarAlertasSaldo } from '../services/solicitacoesApi';
 
+import '../styles/padraoTelas.css';
+
 const filtrosIniciais = {
     pesquisa: '',
     status: '',
@@ -129,13 +131,16 @@ function PainelSolicitacoes({
 
     return (
         <>
-            <section className="painel-principal">
+            <section className="painel-principal painel-solicitacoes tela-padrao">
 
-                <div className="titulo-pagina">
-                    <h1>
-                        {acoesDeCompra ? 'Painel de Solicitações' : 'Minhas Solicitações'}
-                    </h1>
-                </div>
+                <header className="tela-hero">
+                    <div>
+                        <span className="tela-hero-label">Gestão de compras</span>
+                        <h1>
+                            {acoesDeCompra ? 'Painel de Solicitações' : 'Minhas Solicitações'}
+                        </h1>
+                    </div>
+                </header>
 
                 {erro && <p className="mensagem-formulario" role="alert">{erro}</p>}
 
@@ -145,6 +150,8 @@ function PainelSolicitacoes({
                     atualizarFiltros={atualizarFiltros}
                     limparFiltros={limparFiltros}
                 />
+
+                <div className="tela-cartao">
 
                 <TabelaPainelSolicitacoes
                     solicitacoes={solicitacoesDaPagina}
@@ -156,7 +163,7 @@ function PainelSolicitacoes({
                     podeRegistrarCompra={acoesDeCompra}
                 />
 
-                <div className="rodape-tabela">
+                <div className="tela-rodape">
 
                     <span>
                         Exibindo{' '}
@@ -188,6 +195,8 @@ function PainelSolicitacoes({
                         </button>
 
                     </div>
+
+                </div>
 
                 </div>
 

@@ -10,6 +10,7 @@ function ModalPainelSolicitacao({ solicitacao, fecharModal }) {
             titulo={`Solicitação #${String(solicitacao.id).padStart(3, '0')}`}
             subtitulo={solicitacao.material}
             fecharModal={fecharModal}
+            className="modal-padrao"
         >
             <div className="lista-detalhes">
 

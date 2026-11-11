@@ -301,6 +301,17 @@
     width: 168px;
 }
 
+/* Nome e status: as mesmas larguras que vinham da antiga regra global de tabelas. */
+.fornecedores-table th:nth-child(2),
+.fornecedores-table td:nth-child(2) {
+    width: 110px;
+}
+
+.fornecedores-table th:nth-child(7),
+.fornecedores-table td:nth-child(7) {
+    width: 75px;
+}
+
 /* CNPJ formatado cabe inteiro em uma linha. */
 .fornecedores-table th:nth-child(3),
 .fornecedores-table td:nth-child(3) {
