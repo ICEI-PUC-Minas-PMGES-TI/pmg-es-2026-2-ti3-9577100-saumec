@@ -90,6 +90,15 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             return true;
         }
 
+        // RF40: consulta do gestor; respeita a permissão configurada no grupo.
+        if (caminho.startsWith("/api/acompanhamento-projetos")) {
+            if (!metodo.equals("GET") || !GESTOR.equals(grupo)
+                    || !usuario.getGrupo().getPaginasPermitidas().contains("acompanhamento-projetos")) {
+                negar("Apenas Gestor e Administrador podem consultar o acompanhamento de projetos.");
+            }
+            return true;
+        }
+
         // Regras específicas que já existiam na main.
         // Projetos/OS (T3/T5): consulta liberada a qualquer autenticado
         // (o Kanban precisa listar os Projetos/OS); escrita e prazos só

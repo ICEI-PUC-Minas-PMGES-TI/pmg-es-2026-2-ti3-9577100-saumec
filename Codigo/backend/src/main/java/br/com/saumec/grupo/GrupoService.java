@@ -51,6 +51,7 @@ public class GrupoService {
                 "catalogo-materiais"
             ),
             "Gestor", Set.of(
+                "acompanhamento-projetos",
                 "projetos-os",
                 "prazos-internos",
                 "kanban",
@@ -58,6 +59,7 @@ public class GrupoService {
                 "catalogo-materiais"
             ),
             "Administrador", Set.of(
+                "acompanhamento-projetos",
                 "painel",
                 "solicitacao-material",
                 "catalogo-materiais",

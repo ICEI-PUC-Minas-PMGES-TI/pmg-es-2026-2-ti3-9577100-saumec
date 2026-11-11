@@ -34,6 +34,7 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 -- 4. PERMISSÕES DO ADMINISTRADOR
 -- ============================================================
 INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
+(3, 'acompanhamento-projetos'),
 (3, 'painel'),
 (3, 'solicitacao-material'),
 (3, 'catalogo-materiais'),
@@ -84,6 +85,7 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 -- 5d. PERMISSÕES DO GESTOR
 -- ============================================================
 INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
+(7, 'acompanhamento-projetos'),
 (7, 'painel'),
 (7, 'catalogo-materiais'),
 (7, 'projetos-os'),

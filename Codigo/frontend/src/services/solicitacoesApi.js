@@ -55,6 +55,11 @@ export function mensagemDeErro(erro, padrao) {
 
 // ---------- Solicitações ----------
 
+export async function buscarAcompanhamentoProjetos(filtros = {}, signal) {
+    const response = await api.get('/acompanhamento-projetos', { params: filtros, signal });
+    return response.data;
+}
+
 export async function buscarSolicitacoes(filtros = {}) {
     const response = await api.get('/solicitacoes', {
         params: filtros,
