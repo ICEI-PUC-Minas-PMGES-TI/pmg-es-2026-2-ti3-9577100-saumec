@@ -20,6 +20,7 @@ const paginasPorPerfil = {
         'catalogo-materiais',
         'estoque',
         'recebimento-materiais',
+        'sobras',
     ],
 
     Comercial: [
@@ -60,6 +61,7 @@ const paginasPorPerfil = {
         'fornecedores',
         'estoque',
         'recebimento-materiais',
+        'sobras',
         'usuarios',
         'grupos',
         'projetos-os',
@@ -140,6 +142,7 @@ export const itensMenu = [
     { pagina: 'fornecedores', texto: 'Fornecedores' },
     { pagina: 'estoque', texto: 'Estoque' },
     { pagina: 'recebimento-materiais', texto: 'Recebimento' },
+    { pagina: 'sobras', texto: 'Sobras' },
     { pagina: 'usuarios', texto: 'Usuários' },
     { pagina: 'grupos', texto: 'Grupos' },
 ];
@@ -156,6 +159,7 @@ export const paginasDisponiveis = [
     { pagina: 'fornecedores', texto: 'Fornecedores' },
     { pagina: 'estoque', texto: 'Estoque' },
     { pagina: 'recebimento-materiais', texto: 'Recebimento de materiais' },
+    { pagina: 'sobras', texto: 'Sobras' },
     { pagina: 'usuarios', texto: 'Usuários' },
     { pagina: 'grupos', texto: 'Grupos' },
     { pagina: 'projetos-os', texto: 'Projetos e OS' },

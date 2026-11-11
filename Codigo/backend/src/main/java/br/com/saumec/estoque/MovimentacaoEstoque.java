@@ -25,6 +25,8 @@ public class MovimentacaoEstoque {
 
     public static final String BAIXA = "Baixa";
 
+    public static final String DEVOLUCAO = "Devolução";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

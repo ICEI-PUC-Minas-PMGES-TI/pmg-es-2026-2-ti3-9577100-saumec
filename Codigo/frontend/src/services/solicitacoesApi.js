@@ -250,6 +250,26 @@ export async function confirmarRecebimento(idCompra, dados) {
     return response.data;
 }
 
+export async function buscarDivergenciasRecebimento(idCompra) {
+    const response = await api.get(`/recebimentos/${idCompra}/divergencias`);
+    return response.data;
+}
+
+export async function buscarSobras() {
+    const response = await api.get('/sobras');
+    return response.data;
+}
+
+export async function registrarSobra(dados) {
+    const response = await api.post('/sobras', dados);
+    return response.data;
+}
+
+export async function devolverSobra(id) {
+    const response = await api.post(`/sobras/${id}/devolver`);
+    return response.data;
+}
+
 // ---------- Usuários ----------
 
 export async function logarUsuario(dadosLogin) {

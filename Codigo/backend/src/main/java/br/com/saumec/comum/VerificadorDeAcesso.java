@@ -216,6 +216,10 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             return "recebimento-materiais";
         }
 
+        if (caminho.startsWith("/api/sobras")) {
+            return "sobras";
+        }
+
         if (caminho.startsWith("/api/materiais")) {
             return "catalogo-materiais";
         }

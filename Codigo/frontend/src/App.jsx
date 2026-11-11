@@ -21,6 +21,7 @@ import PrazosInternosPage from './pages/PrazosInternosPage';
 import PainelKanbanPage from './pages/PainelKanbanPage';
 import AcompanhamentoProjetosPage from './pages/AcompanhamentoProjetosPage';
 import IndicadoresComprasPage from './pages/IndicadoresComprasPage';
+import SobrasPage from './pages/SobrasPage';
 
 import {
     obterPaginaInicial,
@@ -205,6 +206,8 @@ function App() {
                 <RecebimentoMateriaisPage />
             ) : paginaRenderizada === 'estoque' ? (
                 <EstoquePage />
+            ) : paginaRenderizada === 'sobras' ? (
+                <SobrasPage />
             ) : paginaRenderizada === 'orcamento-comercial' ? (
                 <OrcamentoComercialPage
                     abrirKanban={() => navegar('kanban')}

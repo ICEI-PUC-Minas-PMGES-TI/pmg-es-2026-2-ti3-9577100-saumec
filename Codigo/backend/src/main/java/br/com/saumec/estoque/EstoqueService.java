@@ -1,9 +1,9 @@
 package br.com.saumec.estoque;
 
 import br.com.saumec.estoque.MovimentacaoEstoqueRepository.SaldoMaterial;
-import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
 import br.com.saumec.solicitacao.Solicitacao;
+import br.com.saumec.materialcatalogo.MaterialCatalogo;
 
 import java.text.Collator;
 import java.text.Normalizer;
@@ -118,6 +118,17 @@ public class EstoqueService {
         entrada.setObservacao(observacao);
 
         return movimentacaoRepository.save(entrada);
+    }
+
+    @Transactional
+    public MovimentacaoEstoque registrarDevolucao(MaterialCatalogo material, Integer quantidade, String observacao) {
+        MovimentacaoEstoque devolucao = new MovimentacaoEstoque();
+        devolucao.setMaterial(material);
+        devolucao.setTipo(MovimentacaoEstoque.DEVOLUCAO);
+        devolucao.setQuantidade(quantidade);
+        devolucao.setDataMovimentacao(LocalDate.now());
+        devolucao.setObservacao(observacao);
+        return movimentacaoRepository.save(devolucao);
     }
 
     private MaterialCatalogo buscarPeloNome(String nomeMaterial) {

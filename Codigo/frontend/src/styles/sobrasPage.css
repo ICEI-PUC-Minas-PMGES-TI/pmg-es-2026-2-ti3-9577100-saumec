@@ -1,0 +1,23 @@
+.sobras-page { padding: 1rem; color: #18315e; }
+.sobras-header { margin-bottom: 1.25rem; border-radius: 12px; padding: 1.5rem 1.75rem; color: #fff; background: linear-gradient(110deg,#19356b,#31577d); }
+.sobras-header span { font-size: .72rem; font-weight: 800; letter-spacing: .16em; color: #ff9b16; }
+.sobras-header h1 { margin: .4rem 0 0; font-size: 2rem; }
+.sobras-grid { display: grid; grid-template-columns: minmax(280px, .8fr) minmax(500px, 1.2fr); gap: 1rem; align-items: start; }
+.sobras-card { min-width: 0; padding: 1.2rem; border: 1px solid #e0e5ed; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px #1e3a6712; }
+.sobras-card h2 { margin: 0 0 1rem; padding-bottom: .8rem; border-bottom: 1px solid #e7ebf1; font-size: 1.05rem; }
+.sobras-card label { display: grid; gap: .4rem; margin: .8rem 0; font-size: .76rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.sobras-card input,.sobras-card select,.sobras-card textarea { width: 100%; min-width: 0; box-sizing: border-box; padding: .7rem; border: 1px solid #d9e0ea; border-radius: 7px; color: #263b5b; background: #fff; font: inherit; }
+.sobras-ajuda,.sobras-mensagem,.sobras-total { color: #65758c; font-size: .86rem; }
+.sobras-mensagem { padding: .7rem 1rem; border-radius: 7px; background: #eef4fb; }
+.sobras-botao { border: 0; border-radius: 7px; padding: .7rem 1rem; color: white; background: #203d79; font-weight: 700; cursor: pointer; }
+.sobras-botao:disabled { opacity: .55; cursor: default; }
+.sobras-botao.pequeno { padding: .45rem .65rem; white-space: nowrap; }
+.sobras-filtros { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.sobras-tabela-wrap { overflow-x: auto; }
+.sobras-tabela { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.sobras-tabela th,.sobras-tabela td { padding: .7rem .55rem; border-bottom: 1px solid #e5e9ef; text-align: left; }
+.sobras-tabela th { color: #314d78; background: #f4f7fb; font-size: .7rem; letter-spacing: .05em; text-transform: uppercase; }
+.sobras-tabela td small { display: block; max-width: 180px; margin-top: .25rem; color: #738096; }
+.sobra-status { display: inline-block; padding: .25rem .5rem; border-radius: 999px; color: #9a5800; background: #fff0d8; font-weight: 700; }
+.sobra-status.devolvida { color: #087f75; background: #ddf4f0; }
+@media (max-width: 900px) { .sobras-grid { grid-template-columns: 1fr; } }

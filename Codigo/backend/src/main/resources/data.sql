@@ -44,6 +44,7 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 (3, 'fornecedores'),
 (3, 'estoque'),
 (3, 'recebimento-materiais'),
+(3, 'sobras'),
 (3, 'usuarios'),
 (3, 'grupos'),
 (3, 'projetos-os'),
@@ -59,7 +60,8 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 (4, 'painel'),
 (4, 'catalogo-materiais'),
 (4, 'estoque'),
-(4, 'recebimento-materiais');
+(4, 'recebimento-materiais'),
+(4, 'sobras');
 
 -- ============================================================
 -- 5b. PERMISSÕES DO COMERCIAL

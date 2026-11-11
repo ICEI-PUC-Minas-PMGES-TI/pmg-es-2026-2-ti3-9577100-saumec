@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
     buscarComprasPendentesRecebimento,
     confirmarRecebimento,
+    buscarDivergenciasRecebimento,
     mensagemDeErro,
     semResposta
 } from '../services/solicitacoesApi';
@@ -58,6 +59,8 @@ function RecebimentoMateriaisPage() {
     const [compraSelecionada, setCompraSelecionada] = useState(null);
     const [quantidadeRecebida, setQuantidadeRecebida] = useState('');
     const [observacao, setObservacao] = useState('');
+    const [tipoDivergencia, setTipoDivergencia] = useState('');
+    const [divergenciasAnteriores, setDivergenciasAnteriores] = useState([]);
     const [pesquisa, setPesquisa] = useState('');
     const [mensagem, setMensagem] = useState('');
     const [carregando, setCarregando] = useState(true);
@@ -109,13 +112,21 @@ function RecebimentoMateriaisPage() {
         setCompraSelecionada(compra);
         setQuantidadeRecebida(String(compra.solicitacao?.quantidade || ''));
         setObservacao('');
+        setTipoDivergencia('');
         setMensagem('');
+        if (!modoDemonstracao) {
+            buscarDivergenciasRecebimento(compra.id).then(setDivergenciasAnteriores).catch(() => setDivergenciasAnteriores([]));
+        } else {
+            setDivergenciasAnteriores([]);
+        }
     }
 
     function cancelarRecebimento() {
         setCompraSelecionada(null);
         setQuantidadeRecebida('');
         setObservacao('');
+        setTipoDivergencia('');
+        setDivergenciasAnteriores([]);
         setMensagem('');
     }
 
@@ -127,18 +138,25 @@ function RecebimentoMateriaisPage() {
             return;
         }
 
-        if (!quantidadeInformada || quantidadeInformada <= 0) {
-            setMensagem('Informe uma quantidade recebida maior que zero.');
+        if (quantidadeRecebida === '' || Number.isNaN(quantidadeInformada) || quantidadeInformada < 0) {
+            setMensagem('Informe uma quantidade recebida igual ou maior que zero.');
             return;
         }
 
-        if (temDivergencia && !observacao.trim()) {
-            setMensagem('Informe uma observação quando a quantidade recebida for diferente da pedida.');
+        const tipo = tipoDivergencia || (temDivergencia ? 'QUANTIDADE_INCORRETA' : '');
+        if ((temDivergencia || tipo) && !observacao.trim()) {
+            setMensagem('Descreva a divergência informada no recebimento.');
+            return;
+        }
+        if (quantidadeInformada === 0 && tipo !== 'ITEM_INCORRETO') {
+            setMensagem('Quantidade zero só pode ser registrada quando o item recebido está incorreto.');
             return;
         }
 
         const dados = {
             quantidadeRecebida: quantidadeInformada,
+            tipo: tipo || null,
+            descricaoDivergencia: tipo ? observacao : null,
             observacao
         };
 
@@ -149,8 +167,17 @@ function RecebimentoMateriaisPage() {
 
         try {
             await confirmarRecebimento(compraSelecionada.id, dados);
-            finalizarRecebimentoLocal();
-            setMensagem('Recebimento confirmado e estoque atualizado.');
+            if (quantidadeInformada > 0) finalizarRecebimentoLocal();
+            setMensagem(quantidadeInformada === 0
+                ? 'Divergência registrada. A compra continua pendente de recebimento.'
+                : 'Recebimento confirmado e estoque atualizado.');
+            if (quantidadeInformada === 0) {
+                const novasDivergencias = await buscarDivergenciasRecebimento(compraSelecionada.id).catch(() => []);
+                setDivergenciasAnteriores(novasDivergencias);
+                setQuantidadeRecebida('0');
+                setObservacao('');
+                setTipoDivergencia('');
+            }
         } catch (erro) {
             setMensagem(
                 mensagemDeErro(erro, 'Não foi possível confirmar o recebimento. Tente novamente.')
@@ -314,8 +341,30 @@ function RecebimentoMateriaisPage() {
                             )}
 
                             <div className="quote-field recebimento-spaced-field">
+                                <label htmlFor="tipoDivergencia">Tipo de divergência</label>
+                                <select
+                                    id="tipoDivergencia"
+                                    value={tipoDivergencia}
+                                    onChange={(event) => setTipoDivergencia(event.target.value)}
+                                >
+                                    <option value="">Sem divergência</option>
+                                    <option value="QUANTIDADE_INCORRETA">Quantidade incorreta</option>
+                                    <option value="ITEM_INCORRETO">Item incorreto</option>
+                                    <option value="AVARIA">Avaria</option>
+                                </select>
+                            </div>
+
+                            {(temDivergencia || tipoDivergencia) && (
+                                <p className="recebimento-alerta">
+                                    {quantidadeInformada === 0 && tipoDivergencia === 'ITEM_INCORRETO'
+                                        ? 'Nenhuma unidade aproveitável. A compra permanecerá pendente.'
+                                        : 'Descreva a divergência para registrar a conferência.'}
+                                </p>
+                            )}
+
+                            {(temDivergencia || tipoDivergencia) && <div className="quote-field recebimento-spaced-field">
                                 <label htmlFor="observacaoRecebimento">
-                                    Observação {temDivergencia ? '*' : ''}
+                                    Descrição da divergência *
                                 </label>
                                 <textarea
                                     id="observacaoRecebimento"
@@ -324,9 +373,16 @@ function RecebimentoMateriaisPage() {
                                     onChange={(event) =>
                                         setObservacao(event.target.value)
                                     }
-                                    placeholder="Informe divergências, avarias ou dados da nota fiscal."
+                                    placeholder="Descreva a quantidade, item incorreto ou avaria encontrada."
                                 />
-                            </div>
+                            </div>}
+
+                            {divergenciasAnteriores.length > 0 && <div className="recebimento-historico-divergencias">
+                                <strong>Divergências já registradas</strong>
+                                {divergenciasAnteriores.map((divergencia) => <p key={divergencia.id}>
+                                    {divergencia.tipo?.descricao || divergencia.tipo} — {divergencia.descricao}
+                                </p>)}
+                            </div>}
 
                             <div className="recebimento-previa-status">
                                 <span>{STATUS.COMPRA_REALIZADA}</span>

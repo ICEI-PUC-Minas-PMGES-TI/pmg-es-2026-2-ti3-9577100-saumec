@@ -6,6 +6,8 @@ import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
 import br.com.saumec.solicitacao.Solicitacao;
 import br.com.saumec.solicitacao.SolicitacaoRepository;
 import br.com.saumec.solicitacao.StatusSolicitacao;
+import br.com.saumec.sobra.SobraMaterialRepository;
+import br.com.saumec.sobra.SobraMaterialRepository.SaldoSobra;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,14 +36,17 @@ public class AlertaSaldoService {
     private final SolicitacaoRepository solicitacaoRepository;
     private final MovimentacaoEstoqueRepository movimentacaoRepository;
     private final MaterialCatalogoRepository materialRepository;
+    private final SobraMaterialRepository sobraRepository;
 
     public AlertaSaldoService(
             SolicitacaoRepository solicitacaoRepository,
             MovimentacaoEstoqueRepository movimentacaoRepository,
-            MaterialCatalogoRepository materialRepository) {
+            MaterialCatalogoRepository materialRepository,
+            SobraMaterialRepository sobraRepository) {
         this.solicitacaoRepository = solicitacaoRepository;
         this.movimentacaoRepository = movimentacaoRepository;
         this.materialRepository = materialRepository;
+        this.sobraRepository = sobraRepository;
     }
 
     @Transactional(readOnly = true)
@@ -49,6 +54,11 @@ public class AlertaSaldoService {
         Map<Long, Long> saldos = new HashMap<>();
         for (SaldoMaterial saldo : movimentacaoRepository.calcularSaldos()) {
             saldos.put(saldo.getMaterialId(), saldo.getSaldo() == null ? 0L : saldo.getSaldo());
+        }
+        // Somente sobras ainda não devolvidas entram aqui. Depois da devolução,
+        // a movimentação de estoque passa a compor o saldo normal.
+        for (SaldoSobra sobra : sobraRepository.somarSobrasDisponiveis()) {
+            saldos.merge(sobra.getMaterialId(), sobra.getQuantidade() == null ? 0L : sobra.getQuantidade(), Long::sum);
         }
 
         // Solicitações antigas, sem vínculo com o catálogo, são ligadas pelo
