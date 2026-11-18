@@ -3,6 +3,8 @@ package br.com.saumec.estoque;
 import br.com.saumec.estoque.MovimentacaoEstoqueRepository.SaldoMaterial;
 import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
+import br.com.saumec.projeto.ProjetoOs;
+import br.com.saumec.projeto.ProjetoOsRepository;
 import br.com.saumec.solicitacao.Solicitacao;
 
 import java.text.Collator;
@@ -14,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,13 +34,16 @@ public class EstoqueService {
 
     private final MovimentacaoEstoqueRepository movimentacaoRepository;
     private final MaterialCatalogoRepository materialRepository;
+    private final ProjetoOsRepository projetoOsRepository;
 
     public EstoqueService(
             MovimentacaoEstoqueRepository movimentacaoRepository,
-            MaterialCatalogoRepository materialRepository
+            MaterialCatalogoRepository materialRepository,
+            ProjetoOsRepository projetoOsRepository
     ) {
         this.movimentacaoRepository = movimentacaoRepository;
         this.materialRepository = materialRepository;
+        this.projetoOsRepository = projetoOsRepository;
     }
 
     public PaginaEstoque consultar(
@@ -131,6 +137,54 @@ public class EstoqueService {
         devolucao.setDataMovimentacao(LocalDate.now());
         devolucao.setObservacao(observacao);
         return movimentacaoRepository.save(devolucao);
+    }
+
+    @Transactional
+    public void registrarBaixa(BaixaMaterialRequest dados) {
+        if (dados == null || dados.materialId() == null || dados.materialId() <= 0) {
+            throw new IllegalArgumentException("Selecione um material válido.");
+        }
+        if (dados.quantidade() == null || dados.quantidade() <= 0) {
+            throw new IllegalArgumentException("A quantidade deve ser maior que zero.");
+        }
+        if (dados.projetoOsId() == null || dados.projetoOsId() <= 0) {
+            throw new IllegalArgumentException("Selecione um Projeto/OS válido.");
+        }
+
+        MaterialCatalogo material = materialRepository.buscarPorIdComBloqueio(dados.materialId())
+                .orElseThrow(() -> new NoSuchElementException("Material não encontrado."));
+        if (!material.isAtivo()) {
+            throw new IllegalStateException("Não é possível registrar baixa de um material inativo.");
+        }
+
+        ProjetoOs projetoOs = projetoOsRepository.findById(dados.projetoOsId())
+                .orElseThrow(() -> new NoSuchElementException("Projeto/OS não encontrado."));
+        if (!projetoOs.isAtivo()) {
+            throw new IllegalStateException("Não é possível registrar baixa para um Projeto/OS inativo.");
+        }
+
+        long saldoDisponivel = obterSaldo(material.getId());
+        if (saldoDisponivel < dados.quantidade()) {
+            throw new IllegalStateException(
+                    "Saldo insuficiente. Disponível: " + saldoDisponivel + ".");
+        }
+
+        MovimentacaoEstoque baixa = new MovimentacaoEstoque();
+        baixa.setMaterial(material);
+        baixa.setProjetoOs(projetoOs);
+        baixa.setTipo(MovimentacaoEstoque.BAIXA);
+        baixa.setQuantidade(dados.quantidade());
+        baixa.setDataMovimentacao(LocalDate.now());
+        movimentacaoRepository.save(baixa);
+    }
+
+    @Transactional(readOnly = true)
+    public long obterSaldo(Long materialId) {
+        if (!materialRepository.existsById(materialId)) {
+            throw new NoSuchElementException("Material não encontrado.");
+        }
+        Long saldo = movimentacaoRepository.calcularSaldo(materialId);
+        return saldo == null ? 0L : saldo;
     }
 
     private MaterialCatalogo buscarPeloNome(String nomeMaterial) {

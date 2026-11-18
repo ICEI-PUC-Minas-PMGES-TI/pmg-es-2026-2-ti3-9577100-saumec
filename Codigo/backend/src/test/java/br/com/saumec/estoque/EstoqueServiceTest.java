@@ -1,9 +1,12 @@
 package br.com.saumec.estoque;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
+import br.com.saumec.projeto.ProjetoOs;
+import br.com.saumec.projeto.ProjetoOsRepository;
 import br.com.saumec.recebimento.RecebimentoRequest;
 import br.com.saumec.recebimento.RecebimentoService;
 
@@ -29,6 +32,9 @@ class EstoqueServiceTest {
 
     @Autowired
     private MovimentacaoEstoqueRepository movimentacaoRepository;
+
+    @Autowired
+    private ProjetoOsRepository projetoOsRepository;
 
     @Autowired
     private RecebimentoService recebimentoService;
@@ -66,6 +72,58 @@ class EstoqueServiceTest {
 
         assertThat(item.getSaldo()).isZero();
         assertThat(item.getUltimaMovimentacao()).isEqualTo(LocalDate.of(2026, 9, 2));
+    }
+
+    @Test
+    void baixaRegistraConsumoVinculadoEAtualizaSaldo() {
+        MaterialCatalogo material = criarMaterial("Material para baixa");
+        movimentar(material, MovimentacaoEstoque.ENTRADA, 10, LocalDate.of(2026, 10, 1));
+        ProjetoOs projetoOs = criarProjetoOs("PROJ-BAIXA");
+
+        service.registrarBaixa(new BaixaMaterialRequest(
+                material.getId(), 4, projetoOs.getId()));
+
+        assertThat(service.obterSaldo(material.getId())).isEqualTo(6);
+        assertThat(movimentacaoRepository.findAll())
+                .filteredOn(movimentacao -> material.getId().equals(movimentacao.getMaterial().getId())
+                        && MovimentacaoEstoque.BAIXA.equals(movimentacao.getTipo()))
+                .singleElement()
+                .satisfies(movimentacao -> {
+                    assertThat(movimentacao.getQuantidade()).isEqualTo(4);
+                    assertThat(movimentacao.getProjetoOs().getId()).isEqualTo(projetoOs.getId());
+                });
+    }
+
+    @Test
+    void baixaAcimaDoSaldoDisponivelERecusadaSemCriarMovimentacao() {
+        MaterialCatalogo material = criarMaterial("Material com saldo limitado");
+        movimentar(material, MovimentacaoEstoque.ENTRADA, 3, LocalDate.of(2026, 10, 1));
+        ProjetoOs projetoOs = criarProjetoOs("PROJ-LIMITADO");
+
+        assertThatThrownBy(() -> service.registrarBaixa(
+                new BaixaMaterialRequest(material.getId(), 4, projetoOs.getId())))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Saldo insuficiente");
+
+        assertThat(service.obterSaldo(material.getId())).isEqualTo(3);
+        assertThat(movimentacaoRepository.findAll())
+                .noneMatch(movimentacao -> movimentacao.getMaterial().getId().equals(material.getId())
+                        && MovimentacaoEstoque.BAIXA.equals(movimentacao.getTipo()));
+    }
+
+    @Test
+    void baixaNaoAceitaQuantidadeNulaOuZero() {
+        MaterialCatalogo material = criarMaterial("Material quantidade inválida");
+        ProjetoOs projetoOs = criarProjetoOs("PROJ-QUANTIDADE");
+
+        assertThatThrownBy(() -> service.registrarBaixa(
+                new BaixaMaterialRequest(material.getId(), 0, projetoOs.getId())))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("maior que zero");
+        assertThatThrownBy(() -> service.registrarBaixa(
+                new BaixaMaterialRequest(material.getId(), null, projetoOs.getId())))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("maior que zero");
     }
 
     @Test
@@ -166,6 +224,13 @@ class EstoqueServiceTest {
         material.setCategoria("Categoria de teste");
 
         return materialRepository.save(material);
+    }
+
+    private ProjetoOs criarProjetoOs(String codigo) {
+        ProjetoOs projetoOs = new ProjetoOs();
+        projetoOs.setCodigo(codigo);
+        projetoOs.setNome("Projeto para teste de baixa");
+        return projetoOsRepository.save(projetoOs);
     }
 
     private void movimentar(MaterialCatalogo material, String tipo, int quantidade, LocalDate data) {

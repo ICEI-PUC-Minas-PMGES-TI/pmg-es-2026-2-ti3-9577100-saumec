@@ -207,7 +207,7 @@ function App() {
             ) : paginaRenderizada === 'recebimento-materiais' ? (
                 <RecebimentoMateriaisPage />
             ) : paginaRenderizada === 'estoque' ? (
-                <EstoquePage />
+                <EstoquePage usuario={usuarioLogado} />
             ) : paginaRenderizada === 'sobras' ? (
                 <SobrasPage />
             ) : paginaRenderizada === 'orcamento-comercial' ? (

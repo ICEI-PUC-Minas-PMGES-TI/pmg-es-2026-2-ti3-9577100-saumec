@@ -112,6 +112,11 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             return true;
         }
 
+        if (caminho.equals("/api/estoque/baixas") && metodo.equals("POST")
+                && !grupo.equals(ALMOXARIFADO)) {
+            negar("Apenas o Almoxarifado pode registrar baixas de material.");
+        }
+
         // Orçamento comercial (RF05/T2): registrar e consultar só o Comercial.
         if (caminho.startsWith("/api/orcamentos")) {
             if (!grupo.equals(COMERCIAL)) {
