@@ -1,6 +1,7 @@
 
 package br.com.saumec.grupo;
 
+import br.com.saumec.garantia.PermissaoGarantia;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,7 @@ public class GrupoService {
                 "sobras"
             ),
             "Comercial", Set.of(
+                PermissaoGarantia.PAGINA,
                 "orcamento-comercial",
                 "kanban",
                 "clientes",
@@ -44,6 +46,7 @@ public class GrupoService {
                 "catalogo-materiais"
             ),
             "Projetista", Set.of(
+                PermissaoGarantia.PAGINA,
                 "projetos-os",
                 "prazos-internos",
                 "kanban",
@@ -52,6 +55,7 @@ public class GrupoService {
                 "catalogo-materiais"
             ),
             "Gestor", Set.of(
+                PermissaoGarantia.PAGINA,
                 "acompanhamento-projetos",
                 "indicadores-compras",
                 "historico",
@@ -62,6 +66,7 @@ public class GrupoService {
                 "catalogo-materiais"
             ),
             "Administrador", Set.of(
+                PermissaoGarantia.PAGINA,
                 "acompanhamento-projetos",
                 "indicadores-compras",
                 "historico",

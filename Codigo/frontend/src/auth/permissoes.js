@@ -1,4 +1,6 @@
 
+const perfisDeGarantia = new Set(['Comercial', 'Projetista', 'Gestor', 'Administrador']);
+
 const paginasPorPerfil = {
     Funcionário: [
         'painel',
@@ -24,6 +26,7 @@ const paginasPorPerfil = {
     ],
 
     Comercial: [
+        'chamados-garantia',
         'orcamento-comercial',
         'kanban',
         'clientes',
@@ -32,6 +35,7 @@ const paginasPorPerfil = {
     ],
 
     Projetista: [
+        'chamados-garantia',
         'projetos-os',
         'prazos-internos',
         'kanban',
@@ -41,6 +45,7 @@ const paginasPorPerfil = {
     ],
 
     Gestor: [
+        'chamados-garantia',
         'acompanhamento-projetos',
         'indicadores-compras',
         'historico',
@@ -52,6 +57,7 @@ const paginasPorPerfil = {
     ],
 
     Administrador: [
+        'chamados-garantia',
         'acompanhamento-projetos',
         'indicadores-compras',
         'historico',
@@ -96,6 +102,10 @@ export function obterPaginasPermitidas(usuario) {
 export function usuarioPodeAcessar(usuario, pagina) {
     if (pagina === 'login') {
         return true;
+    }
+
+    if (pagina === 'chamados-garantia' && !perfisDeGarantia.has(obterPerfilUsuario(usuario))) {
+        return false;
     }
 
     return obterPaginasPermitidas(usuario).includes(pagina);
@@ -150,6 +160,7 @@ export function podeEditarCatalogo(usuario) {
 }
 
 export const itensMenu = [
+    { pagina: 'chamados-garantia', texto: 'Chamados de garantia' },
     { pagina: 'acompanhamento-projetos', texto: 'Acompanhamento de projetos' },
     { pagina: 'indicadores-compras', texto: 'Indicadores de compras' },
     { pagina: 'historico', texto: 'Histórico' },
@@ -173,6 +184,7 @@ export const itensMenu = [
 
 
 export const paginasDisponiveis = [
+    { pagina: 'chamados-garantia', texto: 'Chamados de garantia' },
     { pagina: 'acompanhamento-projetos', texto: 'Acompanhamento de projetos' },
     { pagina: 'indicadores-compras', texto: 'Indicadores de compras' },
     { pagina: 'historico', texto: 'Histórico de alterações' },
