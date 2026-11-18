@@ -5,6 +5,7 @@ import java.util.NoSuchElementException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -53,6 +54,13 @@ public class TratadorDeErros {
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, String>> conflito(IllegalStateException erro) {
         return resposta(HttpStatus.CONFLICT, erro.getMessage());
+    }
+
+    // Duas pessoas alteraram o mesmo registro ao mesmo tempo (ex.: devolução da mesma sobra).
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, String>> concorrencia(OptimisticLockingFailureException erro) {
+        return resposta(HttpStatus.CONFLICT,
+                "Este registro acabou de ser alterado por outra pessoa. Atualize a tela e tente de novo.");
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

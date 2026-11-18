@@ -36,6 +36,7 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 (3, 'acompanhamento-projetos'),
 (3, 'indicadores-compras'),
+(3, 'historico'),
 (3, 'painel'),
 (3, 'solicitacao-material'),
 (3, 'catalogo-materiais'),
@@ -90,6 +91,7 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 (7, 'acompanhamento-projetos'),
 (7, 'indicadores-compras'),
+(7, 'historico'),
 (7, 'painel'),
 (7, 'catalogo-materiais'),
 (7, 'projetos-os'),

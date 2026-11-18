@@ -39,6 +39,30 @@ api.interceptors.response.use(
     }
 );
 
+// ---------- Chamados de garantia ----------
+
+const rotaGarantia = '/chamados-garantia';
+
+export async function buscarChamadosGarantia(signal) {
+    return (await api.get(rotaGarantia, { signal })).data;
+}
+
+export async function buscarProjetosEntregues(signal) {
+    return (await api.get(rotaGarantia + '/projetos-entregues', { signal })).data;
+}
+
+export async function abrirChamadoGarantia(dados) {
+    return (await api.post(rotaGarantia, dados)).data;
+}
+
+export async function assumirChamadoGarantia(id) {
+    return (await api.post(`${rotaGarantia}/${id}/assumir`)).data;
+}
+
+export async function encerrarChamadoGarantia(id, solucao) {
+    return (await api.post(`${rotaGarantia}/${id}/encerrar`, { solucao })).data;
+}
+
 // ---------- Tratamento de erros ----------
 
 export function semResposta(erro) {
@@ -76,6 +100,12 @@ export async function buscarSolicitacoes(filtros = {}) {
 
 export async function criarSolicitacao(dados) {
     const response = await api.post('/solicitacoes', dados);
+    return response.data;
+}
+
+// RF12 e RF43 (T5): histórico de alterações, do Gestor e do Administrador.
+export async function buscarHistorico(filtros = {}, signal) {
+    const response = await api.get('/historico', { params: filtros, signal });
     return response.data;
 }
 

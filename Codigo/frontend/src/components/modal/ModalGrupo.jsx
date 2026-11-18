@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import '../../styles/modalEditarUsuario.css';
 
 import {
@@ -10,16 +10,11 @@ import {
 function ModalGrupo({ grupo, fecharModal, salvarGrupo }) {
     const editando = Boolean(grupo);
 
-    const [nome, setNome] = useState('');
-    const [ativo, setAtivo] = useState(true);
-    const [paginasPermitidas, setPaginasPermitidas] = useState([]);
-    const [erro, setErro] = useState('');
-    const [salvando, setSalvando] = useState(false);
-
-    useEffect(() => {
-        setNome(grupo?.nome || '');
-        setAtivo(grupo?.ativo ?? true);
-
+    // O modal é montado a cada abertura (e recebe key do grupo),
+    // então o estado inicial já sai do grupo selecionado.
+    const [nome, setNome] = useState(grupo?.nome || '');
+    const [ativo, setAtivo] = useState(grupo?.ativo ?? true);
+    const [paginasPermitidas, setPaginasPermitidas] = useState(() => {
         const paginasSalvas = Array.isArray(grupo?.paginasPermitidas)
             ? grupo.paginasPermitidas
             : [];
@@ -28,12 +23,10 @@ function ModalGrupo({ grupo, fecharModal, salvarGrupo }) {
             ? obterPaginasPadrao(grupo.nome)
             : [];
 
-        setPaginasPermitidas(
-            [...new Set([...paginasPadrao, ...paginasSalvas])]
-        );
-
-        setErro('');
-    }, [grupo]);
+        return [...new Set([...paginasPadrao, ...paginasSalvas])];
+    });
+    const [erro, setErro] = useState('');
+    const [salvando, setSalvando] = useState(false);
 
     function alternarPagina(pagina) {
         setPaginasPermitidas((anteriores) =>

@@ -19,7 +19,7 @@ function TabelaPainelSolicitacoes({
     }
 
     return (
-        <div className="table-container">
+        <div className="tela-tabela" role="region" aria-label="Solicitações" tabIndex={0}>
 
             <table>
 

@@ -16,6 +16,7 @@ import {
 } from '../../services/solicitacoesApi';
 
 import '../../styles/cotacao.css';
+import '../../styles/padraoTelas.css';
 
 // Sem solicitação escolhida: lista as que aguardam cotação.
 function ListaParaCotar({ selecionarSolicitacao }) {
@@ -54,9 +55,9 @@ function ListaParaCotar({ selecionarSolicitacao }) {
                     </thead>
                     <tbody>
                         {pendentes === null ? (
-                            <tr><td colSpan="7">Carregando...</td></tr>
+                            <tr><td colSpan="7" className="tela-vazio">Carregando...</td></tr>
                         ) : pendentes.length === 0 ? (
-                            <tr><td colSpan="7">Nenhuma solicitação aguardando cotação.</td></tr>
+                            <tr><td colSpan="7" className="tela-vazio">Nenhuma solicitação aguardando cotação.</td></tr>
                         ) : (
                             pendentes.map((solicitacao) => (
                                 <tr key={solicitacao.id}>
@@ -65,7 +66,7 @@ function ListaParaCotar({ selecionarSolicitacao }) {
                                     <td>{solicitacao.quantidade} {solicitacao.unidade}</td>
                                     <td>{solicitacao.prioridade}</td>
                                     <td>{formatarData(solicitacao.dataNecessidade)}</td>
-                                    <td>{solicitacao.status}</td>
+                                    <td><span className="tela-selo">{solicitacao.status}</span></td>
                                     <td>
                                         <button
                                             type="button"
@@ -125,7 +126,7 @@ function CotacaoPage({
 
     if (!atual) {
         return (
-            <section className="cotacao-page">
+            <section className="cotacao-page tela-padrao">
                 <div className="quote-header">
                     <div>
                         <span className="quote-page-label">Orçamentos</span>
@@ -174,7 +175,7 @@ function CotacaoPage({
     }
 
     return (
-        <section className="cotacao-page">
+        <section className="cotacao-page tela-padrao">
 
             <div className="quote-header">
                 <div>

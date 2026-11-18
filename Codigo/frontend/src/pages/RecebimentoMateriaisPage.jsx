@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
     buscarComprasPendentesRecebimento,
-    confirmarRecebimento,
     buscarDivergenciasRecebimento,
+    confirmarRecebimento,
     mensagemDeErro,
     semResposta
 } from '../services/solicitacoesApi';
@@ -54,6 +54,20 @@ const comprasDemonstracao = [
     }
 ];
 
+const TIPOS_DIVERGENCIA = {
+    QUANTIDADE_INCORRETA: 'Quantidade incorreta',
+    ITEM_INCORRETO: 'Item incorreto',
+    AVARIA: 'Avaria'
+};
+
+const TAMANHO_DESCRICAO = 1500;
+
+function dataHora(valor) {
+    if (!valor) return '—';
+    const hora = String(valor).slice(11, 16);
+    return hora ? `${formatarData(valor)} ${hora}` : formatarData(valor);
+}
+
 function RecebimentoMateriaisPage() {
     const [compras, setCompras] = useState([]);
     const [compraSelecionada, setCompraSelecionada] = useState(null);
@@ -64,7 +78,11 @@ function RecebimentoMateriaisPage() {
     const [pesquisa, setPesquisa] = useState('');
     const [mensagem, setMensagem] = useState('');
     const [carregando, setCarregando] = useState(true);
+    const [enviando, setEnviando] = useState(false);
     const [modoDemonstracao, setModoDemonstracao] = useState(false);
+
+    // Evita mostrar as divergências de uma compra depois de outra ter sido selecionada.
+    const compraAtual = useRef(null);
 
     useEffect(() => {
         buscarComprasPendentesRecebimento()
@@ -104,29 +122,47 @@ function RecebimentoMateriaisPage() {
 
     const quantidadePedida = compraSelecionada?.solicitacao?.quantidade || 0;
     const quantidadeInformada = Number(quantidadeRecebida);
-    const temDivergencia = compraSelecionada
+    const temDivergencia = Boolean(compraSelecionada)
         && quantidadeRecebida !== ''
         && quantidadeInformada !== quantidadePedida;
+    const tipoEfetivo = tipoDivergencia || (temDivergencia ? 'QUANTIDADE_INCORRETA' : '');
+    const nadaRecebido = quantidadeRecebida !== '' && quantidadeInformada === 0;
 
-    function selecionarCompra(compra) {
-        setCompraSelecionada(compra);
-        setQuantidadeRecebida(String(compra.solicitacao?.quantidade || ''));
-        setObservacao('');
-        setTipoDivergencia('');
-        setMensagem('');
-        if (!modoDemonstracao) {
-            buscarDivergenciasRecebimento(compra.id).then(setDivergenciasAnteriores).catch(() => setDivergenciasAnteriores([]));
-        } else {
-            setDivergenciasAnteriores([]);
-        }
+    function carregarDivergencias(idCompra) {
+        buscarDivergenciasRecebimento(idCompra)
+            .then((lista) => {
+                if (compraAtual.current === idCompra) setDivergenciasAnteriores(lista);
+            })
+            .catch(() => {
+                if (compraAtual.current === idCompra) setDivergenciasAnteriores([]);
+            });
     }
 
-    function cancelarRecebimento() {
+    function limparConferencia() {
+        compraAtual.current = null;
         setCompraSelecionada(null);
         setQuantidadeRecebida('');
         setObservacao('');
         setTipoDivergencia('');
         setDivergenciasAnteriores([]);
+    }
+
+    function selecionarCompra(compra) {
+        compraAtual.current = compra.id;
+        setCompraSelecionada(compra);
+        setQuantidadeRecebida(String(compra.solicitacao?.quantidade || ''));
+        setObservacao('');
+        setTipoDivergencia('');
+        setDivergenciasAnteriores([]);
+        setMensagem('');
+
+        if (!modoDemonstracao) {
+            carregarDivergencias(compra.id);
+        }
+    }
+
+    function cancelarRecebimento() {
+        limparConferencia();
         setMensagem('');
     }
 
@@ -138,124 +174,123 @@ function RecebimentoMateriaisPage() {
             return;
         }
 
-        if (quantidadeRecebida === '' || Number.isNaN(quantidadeInformada) || quantidadeInformada < 0) {
+        if (quantidadeRecebida === '' || Number.isNaN(quantidadeInformada)
+            || quantidadeInformada < 0 || !Number.isInteger(quantidadeInformada)) {
             setMensagem('Informe uma quantidade recebida igual ou maior que zero.');
             return;
         }
 
-        const tipo = tipoDivergencia || (temDivergencia ? 'QUANTIDADE_INCORRETA' : '');
-        if ((temDivergencia || tipo) && !observacao.trim()) {
+        if (tipoEfetivo && !observacao.trim()) {
             setMensagem('Descreva a divergência informada no recebimento.');
             return;
         }
-        if (quantidadeInformada === 0 && tipo !== 'ITEM_INCORRETO') {
+
+        if (tipoEfetivo === 'QUANTIDADE_INCORRETA' && !temDivergencia) {
+            setMensagem('A quantidade recebida é igual à pedida. Corrija a quantidade ou escolha outro tipo de divergência.');
+            return;
+        }
+
+        if (nadaRecebido && tipoEfetivo !== 'ITEM_INCORRETO') {
             setMensagem('Quantidade zero só pode ser registrada quando o item recebido está incorreto.');
             return;
         }
 
         const dados = {
             quantidadeRecebida: quantidadeInformada,
-            tipo: tipo || null,
-            descricaoDivergencia: tipo ? observacao : null,
-            observacao
+            tipo: tipoEfetivo || null,
+            descricaoDivergencia: tipoEfetivo ? observacao.trim() : null,
+            observacao: observacao.trim()
         };
 
         if (modoDemonstracao) {
-            finalizarRecebimentoLocal();
+            if (nadaRecebido) {
+                setMensagem('Divergência registrada nos dados de exemplo. A compra continua pendente.');
+                return;
+            }
+            removerDaLista(compraSelecionada.id);
+            setMensagem('Recebimento confirmado nos dados de exemplo.');
             return;
         }
 
+        setEnviando(true);
+
         try {
             await confirmarRecebimento(compraSelecionada.id, dados);
-            if (quantidadeInformada > 0) finalizarRecebimentoLocal();
-            setMensagem(quantidadeInformada === 0
-                ? 'Divergência registrada. A compra continua pendente de recebimento.'
-                : 'Recebimento confirmado e estoque atualizado.');
-            if (quantidadeInformada === 0) {
-                const novasDivergencias = await buscarDivergenciasRecebimento(compraSelecionada.id).catch(() => []);
-                setDivergenciasAnteriores(novasDivergencias);
-                setQuantidadeRecebida('0');
+
+            if (nadaRecebido) {
+                // A divergência foi gravada, mas a compra continua aguardando a reposição.
+                setMensagem('Divergência registrada. A compra continua pendente de recebimento.');
                 setObservacao('');
                 setTipoDivergencia('');
+                carregarDivergencias(compraSelecionada.id);
+            } else {
+                removerDaLista(compraSelecionada.id);
+                setMensagem('Recebimento confirmado e estoque atualizado.');
             }
         } catch (erro) {
             setMensagem(
                 mensagemDeErro(erro, 'Não foi possível confirmar o recebimento. Tente novamente.')
             );
+        } finally {
+            setEnviando(false);
         }
     }
 
-    function finalizarRecebimentoLocal() {
-        setCompras((listaAtual) =>
-            listaAtual.filter((compra) => compra.id !== compraSelecionada.id)
-        );
-        setCompraSelecionada(null);
-        setQuantidadeRecebida('');
-        setObservacao('');
-
-        if (modoDemonstracao) {
-            setMensagem('Recebimento confirmado nos dados de exemplo.');
-        }
+    function removerDaLista(idCompra) {
+        setCompras((listaAtual) => listaAtual.filter((compra) => compra.id !== idCompra));
+        limparConferencia();
     }
 
     return (
-        <section className="recebimento-page">
-            <div className="quote-header">
+        <section className="recebimento-page" aria-labelledby="recebimento-titulo">
+            <header className="recebimento-topo">
                 <div>
-                    <span className="quote-page-label">
-                        Recebimento de materiais
-                    </span>
-
-                    <h1>
-                        Compras Pendentes de Entrega
-                    </h1>
+                    <span className="recebimento-sobretitulo">Almoxarifado</span>
+                    <h1 id="recebimento-titulo">Recebimento de materiais</h1>
+                    <p>Confira as compras que aguardam entrega, registre divergências e atualize o estoque.</p>
                 </div>
-            </div>
+            </header>
 
-            {mensagem && <p className="mensagem-formulario">{mensagem}</p>}
+            {mensagem && <p className="recebimento-mensagem" role="status">{mensagem}</p>}
 
             <div className="recebimento-grid">
-                <div className="quote-section">
-                    <div className="quote-section-title">
-                        Compras pendentes
+                <section className="recebimento-painel" aria-labelledby="recebimento-lista-titulo">
+                    <h2 id="recebimento-lista-titulo">Compras pendentes de entrega</h2>
+
+                    <div className="recebimento-filtro">
+                        <label htmlFor="pesquisaRecebimento">Pesquisar</label>
+                        <input
+                            id="pesquisaRecebimento"
+                            type="search"
+                            placeholder="Pedido, material, categoria ou fornecedor"
+                            value={pesquisa}
+                            onChange={(event) => setPesquisa(event.target.value)}
+                        />
                     </div>
 
-                    <div className="recebimento-lista-topo">
-                        <div className="busca-box">
-                            <label htmlFor="pesquisaRecebimento">BUSCA RÁPIDA</label>
-                            <input
-                                id="pesquisaRecebimento"
-                                type="text"
-                                placeholder="Buscar por pedido, material, categoria ou fornecedor..."
-                                value={pesquisa}
-                                onChange={(event) => setPesquisa(event.target.value)}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="quote-table-container">
-                        <table className="quote-table recebimento-table">
+                    <div className="recebimento-tabela" role="region" aria-label="Compras pendentes" tabIndex={0}>
+                        <table>
                             <thead>
                                 <tr>
-                                    <th>Ações</th>
-                                    <th>Pedido</th>
-                                    <th>Material</th>
-                                    <th>Fornecedor</th>
-                                    <th>Quantidade pedida</th>
-                                    <th>Previsão</th>
+                                    <th scope="col">Pedido</th>
+                                    <th scope="col">Material</th>
+                                    <th scope="col">Fornecedor</th>
+                                    <th scope="col">Qtd. pedida</th>
+                                    <th scope="col">Previsão</th>
+                                    <th scope="col">Ações</th>
                                 </tr>
                             </thead>
 
                             <tbody>
                                 {carregando ? (
                                     <tr>
-                                        <td colSpan="6" className="recebimento-empty">
+                                        <td colSpan="6" className="recebimento-vazio">
                                             Carregando compras pendentes...
                                         </td>
                                     </tr>
                                 ) : comprasFiltradas.length === 0 ? (
                                     <tr>
-                                        <td colSpan="6" className="recebimento-empty">
+                                        <td colSpan="6" className="recebimento-vazio">
                                             Nenhuma compra pendente de entrega.
                                         </td>
                                     </tr>
@@ -267,70 +302,61 @@ function RecebimentoMateriaisPage() {
                                                 ? 'recebimento-linha-selecionada'
                                                 : ''}
                                         >
-                                            <td>
-                                                <button
-                                                    type="button"
-                                                    className="quote-button quote-button-small"
-                                                    onClick={() => selecionarCompra(compra)}
-                                                >
-                                                    Receber
-                                                </button>
-                                            </td>
-                                            <td>{compra.numeroPedido || `#${compra.id}`}</td>
+                                            <td><strong>{compra.numeroPedido || `#${compra.id}`}</strong></td>
                                             <td>
                                                 <strong>{compra.solicitacao?.material}</strong>
-                                                <span className="recebimento-descricao">
-                                                    {compra.solicitacao?.descricao}
-                                                </span>
+                                                {compra.solicitacao?.descricao && (
+                                                    <small>{compra.solicitacao.descricao}</small>
+                                                )}
                                             </td>
-                                            <td>{compra.fornecedor?.nome || compra.solicitacao?.cotacao?.fornecedor || '-'}</td>
+                                            <td>{compra.fornecedor?.nome || compra.solicitacao?.cotacao?.fornecedor || '—'}</td>
                                             <td>
                                                 {compra.solicitacao?.quantidade}{' '}
                                                 {compra.solicitacao?.unidade}
                                             </td>
                                             <td>{formatarData(compra.previsaoEntrega)}</td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => selecionarCompra(compra)}
+                                                    aria-pressed={compraSelecionada?.id === compra.id}
+                                                >
+                                                    Receber
+                                                </button>
+                                            </td>
                                         </tr>
                                     ))
                                 )}
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </section>
 
-                <form className="quote-section" onSubmit={receberCompra}>
-                    <div className="quote-section-title">
-                        Conferência do recebimento
-                    </div>
+                <form className="recebimento-painel" onSubmit={receberCompra} aria-labelledby="recebimento-form-titulo">
+                    <h2 id="recebimento-form-titulo">Conferência do recebimento</h2>
 
                     {compraSelecionada ? (
-                        <div className="quote-form">
-                            <div className="recebimento-resumo">
-                                <span>Pedido</span>
-                                <strong>
-                                    {compraSelecionada.numeroPedido || `#${compraSelecionada.id}`}
-                                </strong>
+                        <>
+                            <dl className="recebimento-resumo">
+                                <dt>Pedido</dt>
+                                <dd>{compraSelecionada.numeroPedido || `#${compraSelecionada.id}`}</dd>
 
-                                <span>Material</span>
-                                <strong>{compraSelecionada.solicitacao?.material}</strong>
+                                <dt>Material</dt>
+                                <dd>{compraSelecionada.solicitacao?.material}</dd>
 
-                                <span>Quantidade pedida</span>
-                                <strong>
-                                    {quantidadePedida} {compraSelecionada.solicitacao?.unidade}
-                                </strong>
-                            </div>
+                                <dt>Quantidade pedida</dt>
+                                <dd>{quantidadePedida} {compraSelecionada.solicitacao?.unidade}</dd>
+                            </dl>
 
-                            <div className="quote-field recebimento-spaced-field">
-                                <label htmlFor="quantidadeRecebida">
-                                    Quantidade recebida *
-                                </label>
+                            <div className="recebimento-campo">
+                                <label htmlFor="quantidadeRecebida">Quantidade recebida *</label>
                                 <input
                                     id="quantidadeRecebida"
                                     type="number"
-                                    min="1"
+                                    min="0"
+                                    step="1"
                                     value={quantidadeRecebida}
-                                    onChange={(event) =>
-                                        setQuantidadeRecebida(event.target.value)
-                                    }
+                                    onChange={(event) => setQuantidadeRecebida(event.target.value)}
                                 />
                             </div>
 
@@ -340,74 +366,93 @@ function RecebimentoMateriaisPage() {
                                 </p>
                             )}
 
-                            <div className="quote-field recebimento-spaced-field">
+                            <div className="recebimento-campo">
                                 <label htmlFor="tipoDivergencia">Tipo de divergência</label>
                                 <select
                                     id="tipoDivergencia"
                                     value={tipoDivergencia}
                                     onChange={(event) => setTipoDivergencia(event.target.value)}
                                 >
-                                    <option value="">Sem divergência</option>
-                                    <option value="QUANTIDADE_INCORRETA">Quantidade incorreta</option>
-                                    <option value="ITEM_INCORRETO">Item incorreto</option>
-                                    <option value="AVARIA">Avaria</option>
+                                    <option value="">
+                                        {temDivergencia ? 'Quantidade incorreta (automático)' : 'Sem divergência'}
+                                    </option>
+                                    {Object.entries(TIPOS_DIVERGENCIA).map(([valor, texto]) => (
+                                        <option key={valor} value={valor}>{texto}</option>
+                                    ))}
                                 </select>
                             </div>
 
-                            {(temDivergencia || tipoDivergencia) && (
+                            {tipoEfetivo && (
                                 <p className="recebimento-alerta">
-                                    {quantidadeInformada === 0 && tipoDivergencia === 'ITEM_INCORRETO'
-                                        ? 'Nenhuma unidade aproveitável. A compra permanecerá pendente.'
+                                    {nadaRecebido && tipoEfetivo === 'ITEM_INCORRETO'
+                                        ? 'Nenhuma unidade aproveitável. A divergência será registrada e a compra permanecerá pendente.'
                                         : 'Descreva a divergência para registrar a conferência.'}
                                 </p>
                             )}
 
-                            {(temDivergencia || tipoDivergencia) && <div className="quote-field recebimento-spaced-field">
+                            <div className="recebimento-campo">
                                 <label htmlFor="observacaoRecebimento">
-                                    Descrição da divergência *
+                                    {tipoEfetivo ? 'Descrição da divergência *' : 'Observação'}
                                 </label>
                                 <textarea
                                     id="observacaoRecebimento"
                                     rows="4"
+                                    maxLength={TAMANHO_DESCRICAO}
                                     value={observacao}
-                                    onChange={(event) =>
-                                        setObservacao(event.target.value)
-                                    }
-                                    placeholder="Descreva a quantidade, item incorreto ou avaria encontrada."
+                                    onChange={(event) => setObservacao(event.target.value)}
+                                    placeholder={tipoEfetivo
+                                        ? 'Descreva a quantidade, item incorreto ou avaria encontrada.'
+                                        : 'Dados da nota fiscal ou outra informação da entrega.'}
                                 />
-                            </div>}
+                            </div>
 
-                            {divergenciasAnteriores.length > 0 && <div className="recebimento-historico-divergencias">
-                                <strong>Divergências já registradas</strong>
-                                {divergenciasAnteriores.map((divergencia) => <p key={divergencia.id}>
-                                    {divergencia.tipo?.descricao || divergencia.tipo} — {divergencia.descricao}
-                                </p>)}
-                            </div>}
+                            {divergenciasAnteriores.length > 0 && (
+                                <div className="recebimento-divergencias">
+                                    <h3>Divergências já registradas</h3>
+                                    <ul>
+                                        {divergenciasAnteriores.map((divergencia) => (
+                                            <li key={divergencia.id}>
+                                                <strong>
+                                                    {divergencia.tipoDescricao
+                                                        || TIPOS_DIVERGENCIA[divergencia.tipo]
+                                                        || divergencia.tipo}
+                                                </strong>
+                                                <span>{divergencia.descricao}</span>
+                                                <small>
+                                                    {divergencia.quantidadeRecebida} de {divergencia.quantidadePedida} ·{' '}
+                                                    {dataHora(divergencia.dataHora)}
+                                                    {divergencia.responsavelNome && ` · ${divergencia.responsavelNome}`}
+                                                </small>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
 
                             <div className="recebimento-previa-status">
                                 <span>{STATUS.COMPRA_REALIZADA}</span>
-                                <span>→</span>
-                                <strong>{STATUS.ENTREGUE}</strong>
+                                <span aria-hidden="true">→</span>
+                                <strong className={nadaRecebido ? 'pendente' : ''}>
+                                    {nadaRecebido ? STATUS.COMPRA_REALIZADA : STATUS.ENTREGUE}
+                                </strong>
                             </div>
 
-                            <div className="quote-form-actions recebimento-actions">
-                                <button
-                                    type="button"
-                                    className="quote-button quote-button-secondary"
-                                    onClick={cancelarRecebimento}
-                                >
+                            <div className="recebimento-acoes">
+                                <button type="button" onClick={cancelarRecebimento} disabled={enviando}>
                                     Cancelar
                                 </button>
 
-                                <button type="submit" className="quote-button">
-                                    Confirmar recebimento
+                                <button type="submit" className="recebimento-botao-principal" disabled={enviando}>
+                                    {enviando
+                                        ? 'Enviando...'
+                                        : nadaRecebido ? 'Registrar divergência' : 'Confirmar recebimento'}
                                 </button>
                             </div>
-                        </div>
+                        </>
                     ) : (
-                        <div className="recebimento-placeholder">
+                        <p className="recebimento-placeholder">
                             Selecione uma compra pendente para conferir o recebimento.
-                        </div>
+                        </p>
                     )}
                 </form>
             </div>

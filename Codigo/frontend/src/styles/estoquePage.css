@@ -1,5 +1,6 @@
-.busca-estoque .filtro {
-  max-width: 420px;
+/* Consulta de estoque: complementa o padrão de styles/padraoTelas.css. */
+.busca-estoque .tela-campo {
+  max-width: 460px;
 }
 
 .form-baixa-estoque {
@@ -120,7 +121,7 @@
   width: 150px;
 }
 
-.tabela-estoque .coluna-numero {
+.tela-padrao .tabela-estoque .coluna-numero {
   text-align: right;
 }
 
@@ -135,33 +136,38 @@
   color: inherit;
   font: inherit;
   font-weight: bold;
+  letter-spacing: inherit;
+  text-transform: inherit;
   cursor: pointer;
 }
 
 .btn-ordenar:hover {
-  text-decoration: underline;
+  color: #9a5200;
 }
 
 .seta-ordenacao {
   min-width: 8px;
-  font-size: 8px;
+  color: #ef7d00;
+  font-size: 9px;
 }
 
-.saldo-positivo {
-  color: #222222;
-  font-weight: bold;
+.tela-padrao .tabela-estoque .saldo-positivo {
+  color: #1f3c7a;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
-.saldo-zero {
-  color: #777777;
+.tela-padrao .tabela-estoque .saldo-zero {
+  color: #9a5200;
+  font-variant-numeric: tabular-nums;
 }
 
-.estoque-aviso {
-  padding: 16px 7px;
-  color: #777777;
+.tela-padrao .tabela-estoque .estoque-aviso {
+  padding: 26px 13px;
+  color: #718096;
   text-align: center;
 }
 
 .estoque-aviso .btn-secundario {
-  margin-left: 8px;
+  margin-left: 10px;
 }

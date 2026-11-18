@@ -1,5 +1,8 @@
 package br.com.saumec.kanban;
 
+import br.com.saumec.historico.AcaoHistorico;
+import br.com.saumec.historico.HistoricoService;
+import br.com.saumec.historico.TipoEntidade;
 import br.com.saumec.orcamento.OrcamentoComercial;
 import br.com.saumec.orcamento.OrcamentoComercialRepository;
 import br.com.saumec.prazo.PrazoInternoRepository;
@@ -22,17 +25,20 @@ public class KanbanService {
     private final MudancaEtapaRepository mudancaRepository;
     private final ProjetoOsRepository projetoRepository;
     private final PrazoInternoRepository prazoRepository;
+    private final HistoricoService historicoService;
 
     public KanbanService(
             OrcamentoComercialRepository orcamentoRepository,
             MudancaEtapaRepository mudancaRepository,
             ProjetoOsRepository projetoRepository,
-            PrazoInternoRepository prazoRepository
+            PrazoInternoRepository prazoRepository,
+            HistoricoService historicoService
     ) {
         this.orcamentoRepository = orcamentoRepository;
         this.mudancaRepository = mudancaRepository;
         this.projetoRepository = projetoRepository;
         this.prazoRepository = prazoRepository;
+        this.historicoService = historicoService;
     }
 
     @Transactional(readOnly = true)
@@ -135,7 +141,14 @@ public class KanbanService {
         mudanca.setDataHora(agora);
         mudancaRepository.save(mudanca);
 
-        return cartao(orcamentoRepository.save(orcamento));
+        OrcamentoComercial salvo = orcamentoRepository.save(orcamento);
+
+        historicoService.registrar(TipoEntidade.ETAPA_KANBAN, salvo.getId(),
+                HistoricoService.identificar(salvo.getId(), salvo.getClienteNome()),
+                AcaoHistorico.MUDANCA_ETAPA,
+                HistoricoService.mudanca("Etapa", atual.getNome(), proxima.getNome()));
+
+        return cartao(salvo);
     }
 
     private CartaoKanban cartao(OrcamentoComercial orcamento) {

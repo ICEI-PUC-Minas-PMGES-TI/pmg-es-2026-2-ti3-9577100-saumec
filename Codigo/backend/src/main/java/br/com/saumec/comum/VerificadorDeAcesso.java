@@ -1,6 +1,7 @@
 
 package br.com.saumec.comum;
 
+import br.com.saumec.garantia.PermissaoGarantia;
 import br.com.saumec.usuario.Usuario;
 import br.com.saumec.usuario.UsuarioRepository;
 
@@ -153,6 +154,10 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             negar("Apenas o Administrador pode usar esta função.");
         }
 
+        if (rotaDeGarantia(caminho) && !PermissaoGarantia.PERFIS.contains(grupo)) {
+            negar("Seu grupo não pode usar os chamados de garantia.");
+        }
+
         // Descobre qual permissão é necessária para a rota.
         String pagina = obterPaginaNecessaria(caminho, metodo);
 
@@ -169,12 +174,14 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             String mensagem = switch (pagina) {
                 case "compras", "cotacao", "fornecedores" ->
                         "Apenas o Comprador pode usar esta função.";
-                case "recebimento-materiais" ->
+                case "recebimento-materiais", "sobras" ->
                         "Apenas o Almoxarifado pode usar esta função.";
                 case "estoque" ->
                         "Você não tem permissão para consultar o estoque.";
                 case "indicadores-compras" ->
                         "Apenas Gestor e Administrador podem consultar os indicadores de compras.";
+                case "historico" ->
+                        "Apenas Gestor e Administrador podem consultar o histórico de alterações.";
                 case "usuarios", "grupos" ->
                         "Apenas o Administrador pode usar esta função.";
                 case "kanban" ->
@@ -189,7 +196,15 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
         return true;
     }
 
+    private boolean rotaDeGarantia(String caminho) {
+        String rota = "/api/" + PermissaoGarantia.PAGINA;
+        return caminho.equals(rota) || caminho.startsWith(rota + "/");
+    }
+
     private String obterPaginaNecessaria(String caminho, String metodo) {
+        if (rotaDeGarantia(caminho)) {
+            return PermissaoGarantia.PAGINA;
+        }
 
         if (caminho.startsWith("/api/compras")) {
             return "compras";
@@ -198,6 +213,11 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
         // Indicadores de compras (RF42/T7): consulta do Gestor e do Administrador.
         if (caminho.startsWith("/api/indicadores-compras")) {
             return "indicadores-compras";
+        }
+
+        // Histórico de alterações (RF12 e RF43/T5): consulta do Gestor e do Administrador.
+        if (caminho.startsWith("/api/historico")) {
+            return "historico";
         }
 
         if (caminho.startsWith("/api/fornecedores")) {

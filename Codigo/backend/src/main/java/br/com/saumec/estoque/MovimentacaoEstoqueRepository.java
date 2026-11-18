@@ -8,7 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 public interface MovimentacaoEstoqueRepository extends JpaRepository<MovimentacaoEstoque, Long> {
 
-    // Uma linha por material: entradas menos baixas e a data da ultima movimentacao.
+    // Uma linha por material: entradas e devoluções menos baixas e a data da ultima movimentacao.
     // A conta e feita pelo banco, sem trazer todas as movimentacoes para o Java.
     @Query("""
             select m.material.id as materialId,

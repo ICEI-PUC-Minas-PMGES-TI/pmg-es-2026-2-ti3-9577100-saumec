@@ -1,10 +1,15 @@
 package br.com.saumec.materialcatalogo;
 
 import br.com.saumec.estoque.MovimentacaoEstoqueRepository;
+import br.com.saumec.historico.AcaoHistorico;
+import br.com.saumec.historico.HistoricoService;
+import br.com.saumec.historico.TipoEntidade;
 import br.com.saumec.solicitacao.SolicitacaoRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,15 +19,18 @@ public class MaterialCatalogoService {
     private final MaterialCatalogoRepository repository;
     private final MovimentacaoEstoqueRepository movimentacaoRepository;
     private final SolicitacaoRepository solicitacaoRepository;
+    private final HistoricoService historicoService;
 
     public MaterialCatalogoService(
             MaterialCatalogoRepository repository,
             MovimentacaoEstoqueRepository movimentacaoRepository,
-            SolicitacaoRepository solicitacaoRepository
+            SolicitacaoRepository solicitacaoRepository,
+            HistoricoService historicoService
     ) {
         this.repository = repository;
         this.movimentacaoRepository = movimentacaoRepository;
         this.solicitacaoRepository = solicitacaoRepository;
+        this.historicoService = historicoService;
     }
 
     public List<MaterialCatalogo> listar() {
@@ -34,7 +42,13 @@ public class MaterialCatalogoService {
         material.setId(null);
         validar(material, null);
 
-        return repository.save(material);
+        MaterialCatalogo salvo = repository.save(material);
+
+        historicoService.registrar(TipoEntidade.MATERIAL, salvo.getId(),
+                HistoricoService.identificar(salvo.getId(), salvo.getNome()),
+                AcaoHistorico.CRIACAO, "Material cadastrado no catálogo");
+
+        return salvo;
     }
 
     @Transactional
@@ -42,6 +56,15 @@ public class MaterialCatalogoService {
         MaterialCatalogo material = repository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException(
                         "Material " + id + " não encontrado."));
+
+        // Guarda os valores antes da edição para descrever o que mudou.
+        List<String> mudancas = new ArrayList<>();
+        comparar(mudancas, "Nome", material.getNome(), dados.getNome());
+        comparar(mudancas, "Descrição", material.getDescricao(), dados.getDescricao());
+        comparar(mudancas, "Unidade", material.getUnidadeMedida(), dados.getUnidadeMedida());
+        comparar(mudancas, "Categoria", material.getCategoria(), dados.getCategoria());
+        comparar(mudancas, "Situação", material.isAtivo(), dados.isAtivo());
+        comparar(mudancas, "Observação", material.getObservacao(), dados.getObservacao());
 
         material.setNome(dados.getNome());
         material.setDescricao(dados.getDescricao());
@@ -52,14 +75,22 @@ public class MaterialCatalogoService {
 
         validar(material, id);
 
-        return repository.save(material);
+        MaterialCatalogo salvo = repository.save(material);
+
+        if (!mudancas.isEmpty()) {
+            historicoService.registrar(TipoEntidade.MATERIAL, salvo.getId(),
+                    HistoricoService.identificar(salvo.getId(), salvo.getNome()),
+                    AcaoHistorico.EDICAO, String.join("; ", mudancas));
+        }
+
+        return salvo;
     }
 
     @Transactional
     public void excluir(Long id) {
-        if (!repository.existsById(id)) {
-            throw new NoSuchElementException("Material " + id + " não encontrado.");
-        }
+        MaterialCatalogo material = repository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Material " + id + " não encontrado."));
+        String nome = material.getNome();
 
         // Material com historico nao pode sumir: o saldo e as solicitacoes dependem dele.
         if (movimentacaoRepository.existsByMaterialId(id) || solicitacaoRepository.existsByMaterialCatalogoId(id)) {
@@ -68,6 +99,19 @@ public class MaterialCatalogoService {
         }
 
         repository.deleteById(id);
+
+        historicoService.registrar(TipoEntidade.MATERIAL, id,
+                HistoricoService.identificar(id, nome),
+                AcaoHistorico.EXCLUSAO, "Material excluído do catálogo");
+    }
+
+    private void comparar(List<String> mudancas, String campo, Object antes, Object depois) {
+        String valorAntes = antes == null ? "" : antes.toString().trim();
+        String valorDepois = depois == null ? "" : depois.toString().trim();
+
+        if (!Objects.equals(valorAntes, valorDepois)) {
+            mudancas.add(HistoricoService.mudanca(campo, antes, depois));
+        }
     }
 
     private void validar(MaterialCatalogo material, Long idAtual) {
