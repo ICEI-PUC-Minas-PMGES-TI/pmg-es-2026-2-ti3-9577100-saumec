@@ -1,6 +1,7 @@
 
 package br.com.saumec.comum;
 
+import br.com.saumec.garantia.PermissaoGarantia;
 import br.com.saumec.usuario.Usuario;
 import br.com.saumec.usuario.UsuarioRepository;
 
@@ -148,6 +149,10 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             negar("Apenas o Administrador pode usar esta função.");
         }
 
+        if (rotaDeGarantia(caminho) && !PermissaoGarantia.PERFIS.contains(grupo)) {
+            negar("Seu grupo não pode usar os chamados de garantia.");
+        }
+
         // Descobre qual permissão é necessária para a rota.
         String pagina = obterPaginaNecessaria(caminho, metodo);
 
@@ -186,7 +191,15 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
         return true;
     }
 
+    private boolean rotaDeGarantia(String caminho) {
+        String rota = "/api/" + PermissaoGarantia.PAGINA;
+        return caminho.equals(rota) || caminho.startsWith(rota + "/");
+    }
+
     private String obterPaginaNecessaria(String caminho, String metodo) {
+        if (rotaDeGarantia(caminho)) {
+            return PermissaoGarantia.PAGINA;
+        }
 
         if (caminho.startsWith("/api/compras")) {
             return "compras";
