@@ -53,11 +53,15 @@ function EstoquePage({ usuario }) {
     const [materialId, setMaterialId] = useState('');
     const [projetoOsId, setProjetoOsId] = useState('');
     const [quantidade, setQuantidade] = useState('');
-    const [saldoDisponivel, setSaldoDisponivel] = useState(null);
-    const [carregandoOpcoes, setCarregandoOpcoes] = useState(true);
-    const [carregandoSaldo, setCarregandoSaldo] = useState(false);
+    const [respostaSaldo, setRespostaSaldo] = useState(null);
+    const [opcoesCarregadas, setOpcoesCarregadas] = useState(false);
     const [salvandoBaixa, setSalvandoBaixa] = useState(false);
     const [mensagemBaixa, setMensagemBaixa] = useState(null);
+    const saldoAtual = respostaSaldo?.materialId === materialId
+        ? respostaSaldo.saldo
+        : null;
+    const carregandoSaldo = Boolean(materialId)
+        && respostaSaldo?.materialId !== materialId;
 
     // Espera o usuário parar de digitar para não chamar a API a cada tecla.
     useEffect(() => {
@@ -103,7 +107,6 @@ function EstoquePage({ usuario }) {
 
     useEffect(() => {
         if (!podeRegistrarBaixa) {
-            setCarregandoOpcoes(false);
             return undefined;
         }
 
@@ -111,43 +114,43 @@ function EstoquePage({ usuario }) {
             .then(([listaMateriais, listaProjetos]) => {
                 setMateriais(listaMateriais.filter((material) => material.ativo));
                 setProjetosOs(listaProjetos.filter((projeto) => projeto.ativo));
+                setOpcoesCarregadas(true);
             })
             .catch((erro) => {
                 setMensagemBaixa({
                     tipo: 'erro',
                     texto: mensagemDeErro(erro, 'Não foi possível carregar materiais e Projetos/OS.')
                 });
-            })
-            .finally(() => setCarregandoOpcoes(false));
+                setOpcoesCarregadas(true);
+            });
     }, [podeRegistrarBaixa]);
 
     useEffect(() => {
         if (!materialId) {
-            setSaldoDisponivel(null);
-            setCarregandoSaldo(false);
             return undefined;
         }
 
         let ativa = true;
-        setSaldoDisponivel(null);
-        setCarregandoSaldo(true);
         buscarSaldoEstoque(materialId)
             .then((saldo) => {
                 if (ativa) {
-                    setSaldoDisponivel(saldo);
+                    setRespostaSaldo({ materialId, saldo });
                 }
             })
             .catch((erro) => {
                 if (ativa) {
+                    const textoErro = mensagemDeErro(
+                        erro,
+                        'Não foi possível consultar o saldo do material.'
+                    );
+                    setRespostaSaldo({
+                        materialId,
+                        erro: textoErro
+                    });
                     setMensagemBaixa({
                         tipo: 'erro',
-                        texto: mensagemDeErro(erro, 'Não foi possível consultar o saldo do material.')
+                        texto: textoErro
                     });
-                }
-            })
-            .finally(() => {
-                if (ativa) {
-                    setCarregandoSaldo(false);
                 }
             });
 
@@ -227,9 +230,12 @@ function EstoquePage({ usuario }) {
 
         try {
             const novoSaldo = await buscarSaldoEstoque(materialId);
-            setSaldoDisponivel(novoSaldo);
+            setRespostaSaldo({ materialId, saldo: novoSaldo });
         } catch (erro) {
-            setSaldoDisponivel(null);
+            setRespostaSaldo({
+                materialId,
+                erro: mensagemDeErro(erro, 'Consulte o estoque novamente.')
+            });
             setMensagemBaixa({
                 tipo: 'erro',
                 texto: `Baixa registrada, mas não foi possível atualizar o saldo exibido. ${mensagemDeErro(erro, 'Consulte o estoque novamente.')}`
@@ -271,10 +277,10 @@ function EstoquePage({ usuario }) {
                                     setMensagemBaixa(null);
                                 }}
                                 required
-                                disabled={carregandoOpcoes || materiais.length === 0 || salvandoBaixa}
+                                disabled={!opcoesCarregadas || materiais.length === 0 || salvandoBaixa}
                             >
                                 <option value="">
-                                    {carregandoOpcoes ? 'Carregando materiais...' : 'Selecione um material'}
+                                    {!opcoesCarregadas ? 'Carregando materiais...' : 'Selecione um material'}
                                 </option>
                                 {materiais.map((material) => (
                                     <option key={material.id} value={material.id}>
@@ -286,8 +292,8 @@ function EstoquePage({ usuario }) {
                                 <span className="saldo-disponivel-baixa">
                                     {carregandoSaldo
                                         ? 'Consultando saldo...'
-                                        : saldoDisponivel !== null
-                                            ? `Disponível: ${formatarQuantidade(saldoDisponivel)}`
+                                        : saldoAtual !== null
+                                            ? `Disponível: ${formatarQuantidade(saldoAtual)}`
                                             : 'Saldo indisponível'}
                                 </span>
                             )}
@@ -314,10 +320,10 @@ function EstoquePage({ usuario }) {
                                 value={projetoOsId}
                                 onChange={(event) => setProjetoOsId(event.target.value)}
                                 required
-                                disabled={carregandoOpcoes || projetosOs.length === 0 || salvandoBaixa}
+                                disabled={!opcoesCarregadas || projetosOs.length === 0 || salvandoBaixa}
                             >
                                 <option value="">
-                                    {carregandoOpcoes ? 'Carregando Projetos/OS...' : 'Selecione um Projeto/OS'}
+                                    {!opcoesCarregadas ? 'Carregando Projetos/OS...' : 'Selecione um Projeto/OS'}
                                 </option>
                                 {projetosOs.map((projeto) => (
                                     <option key={projeto.id} value={projeto.id}>
@@ -330,8 +336,8 @@ function EstoquePage({ usuario }) {
                         <button
                             type="submit"
                             className="btn-baixa-estoque"
-                            disabled={carregandoOpcoes || carregandoSaldo || salvandoBaixa
-                                || (materialId !== '' && saldoDisponivel === null)}
+                            disabled={!opcoesCarregadas || carregandoSaldo || salvandoBaixa
+                                || (materialId !== '' && saldoAtual === null)}
                         >
                             {salvandoBaixa ? 'Registrando...' : 'Registrar baixa'}
                         </button>
