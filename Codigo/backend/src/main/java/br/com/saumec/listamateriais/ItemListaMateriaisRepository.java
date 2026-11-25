@@ -1,14 +1,17 @@
 package br.com.saumec.listamateriais;
 
+import java.util.Collection;
 import java.util.List;
-import org.springframework.web.bind.annotation.*;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-@RestController
-@RequestMapping("/api/projetos-os/{projetoId}/materiais")
-public class ItemListaMateriaisController {
-    private final ItemListaMateriaisService service;
-    public ItemListaMateriaisController(ItemListaMateriaisService service) { this.service = service; }
-    @GetMapping public List<ItemListaMateriaisResponse> listar(@PathVariable Long projetoId) { return service.listar(projetoId); }
-    @PostMapping public ItemListaMateriaisResponse adicionar(@PathVariable Long projetoId, @RequestBody ItemListaMateriaisRequest dados) { return service.adicionar(projetoId, dados); }
-    @DeleteMapping("/{itemId}") public void excluir(@PathVariable Long projetoId, @PathVariable Long itemId) { service.excluir(projetoId, itemId); }
+public interface ItemListaMateriaisRepository extends JpaRepository<ItemListaMateriais, Long> {
+    @EntityGraph(attributePaths = "materialCatalogo")
+    List<ItemListaMateriais> findByProjetoOsIdOrderByIdAsc(Long projetoOsId);
+    boolean existsByProjetoOsIdAndMaterialCatalogoId(Long projetoOsId, Long materialId);
+    Optional<ItemListaMateriais> findByIdAndProjetoOsId(Long id, Long projetoOsId);
+
+    @EntityGraph(attributePaths = "materialCatalogo")
+    List<ItemListaMateriais> findByProjetoOsIdIn(Collection<Long> projetoOsIds);
 }
