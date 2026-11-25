@@ -10,7 +10,8 @@ import {
     registrarCompra
 } from '../../services/solicitacoesApi';
 import { STATUS } from '../../data/statusSolicitacao';
-import { hojeISO } from '../../utils/formatacao';
+import { formatarData, formatarMoeda, hojeISO } from '../../utils/formatacao';
+import { baixarCsv, imprimirTela } from '../../utils/exportacao';
 
 import '../../styles/cotacao.css';
 import '../../styles/padraoTelas.css';
@@ -54,6 +55,24 @@ function CompraPage({ orcamentoInicial, atualizarSolicitacao }) {
         // Só ao abrir a tela: a escolha seguinte é feita na tabela.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // RF44 (T8): a lista da tela, com os orçamentos aprovados aguardando compra.
+    function exportarCsv() {
+        const codigo = (id) => String(id).padStart(3, '0');
+        baixarCsv(
+            'compras.csv',
+            ['Orçamento', 'Solicitação', 'Material', 'Fornecedor', 'Valor aprovado', 'Prazo', 'Aprovado em'],
+            orcamentos.map((o) => [
+                `ORC-${codigo(o.id)}`,
+                `#${codigo(o.id)}`,
+                o.material,
+                o.cotacao?.fornecedor || '',
+                formatarMoeda((o.cotacao?.valor || 0) * (o.quantidade || 0)),
+                o.cotacao?.prazoEntrega != null ? `${o.cotacao.prazoEntrega} dias` : '',
+                formatarData(o.cotacao?.dataAprovacao),
+            ]),
+        );
+    }
 
     const quantidade = orcamentoSelecionado?.quantidade || 0;
     const valorAprovado = orcamentoSelecionado?.cotacao.valor || 0;
@@ -164,6 +183,15 @@ function CompraPage({ orcamentoInicial, atualizarSolicitacao }) {
 
                 </div>
 
+                <div className="tela-hero-acoes nao-imprimir">
+                    <button type="button" onClick={exportarCsv} disabled={!orcamentos.length}>
+                        Exportar CSV
+                    </button>
+                    <button type="button" onClick={imprimirTela}>
+                        Imprimir PDF
+                    </button>
+                </div>
+
             </div>
 
             {mensagem && <p className="mensagem-formulario">{mensagem}</p>}
@@ -175,7 +203,7 @@ function CompraPage({ orcamentoInicial, atualizarSolicitacao }) {
             />
 
             {orcamentoSelecionado && (
-                <form onSubmit={registrar}>
+                <form className="nao-imprimir" onSubmit={registrar}>
 
                     <Compra orcamento={orcamentoSelecionado} />
 

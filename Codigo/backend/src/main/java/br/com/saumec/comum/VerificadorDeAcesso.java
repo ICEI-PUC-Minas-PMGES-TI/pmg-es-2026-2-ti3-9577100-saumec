@@ -122,6 +122,15 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             return true;
         }
 
+        // Notificações de novas solicitações (RF23/T7): só Comprador
+        // (e o Administrador, já liberado acima).
+        if (caminho.startsWith("/api/notificacoes")) {
+            if (!grupo.equals(COMPRADOR)) {
+                negar("Apenas o Comprador recebe as notificações de novas solicitações.");
+            }
+            return true;
+        }
+
         if (caminho.equals("/api/estoque/baixas") && metodo.equals("POST")
                 && !grupo.equals(ALMOXARIFADO)) {
             negar("Apenas o Almoxarifado pode registrar baixas de material.");

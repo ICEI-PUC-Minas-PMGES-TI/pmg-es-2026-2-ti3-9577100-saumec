@@ -76,7 +76,8 @@
     gap: 8px;
 }
 
-.tela-padrao .tela-hero .tela-hero-acoes button {
+.tela-padrao .tela-hero .tela-hero-acoes button,
+.tela-padrao .quote-header .tela-hero-acoes button {
     min-height: 38px;
     padding: 0 16px;
     border: 1px solid var(--app-borda);
@@ -90,7 +91,8 @@
     transition: background 160ms ease, border-color 160ms ease;
 }
 
-.tela-padrao .tela-hero .tela-hero-acoes button:hover {
+.tela-padrao .tela-hero .tela-hero-acoes button:hover:not(:disabled),
+.tela-padrao .quote-header .tela-hero-acoes button:hover:not(:disabled) {
     border-color: #b8c7df;
     background: #f0f4fb;
 }
@@ -675,4 +677,10 @@
 .modal-padrao :focus-visible {
     outline: 3px solid #ef7d00;
     outline-offset: 3px;
+}
+
+/* RF44 (T8): botões de exportação desabilitados com a lista vazia. */
+.tela-padrao .tela-hero-acoes button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }

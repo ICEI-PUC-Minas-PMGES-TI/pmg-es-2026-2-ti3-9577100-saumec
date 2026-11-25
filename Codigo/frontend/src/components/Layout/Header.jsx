@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import "../../styles/Header.css";
 import logoSaumec from '../../assets/logo-saumec.png';
 import ModalAlterarSenha from '../modal/ModalAlterarSenha';
+import Notificacoes from './Notificacoes';
+
+// RF23 (T7): só quem compra recebe o aviso de novas solicitações.
+const PERFIS_NOTIFICADOS = ['Comprador', 'Administrador'];
 
 
-function Header({ usuario, onSair }) {
+function Header({ usuario, onSair, onAbrirSolicitacao }) {
     const [menuAberto, setMenuAberto] = useState(false);
     const [alterandoSenha, setAlterandoSenha] = useState(false);
 
@@ -49,6 +53,10 @@ function Header({ usuario, onSair }) {
                     <span className="header-user-name">{nome}</span>
                     {grupo && <span className="header-user-group">{grupo}</span>}
                 </div>
+
+                {PERFIS_NOTIFICADOS.includes(grupo) && onAbrirSolicitacao && (
+                    <Notificacoes onAbrirSolicitacao={onAbrirSolicitacao} />
+                )}
 
                 <button
                     className="btn-perfil"
