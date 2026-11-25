@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from 'react';
 
 import Layout from './components/Layout/Layout';
@@ -16,6 +15,7 @@ import RecebimentoMateriaisPage from './pages/RecebimentoMateriaisPage';
 import EstoquePage from './pages/EstoquePage';
 import OrcamentoComercialPage from './pages/OrcamentoComercialPage';
 import ProjetosOsPage from './pages/ProjetosOsPage';
+import ApontamentoHorasPage from './pages/ApontamentoHorasPage';
 import ClientesPage from './pages/ClientesPage';
 import PrazosInternosPage from './pages/PrazosInternosPage';
 import PainelKanbanPage from './pages/PainelKanbanPage';
@@ -65,6 +65,7 @@ function App() {
     const [solicitacaoSelecionada, setSolicitacaoSelecionada] =
         useState(null);
 
+    const [criarOrcamentoAoAbrir, setCriarOrcamentoAoAbrir] = useState(false);
     const [modoDemonstracao, setModoDemonstracao] = useState(false);
 
     const estaLogado = Boolean(usuarioLogado) && paginaAtual !== 'login';
@@ -129,7 +130,8 @@ function App() {
     }
 
     // Navegação pelo menu: limpa a solicitação selecionada.
-    function navegar(pagina) {
+    function navegar(pagina, criarOrcamento = false) {
+        setCriarOrcamentoAoAbrir(criarOrcamento);
         setSolicitacaoSelecionada(null);
         setPaginaAtual(pagina);
     }
@@ -207,17 +209,18 @@ function App() {
             ) : paginaRenderizada === 'recebimento-materiais' ? (
                 <RecebimentoMateriaisPage />
             ) : paginaRenderizada === 'estoque' ? (
-                <EstoquePage />
+                <EstoquePage usuario={usuarioLogado} />
             ) : paginaRenderizada === 'sobras' ? (
                 <SobrasPage />
             ) : paginaRenderizada === 'orcamento-comercial' ? (
                 <OrcamentoComercialPage
                     abrirKanban={() => navegar('kanban')}
+                    criarAoAbrir={criarOrcamentoAoAbrir}
                 />
             ) : paginaRenderizada === 'kanban' ? (
                 <PainelKanbanPage
                     usuario={usuarioLogado}
-                    abrirFormulario={() => navegar('orcamento-comercial')}
+                    abrirFormulario={() => navegar('orcamento-comercial', true)}
                 />
             ) : paginaRenderizada === 'clientes' ? (
                 <ClientesPage />
@@ -231,6 +234,8 @@ function App() {
                 <HistoricoPage />
             ) : paginaRenderizada === 'projetos-os' ? (
                 <ProjetosOsPage />
+            ) : paginaRenderizada === 'apontamento-horas' ? (
+                <ApontamentoHorasPage usuario={usuarioLogado} />
             ) : paginaRenderizada === 'prazos-internos' ? (
                 <PrazosInternosPage />
             ) : paginaRenderizada === 'usuarios' ? (

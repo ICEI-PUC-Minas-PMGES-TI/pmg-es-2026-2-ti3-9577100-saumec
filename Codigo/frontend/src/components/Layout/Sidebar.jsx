@@ -5,8 +5,7 @@ function Sidebar({ usuario, onNavegar, onSair, paginaAtual }) {
     return (
         <aside className="sidebar">
             <div className="sidebar-heading">
-                <span className="menu-titulo">NAVEGAÇÃO</span>
-                <span className="sidebar-caption">Área de trabalho</span>
+                Área de trabalho
             </div>
 
             <nav aria-label="Navegação principal">

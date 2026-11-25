@@ -69,6 +69,14 @@ public class CargaInicial implements ApplicationRunner {
             log.info("Grupos iniciais criados: {}", gruposCriados);
         }
 
+        for (Grupo grupo : grupoRepository.findAll()) {
+            if (List.of("Funcionário", "Projetista", "Gestor", "Administrador")
+                    .contains(grupo.getNome())) {
+                grupo.getPaginasPermitidas().add("apontamento-horas");
+                grupoRepository.save(grupo);
+            }
+        }
+
         if (usuarioRepository.count() > 0) {
             return;
         }

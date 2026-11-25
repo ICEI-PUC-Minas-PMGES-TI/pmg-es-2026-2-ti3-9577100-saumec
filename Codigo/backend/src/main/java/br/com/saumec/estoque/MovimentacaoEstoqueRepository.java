@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface MovimentacaoEstoqueRepository extends JpaRepository<MovimentacaoEstoque, Long> {
 
@@ -17,6 +18,13 @@ public interface MovimentacaoEstoqueRepository extends JpaRepository<Movimentaca
             group by m.material.id
             """)
     List<SaldoMaterial> calcularSaldos();
+
+    @Query("""
+            select coalesce(sum(case when m.tipo = 'Baixa' then -m.quantidade else m.quantidade end), 0)
+            from MovimentacaoEstoque m
+            where m.material.id = :materialId
+            """)
+    Long calcularSaldo(@Param("materialId") Long materialId);
 
     boolean existsByMaterialId(Long materialId);
 

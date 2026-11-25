@@ -11,8 +11,31 @@ body,
   min-height: 100%;
 }
 
+/* Cores de interface compartilhadas pelas telas internas. */
+:root {
+  --app-fundo: #f3f5f9;
+  --app-papel: #fff;
+  --app-texto: #18243e;
+  --app-secundario: #53617a;
+  --app-borda: #dbe2ed;
+  --app-azul: #233f77;
+  --app-azul-escuro: #192c54;
+  --app-laranja: #ffad55;
+  --app-raio: 14px;
+}
+
 body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: #ffffff;
-  color: #333333;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--app-fundo);
+  color: var(--app-texto);
+}
+
+::selection {
+  background: #dce8fc;
+  color: var(--app-azul-escuro);
+}
+
+:focus-visible {
+  outline: 2px solid #365fa4;
+  outline-offset: 3px;
 }

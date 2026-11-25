@@ -69,7 +69,8 @@ Abra <http://localhost:8080/h2-console>, use `jdbc:h2:mem:saumec`, usuário `sa`
 | Consultar clientes; painel Kanban | Comercial, Projetista e Gestor |
 | Cadastrar e alterar projetos/OS; prazos internos | Projetista e Gestor |
 | Recebimentos | Almoxarifado |
-| Estoque; alterar o catálogo | Comprador e Almoxarifado |
+| Consultar estoque | Comprador e Almoxarifado |
+| Registrar baixa de material; alterar o catálogo | Almoxarifado |
 | Consultar catálogo e solicitações; criar solicitação | Todos (Funcionário e Almoxarifado veem só as próprias solicitações) |
 
 O Administrador pode tudo.
@@ -88,11 +89,13 @@ O Administrador pode tudo.
 | `GET /api/orcamentos` · `POST /api/orcamentos` | Lista e registra orçamentos comerciais; cada novo registro entra na etapa “Orçamento” |
 | `GET /api/recebimentos/pendentes` · `POST /api/recebimentos/{id}/confirmar` | Compras a receber · confirma e dá entrada no estoque |
 | `GET /api/estoque` | Saldo por material, paginado (`busca`, `ordenarPor`, `direcao`, `pagina`, `tamanho`) |
+| `GET /api/estoque/{materialId}/saldo` · `POST /api/estoque/baixas` | Consulta saldo · registra consumo vinculado a Projeto/OS sem permitir saldo negativo |
 | `/api/materiais`, `/api/fornecedores`, `/api/clientes` | CRUD do catálogo, dos fornecedores e dos clientes |
 | `GET/POST /api/projetos-os` · `PUT /api/projetos-os/{id}` | Projetos do cliente e ordens de serviço |
 | `GET/PUT /api/projetos-os/{id}/prazos` | Prazos internos de cada setor |
 | `GET /api/kanban` · `GET /api/kanban/etapas` | Cards do painel Kanban (com o que falta na etapa) e as seis etapas |
 | `PUT /api/kanban/{id}/dados` · `POST /api/kanban/{id}/avancar` | Grava os campos da etapa atual · move o card para a próxima etapa |
+| `PUT /api/orcamentos/{id}/desfecho` · `PUT /api/kanban/{id}/desfecho` | Atualiza a situação comercial do mesmo orçamento, pelo Comercial ou Administrador |
 | `GET /api/kanban/{id}/historico` | Mudanças de etapa com data, hora e responsável |
 | `/api/usuarios`, `/api/grupos` | Usuários, login, logout, troca de senha e grupos |
 
@@ -101,6 +104,12 @@ O cadastro comercial recebe `clienteId` (cliente ativo de `/api/clientes`), `lev
 `quantidade`. Nome, documento e contato do cliente são copiados do cadastro no momento do orçamento.
 
 ### Painel Kanban
+
+O orçamento começa em negociação. Para registrar o desfecho, envie
+{"desfecho": "EM_NEGOCIACAO" | "GANHO" | "PERDIDO", "motivoPerda": "..."}.
+O motivo é obrigatório para uma perda e pode ter até 1000 caracteres. O card perdido
+permanece na etapa Orçamento e pode ser reaberto. Para avançar para Venda, registre
+o desfecho Ganho. Depois que o card avança, o desfecho fica disponível para consulta.
 
 Cada orçamento é um card. As etapas, na ordem, são Orçamento, Venda, Projeto, Produção, Entrega e
 Garantia (`kanban/EtapaKanban.java`). Para sair de cada etapa é preciso: na Venda, número do

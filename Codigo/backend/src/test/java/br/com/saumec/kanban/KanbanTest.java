@@ -42,9 +42,11 @@ class KanbanTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].orcamento.id").value(id))
                 .andExpect(jsonPath("$[0].orcamento.etapa").value("Orçamento"))
-                .andExpect(jsonPath("$[0].pendencias", hasSize(0)))
+                .andExpect(jsonPath("$[0].pendencias[0]").value("Desfecho Ganho"))
                 .andExpect(jsonPath("$[0].proximaEtapa").value("Venda"));
 
+        avancar(id, ana).andExpect(status().isBadRequest());
+        salvarDesfecho("/api/kanban", id, ana, "{\"desfecho\": \"GANHO\"}").andExpect(status().isOk());
         avancar(id, ana).andExpect(status().isOk())
                 .andExpect(jsonPath("$.orcamento.etapa").value("Venda"))
                 .andExpect(jsonPath("$.pendencias", hasSize(3)));
@@ -94,7 +96,8 @@ class KanbanTest {
     void listaCardComProjetoVinculadoDepoisDeRecarregarDoBanco() throws Exception {
         String ana = bearer("ana@empresa.com");
         int id = criarOrcamento(ana);
-        avancar(id, ana);
+        salvarDesfecho("/api/orcamentos", id, ana, "{\"desfecho\": \"GANHO\"}").andExpect(status().isOk());
+        avancar(id, ana).andExpect(status().isOk());
         salvarDados(id, ana, "{\"numeroContrato\": \"CT-9\", \"valorVenda\": 10, \"dataEntregaAcordada\": \""
                 + LocalDate.now().plusDays(5) + "\"}");
         avancar(id, ana);
@@ -116,6 +119,49 @@ class KanbanTest {
 
         // Ainda em "Orçamento": não há campos de Kanban para esta etapa.
         salvarDados(id, ana, "{\"numeroContrato\": \"CT-1\"}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void desfechoSincronizaOrcamentoEKanbanEProtegeOFluxoDaVenda() throws Exception {
+        String ana = bearer("ana@empresa.com");
+        String pedro = bearer("pedro@empresa.com");
+        int id = criarOrcamento(ana);
+
+        mockMvc.perform(get("/api/kanban/" + id).header("Authorization", pedro))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orcamento.desfecho").value("EM_NEGOCIACAO"));
+        salvarDesfecho("/api/kanban", id, pedro, "{\"desfecho\": \"GANHO\"}")
+                .andExpect(status().isForbidden());
+        salvarDesfecho("/api/orcamentos", id, pedro, "{\"desfecho\": \"GANHO\"}")
+                .andExpect(status().isForbidden());
+        salvarDesfecho("/api/kanban", id, ana, "{\"desfecho\": \"PERDIDO\", \"motivoPerda\": \"  \"}")
+                .andExpect(status().isBadRequest());
+        salvarDesfecho("/api/orcamentos", id, ana, "{\"desfecho\": \"PERDIDO\", \"motivoPerda\": \"  Prazo incompatível  \"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.motivoPerda").value("Prazo incompatível"));
+
+        entityManager.flush();
+        entityManager.clear();
+        mockMvc.perform(get("/api/kanban/" + id).header("Authorization", pedro))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orcamento.desfecho").value("PERDIDO"))
+                .andExpect(jsonPath("$.orcamento.motivoPerda").value("Prazo incompatível"))
+                .andExpect(jsonPath("$.proximaEtapa").doesNotExist());
+        avancar(id, ana).andExpect(status().isConflict());
+
+        salvarDesfecho("/api/kanban", id, ana, "{\"desfecho\": \"EM_NEGOCIACAO\"}")
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/orcamentos").header("Authorization", ana))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].desfecho").value("EM_NEGOCIACAO"))
+                .andExpect(jsonPath("$[0].motivoPerda").doesNotExist());
+
+        salvarDesfecho("/api/kanban", id, ana, "{\"desfecho\": \"GANHO\"}")
+                .andExpect(status().isOk());
+        avancar(id, ana).andExpect(status().isOk())
+                .andExpect(jsonPath("$.orcamento.desfecho").value("GANHO"));
+        salvarDesfecho("/api/orcamentos", id, ana, "{\"desfecho\": \"EM_NEGOCIACAO\"}")
+                .andExpect(status().isConflict());
     }
 
     @Test
@@ -153,6 +199,11 @@ class KanbanTest {
 
     private ResultActions salvarDados(int id, String token, String json) throws Exception {
         return mockMvc.perform(put("/api/kanban/" + id + "/dados").header("Authorization", token)
+                .contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    private ResultActions salvarDesfecho(String rota, int id, String token, String json) throws Exception {
+        return mockMvc.perform(put(rota + "/" + id + "/desfecho").header("Authorization", token)
                 .contentType(MediaType.APPLICATION_JSON).content(json));
     }
 

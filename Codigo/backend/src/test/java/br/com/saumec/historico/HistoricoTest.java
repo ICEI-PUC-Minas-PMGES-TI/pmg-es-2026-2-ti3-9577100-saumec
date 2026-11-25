@@ -142,6 +142,9 @@ class HistoricoTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         int id = JsonPath.read(resposta, "$.id");
 
+        mvc.perform(put("/api/orcamentos/" + id + "/desfecho").header("Authorization", ana)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"desfecho\": \"GANHO\"}"))
+                .andExpect(status().isOk());
         mvc.perform(post("/api/kanban/" + id + "/avancar").header("Authorization", ana))
                 .andExpect(status().isOk());
 

@@ -2,6 +2,7 @@ package br.com.saumec.orcamento;
 
 import br.com.saumec.cliente.Cliente;
 import br.com.saumec.cliente.ClienteService;
+import br.com.saumec.kanban.EtapaKanban;
 import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
 import java.math.BigDecimal;
@@ -68,6 +69,30 @@ public class OrcamentoComercialService {
         }
 
         return orcamentoRepository.save(orcamento);
+    }
+
+    @Transactional
+    public OrcamentoComercial atualizarDesfecho(Long id, DesfechoOrcamentoRequest dados) {
+        if (dados == null || dados.desfecho() == null) {
+            throw new IllegalArgumentException("Selecione o desfecho do orçamento.");
+        }
+
+        String motivo = null;
+        if (dados.desfecho() == DesfechoOrcamento.PERDIDO) {
+            motivo = dados.motivoPerda() == null ? "" : dados.motivoPerda().strip();
+            if (motivo.isBlank() || motivo.length() > 1000) {
+                throw new IllegalArgumentException("Informe um motivo da perda de até 1000 caracteres.");
+            }
+        }
+
+        OrcamentoComercial orcamento = orcamentoRepository.findOneById(id)
+                .orElseThrow(() -> new NoSuchElementException("Orçamento " + id + " não encontrado."));
+        if (EtapaKanban.peloNome(orcamento.getEtapa()) != EtapaKanban.ORCAMENTO) {
+            throw new IllegalStateException("O desfecho só pode ser alterado na etapa Orçamento.");
+        }
+
+        orcamento.registrarDesfecho(dados.desfecho(), motivo);
+        return orcamento;
     }
 
     private void validar(OrcamentoComercialRequest dados) {

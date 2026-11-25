@@ -1,0 +1,136 @@
+.desfecho-etiqueta {
+    --desfecho-fundo: #eaf0fa;
+    --desfecho-texto: #28487c;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: max-content;
+    max-width: 100%;
+    border-radius: 999px;
+    padding: 4px 8px;
+    background: var(--desfecho-fundo);
+    color: var(--desfecho-texto);
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.25;
+}
+
+.desfecho-etiqueta::before {
+    content: "";
+    flex: 0 0 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.desfecho-etiqueta--ganho {
+    --desfecho-fundo: #e3f3e9;
+    --desfecho-texto: #216144;
+}
+
+.desfecho-etiqueta--perdido {
+    --desfecho-fundo: #fbe9e8;
+    --desfecho-texto: #922e2e;
+}
+
+.desfecho-formulario fieldset {
+    min-width: 0;
+    padding: 12px 16px 16px;
+    border: 1px solid var(--app-borda);
+    border-radius: 12px;
+    background: #f7f9fc;
+}
+
+.desfecho-formulario legend {
+    padding: 0 6px;
+    color: var(--app-texto);
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.desfecho-controles {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.desfecho-controles label {
+    display: grid;
+    gap: 6px;
+    flex: 1 0 155px;
+    color: var(--app-secundario);
+    font-size: 0.8125rem;
+    font-weight: 650;
+}
+
+.desfecho-controles .desfecho-motivo-campo {
+    flex-basis: 200px;
+}
+
+.desfecho-controles select,
+.desfecho-controles textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid #b9c5d8;
+    border-radius: 8px;
+    background: var(--app-papel);
+    color: var(--app-texto);
+    font: inherit;
+    font-weight: 400;
+}
+
+.desfecho-controles textarea {
+    resize: vertical;
+}
+
+.desfecho-salvar {
+    min-height: 42px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--app-azul);
+    color: #fff;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.desfecho-salvar:hover:not(:disabled) {
+    background: var(--app-azul-escuro);
+}
+
+.desfecho-salvar:disabled,
+.desfecho-formulario fieldset:disabled .desfecho-salvar {
+    background: #e2e8f1;
+    color: #53617a;
+    cursor: default;
+}
+
+.desfecho-motivo,
+.desfecho-erro,
+.desfecho-aviso {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.desfecho-motivo {
+    color: #742d2d;
+    white-space: pre-wrap;
+}
+
+.desfecho-motivo strong {
+    display: block;
+    font-size: 0.75rem;
+}
+
+.desfecho-formulario .desfecho-erro,
+.desfecho-formulario .desfecho-aviso {
+    margin-top: 10px;
+}
+
+.desfecho-erro { color: #912a2a; }
+.desfecho-aviso { color: #216144; }

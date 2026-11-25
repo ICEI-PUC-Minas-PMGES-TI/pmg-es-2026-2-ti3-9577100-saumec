@@ -27,11 +27,9 @@
 
 .orcamento-campo label,
 .orcamento-materiais legend {
-    color: #526174;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    color: var(--app-secundario);
+    font-size: 0.8125rem;
+    font-weight: 650;
 }
 
 .orcamento-campo input,
@@ -59,7 +57,8 @@
 .orcamento-campo select:focus,
 .orcamento-campo textarea:focus {
     border-color: #1f3c7a;
-    box-shadow: 0 0 0 3px rgba(31, 60, 122, 0.11), inset 4px 0 0 #ef7d00;
+    outline: 2px solid #bdcce4;
+    outline-offset: 1px;
 }
 
 .orcamento-materiais {
@@ -181,5 +180,99 @@
 
     .orcamento-remover-material {
         justify-self: start;
+    }
+}
+
+.orcamento-registros-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--app-borda);
+}
+
+.orcamento-registros-topo h2 {
+    font-size: 1.125rem;
+    font-weight: 650;
+    padding-bottom: 6px;
+}
+
+.orcamento-registros-topo label {
+    color: var(--app-secundario);
+    font-size: 0.8125rem;
+    font-weight: 650;
+}
+
+.orcamento-registros-lista {
+    list-style: none;
+}
+
+.orcamento-registros-lista li {
+    display: grid;
+    gap: 12px;
+    padding: 16px 24px;
+}
+
+.orcamento-registros-lista li + li {
+    border-top: 1px solid var(--app-borda);
+}
+
+.orcamento-registro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(95px, max-content) minmax(110px, max-content) 136px;
+    align-items: center;
+    gap: 14px;
+    min-height: 42px;
+}
+
+.orcamento-registro-cliente span {
+    font-size: 0.75rem;
+    color: var(--app-secundario);
+}
+
+.orcamento-registro-cliente h3 {
+    margin-top: 3px;
+    font-size: 1rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.orcamento-registro-valor {
+    color: var(--app-azul);
+    font-size: 0.875rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.orcamento-registros-mensagem {
+    padding: 20px 24px;
+    color: var(--app-secundario);
+    font-size: 0.875rem;
+}
+
+.orcamento-registros-mensagem.desfecho-erro {
+    color: #912a2a;
+}
+
+@media (max-width: 760px) {
+    .orcamento-registros-topo,
+    .orcamento-registros-lista li {
+        padding-inline: 16px;
+    }
+
+    .orcamento-registro {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+    }
+
+    .orcamento-registro-cliente {
+        flex-basis: 100%;
+    }
+
+    .orcamento-registro .orcamento-botao {
+        font-size: 0.8125rem;
     }
 }

@@ -316,3 +316,24 @@
         width: 100%;
     }
 }
+.modal-dialogo {
+    width: calc(100% - 24px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--app-raio);
+    color: var(--app-texto);
+    box-shadow: 0 16px 42px rgb(14 28 54 / 22%);
+}
+
+.modal-dialogo::backdrop {
+    background: rgb(17 29 53 / 50%);
+}
+
+.modal-dialogo .btn-fechar {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: var(--app-secundario);
+}

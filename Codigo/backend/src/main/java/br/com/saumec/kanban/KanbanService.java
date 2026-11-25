@@ -3,8 +3,11 @@ package br.com.saumec.kanban;
 import br.com.saumec.historico.AcaoHistorico;
 import br.com.saumec.historico.HistoricoService;
 import br.com.saumec.historico.TipoEntidade;
+import br.com.saumec.orcamento.DesfechoOrcamento;
+import br.com.saumec.orcamento.DesfechoOrcamentoRequest;
 import br.com.saumec.orcamento.OrcamentoComercial;
 import br.com.saumec.orcamento.OrcamentoComercialRepository;
+import br.com.saumec.orcamento.OrcamentoComercialService;
 import br.com.saumec.prazo.PrazoInternoRepository;
 import br.com.saumec.projeto.ProjetoOs;
 import br.com.saumec.projeto.ProjetoOsRepository;
@@ -22,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class KanbanService {
 
     private final OrcamentoComercialRepository orcamentoRepository;
+    private final OrcamentoComercialService orcamentoService;
     private final MudancaEtapaRepository mudancaRepository;
     private final ProjetoOsRepository projetoRepository;
     private final PrazoInternoRepository prazoRepository;
@@ -29,12 +33,14 @@ public class KanbanService {
 
     public KanbanService(
             OrcamentoComercialRepository orcamentoRepository,
+            OrcamentoComercialService orcamentoService,
             MudancaEtapaRepository mudancaRepository,
             ProjetoOsRepository projetoRepository,
             PrazoInternoRepository prazoRepository,
             HistoricoService historicoService
     ) {
         this.orcamentoRepository = orcamentoRepository;
+        this.orcamentoService = orcamentoService;
         this.mudancaRepository = mudancaRepository;
         this.projetoRepository = projetoRepository;
         this.prazoRepository = prazoRepository;
@@ -57,6 +63,11 @@ public class KanbanService {
     public List<MudancaEtapa> historico(Long id) {
         buscarOrcamento(id);
         return mudancaRepository.findByOrcamentoIdOrderByDataHoraAsc(id);
+    }
+
+    @Transactional
+    public CartaoKanban atualizarDesfecho(Long id, DesfechoOrcamentoRequest dados) {
+        return cartao(orcamentoService.atualizarDesfecho(id, dados));
     }
 
     // Grava só os campos da etapa em que o card está; os das outras etapas são ignorados.
@@ -114,7 +125,12 @@ public class KanbanService {
 
     @Transactional
     public CartaoKanban avancar(Long id, Usuario responsavel) {
-        OrcamentoComercial orcamento = buscarOrcamento(id);
+        OrcamentoComercial orcamento = orcamentoRepository.findOneById(id)
+                .orElseThrow(() -> new NoSuchElementException("Card " + id + " não encontrado no Kanban."));
+        if (orcamento.getDesfecho() == DesfechoOrcamento.PERDIDO) {
+            throw new IllegalStateException("Reabra o orçamento perdido para continuar.");
+        }
+
         EtapaKanban atual = EtapaKanban.peloNome(orcamento.getEtapa());
         EtapaKanban proxima = atual.proxima();
 
@@ -155,6 +171,10 @@ public class KanbanService {
         EtapaKanban etapa = EtapaKanban.peloNome(orcamento.getEtapa());
         EtapaKanban proxima = etapa.proxima();
 
+        if (orcamento.getDesfecho() == DesfechoOrcamento.PERDIDO) {
+            return new CartaoKanban(orcamento, List.of(), null);
+        }
+
         return new CartaoKanban(orcamento, pendencias(orcamento, etapa), proxima == null ? null : proxima.getNome());
     }
 
@@ -164,6 +184,7 @@ public class KanbanService {
 
         switch (etapa) {
             case ORCAMENTO -> {
+                if (orcamento.getDesfecho() != DesfechoOrcamento.GANHO) faltando.add("Desfecho Ganho");
                 if (orcamento.getClienteId() == null) faltando.add("Cliente cadastrado");
                 if (vazio(orcamento.getLevantamentoTecnico())) faltando.add("Levantamento técnico");
                 if (orcamento.getMateriaisPrevistos().isEmpty()) faltando.add("Materiais previstos");
