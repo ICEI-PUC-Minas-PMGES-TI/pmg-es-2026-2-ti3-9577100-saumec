@@ -409,4 +409,15 @@ export async function salvarPrazosInternos(projetoId, dados) {
     return response.data;
 }
 
+// RF35 (T2): lançamentos pessoais de mão de obra por Projeto/OS.
+export async function buscarApontamentosHoras() {
+    const response = await api.get('/apontamentos-horas');
+    return response.data;
+}
+
+export async function criarApontamentoHoras(dados) {
+    const response = await api.post('/apontamentos-horas', dados);
+    return response.data;
+}
+
 export default api;

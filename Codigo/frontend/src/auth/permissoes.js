@@ -6,6 +6,7 @@ const paginasPorPerfil = {
         'painel',
         'solicitacao-material',
         'catalogo-materiais',
+        'apontamento-horas',
     ],
 
     Comprador: [
@@ -42,6 +43,7 @@ const paginasPorPerfil = {
         'painel',
         'solicitacao-material',
         'catalogo-materiais',
+        'apontamento-horas',
     ],
 
     Gestor: [
@@ -51,6 +53,7 @@ const paginasPorPerfil = {
         'historico',
         'projetos-os',
         'prazos-internos',
+        'apontamento-horas',
         'kanban',
         'painel',
         'catalogo-materiais',
@@ -74,6 +77,7 @@ const paginasPorPerfil = {
         'grupos',
         'projetos-os',
         'prazos-internos',
+        'apontamento-horas',
         'orcamento-comercial',
         'kanban',
         'clientes',
@@ -166,6 +170,7 @@ export const itensMenu = [
     { pagina: 'historico', texto: 'Histórico' },
     { pagina: 'projetos-os', texto: 'Projetos e OS' },
     { pagina: 'prazos-internos', texto: 'Prazos internos' },
+    { pagina: 'apontamento-horas', texto: 'Apontamento de horas' },
     { pagina: 'painel', texto: 'Solicitações' },
     { pagina: 'solicitacao-material', texto: 'Nova solicitação' },
     { pagina: 'catalogo-materiais', texto: 'Catálogo de materiais' },
@@ -201,6 +206,7 @@ export const paginasDisponiveis = [
     { pagina: 'grupos', texto: 'Grupos' },
     { pagina: 'projetos-os', texto: 'Projetos e OS' },
     { pagina: 'prazos-internos', texto: 'Prazos internos' },
+    { pagina: 'apontamento-horas', texto: 'Apontamento de horas' },
     { pagina: 'orcamento-comercial', texto: 'Orçamento comercial' },
     { pagina: 'kanban', texto: 'Painel Kanban' },
     { pagina: 'clientes', texto: 'Clientes' },

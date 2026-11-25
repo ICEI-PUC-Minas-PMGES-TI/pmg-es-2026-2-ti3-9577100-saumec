@@ -20,7 +20,8 @@ public class GrupoService {
             "Funcionário", Set.of(
                 "painel",
                 "solicitacao-material",
-                "catalogo-materiais"
+                "catalogo-materiais",
+                "apontamento-horas"
             ),
             "Comprador", Set.of(
                 "painel",
@@ -52,7 +53,8 @@ public class GrupoService {
                 "kanban",
                 "painel",
                 "solicitacao-material",
-                "catalogo-materiais"
+                "catalogo-materiais",
+                "apontamento-horas"
             ),
             "Gestor", Set.of(
                 PermissaoGarantia.PAGINA,
@@ -63,7 +65,8 @@ public class GrupoService {
                 "prazos-internos",
                 "kanban",
                 "painel",
-                "catalogo-materiais"
+                "catalogo-materiais",
+                "apontamento-horas"
             ),
             "Administrador", Set.of(
                 PermissaoGarantia.PAGINA,
@@ -85,7 +88,8 @@ public class GrupoService {
                 "prazos-internos",
                 "orcamento-comercial",
                 "kanban",
-                "clientes"
+                "clientes",
+                "apontamento-horas"
             )
         );
 

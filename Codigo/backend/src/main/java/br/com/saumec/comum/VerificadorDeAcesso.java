@@ -112,6 +112,15 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
             return true;
         }
 
+        if (caminho.startsWith("/api/apontamentos-horas")) {
+            if (!Set.of("Funcionário", PROJETISTA, GESTOR).contains(grupo)
+                    || usuario.getGrupo() == null
+                    || !usuario.getGrupo().getPaginasPermitidas().contains("apontamento-horas")) {
+                negar("Apenas Funcionário, Projetista e Gestor podem apontar horas.");
+            }
+            return true;
+        }
+
         if (caminho.equals("/api/estoque/baixas") && metodo.equals("POST")
                 && !grupo.equals(ALMOXARIFADO)) {
             negar("Apenas o Almoxarifado pode registrar baixas de material.");

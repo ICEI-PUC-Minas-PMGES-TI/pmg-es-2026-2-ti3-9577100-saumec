@@ -17,7 +17,8 @@ INSERT INTO grupo (id, nome, ativo) VALUES
 INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 (1, 'painel'),
 (1, 'solicitacao-material'),
-(1, 'catalogo-materiais');
+(1, 'catalogo-materiais'),
+(1, 'apontamento-horas');
 
 -- ============================================================
 -- 3. PERMISSÕES DO COMPRADOR
@@ -52,7 +53,8 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 (3, 'prazos-internos'),
 (3, 'orcamento-comercial'),
 (3, 'kanban'),
-(3, 'clientes');
+(3, 'clientes'),
+(3, 'apontamento-horas');
 
 -- ============================================================
 -- 5. PERMISSÕES DO ALMOXARIFADO
@@ -83,7 +85,8 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 (6, 'catalogo-materiais'),
 (6, 'projetos-os'),
 (6, 'prazos-internos'),
-(6, 'kanban');
+(6, 'kanban'),
+(6, 'apontamento-horas');
 
 -- ============================================================
 -- 5d. PERMISSÕES DO GESTOR
@@ -96,7 +99,8 @@ INSERT INTO grupo_paginas_permitidas (grupo_id, pagina) VALUES
 (7, 'catalogo-materiais'),
 (7, 'projetos-os'),
 (7, 'prazos-internos'),
-(7, 'kanban');
+(7, 'kanban'),
+(7, 'apontamento-horas');
 
 -- ============================================================
 -- 6. USUÁRIOS DE TESTE
