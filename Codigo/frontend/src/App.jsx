@@ -16,6 +16,7 @@ import RecebimentoMateriaisPage from './pages/RecebimentoMateriaisPage';
 import EstoquePage from './pages/EstoquePage';
 import OrcamentoComercialPage from './pages/OrcamentoComercialPage';
 import ProjetosOsPage from './pages/ProjetosOsPage';
+import ApontamentoHorasPage from './pages/ApontamentoHorasPage';
 import ClientesPage from './pages/ClientesPage';
 import PrazosInternosPage from './pages/PrazosInternosPage';
 import PainelKanbanPage from './pages/PainelKanbanPage';
@@ -231,6 +232,8 @@ function App() {
                 <HistoricoPage />
             ) : paginaRenderizada === 'projetos-os' ? (
                 <ProjetosOsPage />
+            ) : paginaRenderizada === 'apontamento-horas' ? (
+                <ApontamentoHorasPage usuario={usuarioLogado} />
             ) : paginaRenderizada === 'prazos-internos' ? (
                 <PrazosInternosPage />
             ) : paginaRenderizada === 'usuarios' ? (

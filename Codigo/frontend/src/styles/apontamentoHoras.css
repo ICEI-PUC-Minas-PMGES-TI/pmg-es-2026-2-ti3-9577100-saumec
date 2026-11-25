@@ -1,0 +1,99 @@
+.apontamento-horas-page .apontamento-horas-grade {
+    display: grid;
+    grid-template-columns: minmax(300px, .8fr) minmax(0, 1.4fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.apontamento-horas-page fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.apontamento-horas-page .apontamento-horas-resumo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 18px 0;
+    color: #637287;
+    font-size: 13px;
+}
+
+.apontamento-horas-page .apontamento-horas-resumo strong {
+    color: #1f3c7a;
+}
+
+.apontamento-horas-page .apontamento-horas-resumo .btn-secundario {
+    margin-left: auto;
+}
+
+.apontamento-horas-page .apontamento-horas-tabela-wrap {
+    overflow-x: auto;
+}
+
+.apontamento-horas-page .apontamento-horas-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    color: #25364a;
+    font-size: 13px;
+}
+
+.apontamento-horas-page .apontamento-horas-tabela th,
+.apontamento-horas-page .apontamento-horas-tabela td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e4e9ef;
+    text-align: left;
+    vertical-align: top;
+}
+
+.apontamento-horas-page .apontamento-horas-tabela th {
+    color: #526174;
+    font-size: 11px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.apontamento-horas-page .apontamento-horas-tabela td:nth-child(3) {
+    white-space: nowrap;
+}
+
+.apontamento-horas-page .apontamento-horas-tabela td span {
+    display: block;
+    margin-top: 4px;
+    color: #637287;
+}
+
+.apontamento-horas-page .apontamento-horas-atividade {
+    min-width: 160px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.apontamento-horas-page .apontamento-horas-vazio {
+    padding: 20px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 7px;
+    color: #637287;
+    text-align: center;
+}
+
+.apontamento-horas-page .apontamento-horas-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 1050px) {
+    .apontamento-horas-page .apontamento-horas-grade {
+        grid-template-columns: 1fr;
+    }
+}
