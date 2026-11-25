@@ -11,4 +11,6 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
 
     List<Compra> findBySolicitacaoStatusOrderByPrevisaoEntregaAsc(String status);
 
+    // Compras com valor unitário final, usadas no custo dos materiais (T4).
+    List<Compra> findByValorUnitarioFinalNotNull();
 }

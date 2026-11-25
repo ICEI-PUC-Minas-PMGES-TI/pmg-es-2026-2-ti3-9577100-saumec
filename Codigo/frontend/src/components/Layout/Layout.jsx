@@ -1,11 +1,11 @@
 import Sidebar from './Sidebar';
 import Header from './Header';
 
-function Layout({ children, usuario, onNavegar, onSair, paginaAtual }) {
+function Layout({ children, usuario, onNavegar, onSair, paginaAtual, onAbrirSolicitacao }) {
     return (
         <div className="app">
 
-            <Header usuario={usuario} onSair={onSair} />
+            <Header usuario={usuario} onSair={onSair} onAbrirSolicitacao={onAbrirSolicitacao} />
 
             <div className="layout">
 

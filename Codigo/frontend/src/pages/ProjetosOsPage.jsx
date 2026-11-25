@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { buscarClientes, buscarProjetosOs, cadastrarProjetoOs, atualizarProjetoOs, mensagemDeErro } from '../services/solicitacoesApi';
 import { formatarData } from '../utils/formatacao';
+import ListaMateriaisProjeto from './ListaMateriaisProjeto';
 import '../styles/solicitacaoMaterial.css';
 import '../styles/formulariosProjeto.css';
 import '../styles/projetosOs.css';
@@ -20,6 +21,8 @@ export default function ProjetosOsPage() {
     const [carregando, setCarregando] = useState(true);
     const [salvando, setSalvando] = useState(false);
     const [mensagem, setMensagem] = useState('');
+    // RF19 (T1): Projeto/OS com a lista de materiais aberta.
+    const [projetoMateriais, setProjetoMateriais] = useState(null);
 
     async function carregar() {
         setCarregando(true);
@@ -85,6 +88,14 @@ export default function ProjetosOsPage() {
             setMensagem(`${salvo.tipo === 'OS' ? 'Ordem de serviço' : 'Projeto'} ${salvo.codigo} salvo com sucesso.`);
         } catch (erro) { setMensagem(mensagemDeErro(erro, 'Não foi possível salvar o registro.')); }
         finally { setSalvando(false); }
+    }
+
+    if (projetoMateriais) {
+        return (
+            <section className="solicitacao-material formulario-projeto-page projetos-os-page">
+                <ListaMateriaisProjeto projeto={projetoMateriais} aoFechar={() => setProjetoMateriais(null)} />
+            </section>
+        );
     }
 
     return (
@@ -201,6 +212,7 @@ export default function ProjetosOsPage() {
                             <div className="projeto-cartao-acoes">
                                 <button type="button" className="btn-secundario" disabled={salvando} aria-label={`Editar ${p.codigo}`} onClick={() => editar(p)}>Editar</button>
                                 {p.tipo !== 'OS' && <button type="button" className="btn-secundario" onClick={() => setProjetoFiltro(String(p.id))}>Ver projeto e OS</button>}
+                                <button type="button" className="btn-secundario" disabled={salvando} aria-label={`Materiais previstos de ${p.codigo}`} onClick={() => setProjetoMateriais(p)}>Materiais previstos</button>
                             </div>
                         </article>)}</div>}
                 </section>

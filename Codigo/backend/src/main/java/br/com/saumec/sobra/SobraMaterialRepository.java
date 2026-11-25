@@ -1,5 +1,6 @@
 package br.com.saumec.sobra;
 
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -24,4 +25,7 @@ public interface SobraMaterialRepository extends JpaRepository<SobraMaterial, Lo
         Long getQuantidade();
 
     }
+
+    // Sobras já devolvidas ao estoque pelos Projetos/OS informados (consumo por projeto, T3).
+    List<SobraMaterial> findByDevolvidaTrueAndProjetoOsIdIn(Collection<Long> projetoOsIds);
 }

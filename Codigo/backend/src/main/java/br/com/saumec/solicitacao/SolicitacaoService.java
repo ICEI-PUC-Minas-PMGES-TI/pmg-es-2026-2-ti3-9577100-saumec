@@ -3,6 +3,7 @@ package br.com.saumec.solicitacao;
 import br.com.saumec.historico.AcaoHistorico;
 import br.com.saumec.historico.HistoricoService;
 import br.com.saumec.historico.TipoEntidade;
+import br.com.saumec.notificacao.NotificacaoService;
 import br.com.saumec.materialcatalogo.MaterialCatalogo;
 import br.com.saumec.materialcatalogo.MaterialCatalogoRepository;
 import br.com.saumec.usuario.Usuario;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -25,17 +27,20 @@ public class SolicitacaoService {
     private final MaterialCatalogoRepository materialRepository;
     private final ProjetoOsRepository projetoRepository;
     private final HistoricoService historicoService;
+    private final NotificacaoService notificacaoService;
 
     public SolicitacaoService(
             SolicitacaoRepository repository,
             MaterialCatalogoRepository materialRepository,
             ProjetoOsRepository projetoRepository,
-            HistoricoService historicoService) {
+            HistoricoService historicoService,
+            NotificacaoService notificacaoService) {
 
         this.repository = repository;
         this.materialRepository = materialRepository;
         this.projetoRepository = projetoRepository;
         this.historicoService = historicoService;
+        this.notificacaoService = notificacaoService;
     }
 
     // Comprador e Administrador veem a fila inteira; os demais, so as proprias.
@@ -111,6 +116,9 @@ public class SolicitacaoService {
         return solicitacao;
     }
 
+    // Transacional: se a notificação aos compradores falhar, a solicitação
+    // também não é gravada (UC43 FE1).
+    @Transactional
     public Solicitacao criar(Usuario usuarioLogado, Solicitacao solicitacao) {
 
         if (solicitacao.getMaterialCatalogo() == null || solicitacao.getMaterialCatalogo().getId() == null) {
@@ -175,6 +183,9 @@ public class SolicitacaoService {
         historicoService.registrar(TipoEntidade.SOLICITACAO, salva.getId(),
                 HistoricoService.identificar(salva.getId(), salva.getMaterial()),
                 AcaoHistorico.CRIACAO, "Solicitação criada com status " + salva.getStatus());
+
+        // RF23 (T7): avisa os compradores da nova solicitação.
+        notificacaoService.notificarNovaSolicitacao(salva);
 
         return salva;
     }

@@ -9,6 +9,8 @@ import {
     registrarBaixaMaterial
 } from '../services/solicitacoesApi';
 
+import { baixarCsv, imprimirTela } from '../utils/exportacao';
+
 import '../styles/padraoTelas.css';
 import '../styles/estoquePage.css';
 
@@ -165,6 +167,43 @@ function EstoquePage({ usuario }) {
     const erro = carregando ? '' : resposta?.erro;
     const dados = carregando || erro ? null : resposta.dados;
 
+    // RF44 (T8): o CSV traz todas as páginas do resultado, com a busca e a
+    // ordenação aplicadas, e não só a página exibida.
+    const [exportando, setExportando] = useState(false);
+    const [erroExportacao, setErroExportacao] = useState('');
+
+    async function exportarCsv() {
+        setExportando(true);
+        setErroExportacao('');
+        try {
+            const itens = [];
+            let pagina = 1;
+            let totalPaginas = 1;
+            do {
+                const parte = await buscarEstoque({ ...consulta, pagina, tamanho: 100 });
+                itens.push(...parte.itens);
+                totalPaginas = parte.totalPaginas;
+                pagina += 1;
+            } while (pagina <= totalPaginas);
+
+            baixarCsv(
+                'estoque.csv',
+                colunas.map((coluna) => coluna.texto),
+                itens.map((item) => [
+                    item.material,
+                    item.categoria,
+                    item.unidade,
+                    item.saldo,
+                    formatarData(item.ultimaMovimentacao),
+                ]),
+            );
+        } catch (falha) {
+            setErroExportacao(mensagemDeErro(falha, 'Não foi possível exportar o estoque.'));
+        } finally {
+            setExportando(false);
+        }
+    }
+
     function ordenarPor(campo) {
         setConsulta((atual) => ({
             ...atual,
@@ -254,10 +293,21 @@ function EstoquePage({ usuario }) {
                     <span className="tela-hero-label">Almoxarifado</span>
                     <h1>Consulta de Estoque</h1>
                 </div>
+
+                <div className="tela-hero-acoes nao-imprimir">
+                    <button type="button" onClick={exportarCsv} disabled={exportando || !dados?.total}>
+                        {exportando ? 'Exportando...' : 'Exportar CSV'}
+                    </button>
+                    <button type="button" onClick={imprimirTela}>
+                        Imprimir PDF
+                    </button>
+                </div>
             </header>
 
+            {erroExportacao && <p className="mensagem-formulario" role="alert">{erroExportacao}</p>}
+
             {podeRegistrarBaixa && (
-                <form className="form-baixa-estoque" onSubmit={registrarBaixa}>
+                <form className="form-baixa-estoque nao-imprimir" onSubmit={registrarBaixa}>
                     <h2>Baixa de material</h2>
                     <p>Registre o consumo e vincule-o a um Projeto/OS ativo.</p>
 
