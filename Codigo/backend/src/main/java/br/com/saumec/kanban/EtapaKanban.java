@@ -9,7 +9,7 @@ import java.util.List;
  */
 public enum EtapaKanban {
     ORCAMENTO("Orçamento", List.of("Cliente cadastrado", "Levantamento técnico", "Materiais previstos",
-            "Prazo estimado", "Preço estimado")),
+            "Prazo estimado", "Preço estimado", "Desfecho Ganho")),
     VENDA("Venda", List.of("Número do contrato", "Valor da venda", "Data de entrega acordada")),
     PROJETO("Projeto", List.of("Projeto/OS vinculado")),
     PRODUCAO("Produção", List.of("Prazos internos dos setores")),

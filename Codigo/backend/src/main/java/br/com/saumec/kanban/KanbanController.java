@@ -1,10 +1,13 @@
 package br.com.saumec.kanban;
 
 import br.com.saumec.comum.VerificadorDeAcesso;
+import br.com.saumec.orcamento.DesfechoOrcamentoRequest;
 import br.com.saumec.usuario.Usuario;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/kanban")
@@ -47,6 +51,20 @@ public class KanbanController {
     @GetMapping("/{id}/historico")
     public List<MudancaEtapa> historico(@PathVariable Long id) {
         return service.historico(id);
+    }
+
+    @PutMapping("/{id}/desfecho")
+    public CartaoKanban atualizarDesfecho(
+            @RequestAttribute(VerificadorDeAcesso.USUARIO_LOGADO) Usuario usuarioLogado,
+            @PathVariable Long id,
+            @RequestBody DesfechoOrcamentoRequest dados) {
+        if (usuarioLogado.getGrupo() == null
+                || !Set.of("Comercial", "Administrador").contains(usuarioLogado.getGrupo().getNome())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Apenas o Comercial e o Administrador podem registrar o desfecho.");
+        }
+
+        return service.atualizarDesfecho(id, dados);
     }
 
     @PutMapping("/{id}/dados")

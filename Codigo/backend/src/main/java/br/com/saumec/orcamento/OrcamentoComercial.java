@@ -4,6 +4,8 @@ import br.com.saumec.projeto.ProjetoOs;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -51,7 +53,15 @@ public class OrcamentoComercial {
 
     private LocalDateTime etapaAtualizadaEm;
 
-    // Campos preenchidos no Kanban (T6), cada um na sua etapa.
+    // Colunas opcionais para permitir a atualização de bancos já existentes.
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private DesfechoOrcamento desfecho = DesfechoOrcamento.EM_NEGOCIACAO;
+
+    @Column(length = 1000)
+    private String motivoPerda;
+
+    // Campos preenchidos no Kanban, cada um na sua etapa.
     // Venda
     @Column(length = 60)
     private String numeroContrato;
@@ -152,6 +162,26 @@ public class OrcamentoComercial {
 
     public void setEtapaAtualizadaEm(LocalDateTime etapaAtualizadaEm) {
         this.etapaAtualizadaEm = etapaAtualizadaEm;
+    }
+
+    public DesfechoOrcamento getDesfecho() {
+        if (desfecho != null) {
+            return desfecho;
+        }
+
+        // Registros anteriores ao RF16 já representam uma venda se avançaram.
+        return "Orçamento".equalsIgnoreCase(etapa)
+                ? DesfechoOrcamento.EM_NEGOCIACAO
+                : DesfechoOrcamento.GANHO;
+    }
+
+    public String getMotivoPerda() {
+        return motivoPerda;
+    }
+
+    void registrarDesfecho(DesfechoOrcamento desfecho, String motivoPerda) {
+        this.desfecho = desfecho;
+        this.motivoPerda = motivoPerda;
     }
 
     public String getNumeroContrato() {

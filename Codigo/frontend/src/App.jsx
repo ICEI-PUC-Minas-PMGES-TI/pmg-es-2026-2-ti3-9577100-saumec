@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from 'react';
 
 import Layout from './components/Layout/Layout';
@@ -66,6 +65,7 @@ function App() {
     const [solicitacaoSelecionada, setSolicitacaoSelecionada] =
         useState(null);
 
+    const [criarOrcamentoAoAbrir, setCriarOrcamentoAoAbrir] = useState(false);
     const [modoDemonstracao, setModoDemonstracao] = useState(false);
 
     const estaLogado = Boolean(usuarioLogado) && paginaAtual !== 'login';
@@ -130,7 +130,8 @@ function App() {
     }
 
     // Navegação pelo menu: limpa a solicitação selecionada.
-    function navegar(pagina) {
+    function navegar(pagina, criarOrcamento = false) {
+        setCriarOrcamentoAoAbrir(criarOrcamento);
         setSolicitacaoSelecionada(null);
         setPaginaAtual(pagina);
     }
@@ -214,11 +215,12 @@ function App() {
             ) : paginaRenderizada === 'orcamento-comercial' ? (
                 <OrcamentoComercialPage
                     abrirKanban={() => navegar('kanban')}
+                    criarAoAbrir={criarOrcamentoAoAbrir}
                 />
             ) : paginaRenderizada === 'kanban' ? (
                 <PainelKanbanPage
                     usuario={usuarioLogado}
-                    abrirFormulario={() => navegar('orcamento-comercial')}
+                    abrirFormulario={() => navegar('orcamento-comercial', true)}
                 />
             ) : paginaRenderizada === 'clientes' ? (
                 <ClientesPage />

@@ -1,5 +1,5 @@
-
 import axios from 'axios';
+import { desfechosOrcamento } from '../data/desfechosOrcamento';
 
 // ---------- Configuração da API ----------
 
@@ -192,17 +192,48 @@ export async function excluirCliente(id) {
 
 // ---------- Orçamentos comerciais ----------
 
+function normalizarOrcamento(orcamento) {
+    const desfechoAnterior = orcamento.etapa === 'Orçamento' ? 'EM_NEGOCIACAO' : 'GANHO';
+    const desfecho = Object.hasOwn(desfechosOrcamento, orcamento.desfecho)
+        ? orcamento.desfecho
+        : desfechoAnterior;
+
+    return { ...orcamento, desfecho, motivoPerda: orcamento.motivoPerda ?? null };
+}
+
+function normalizarCartaoKanban(cartao) {
+    const orcamento = normalizarOrcamento(cartao.orcamento);
+    const faltaDesfecho = orcamento.etapa === 'Orçamento'
+        && orcamento.desfecho === 'EM_NEGOCIACAO'
+        && !cartao.pendencias.includes('Desfecho Ganho');
+    const pendencias = faltaDesfecho
+        ? [...cartao.pendencias, 'Desfecho Ganho']
+        : cartao.pendencias;
+
+    return { ...cartao, orcamento, pendencias };
+}
+
 export async function buscarOrcamentosComerciais() {
     const response = await api.get('/orcamentos');
-    return response.data;
+    return response.data.map(normalizarOrcamento);
 }
 
 export async function cadastrarOrcamentoComercial(dados) {
     const response = await api.post('/orcamentos', dados);
-    return response.data;
+    return normalizarOrcamento(response.data);
+}
+
+export async function salvarDesfechoOrcamento(id, dados) {
+    const response = await api.put('/orcamentos/' + id + '/desfecho', dados);
+    return normalizarOrcamento(response.data);
 }
 
 // ---------- Painel Kanban ----------
+
+export async function salvarDesfechoKanban(id, dados) {
+    const response = await api.put('/kanban/' + id + '/desfecho', dados);
+    return normalizarCartaoKanban(response.data);
+}
 
 export async function buscarEtapasKanban() {
     const response = await api.get('/kanban/etapas');
@@ -211,7 +242,7 @@ export async function buscarEtapasKanban() {
 
 export async function buscarKanban() {
     const response = await api.get('/kanban');
-    return response.data;
+    return response.data.map(normalizarCartaoKanban);
 }
 
 export async function buscarHistoricoKanban(id) {
@@ -221,12 +252,12 @@ export async function buscarHistoricoKanban(id) {
 
 export async function salvarDadosKanban(id, dados) {
     const response = await api.put(`/kanban/${id}/dados`, dados);
-    return response.data;
+    return normalizarCartaoKanban(response.data);
 }
 
 export async function avancarCardKanban(id) {
     const response = await api.post(`/kanban/${id}/avancar`);
-    return response.data;
+    return normalizarCartaoKanban(response.data);
 }
 
 // ---------- Catálogo de materiais ----------

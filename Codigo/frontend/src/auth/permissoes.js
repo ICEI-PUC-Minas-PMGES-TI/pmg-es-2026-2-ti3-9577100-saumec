@@ -1,4 +1,3 @@
-
 const perfisDeGarantia = new Set(['Comercial', 'Projetista', 'Gestor', 'Administrador']);
 
 const paginasPorPerfil = {
@@ -176,7 +175,7 @@ export const itensMenu = [
     { pagina: 'catalogo-materiais', texto: 'Catálogo de materiais' },
     { pagina: 'cotacao', texto: 'Cotações de compra' },
     { pagina: 'clientes', texto: 'Clientes' },
-    { pagina: 'orcamento-comercial', texto: 'Novo orçamento' },
+    { pagina: 'orcamento-comercial', texto: 'Orçamentos comerciais' },
     { pagina: 'kanban', texto: 'Painel Kanban' },
     { pagina: 'compras', texto: 'Compras' },
     { pagina: 'fornecedores', texto: 'Fornecedores' },

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import ListaOrcamentos from '../components/ListaOrcamentos';
 
 import {
     buscarClientes,
@@ -20,7 +21,8 @@ const formularioInicial = {
     precoEstimado: ''
 };
 
-function OrcamentoComercialPage({ abrirKanban }) {
+function OrcamentoComercialPage({ abrirKanban, criarAoAbrir }) {
+    const [criando, setCriando] = useState(criarAoAbrir);
     const [clientes, setClientes] = useState([]);
     const [materiaisCatalogo, setMateriaisCatalogo] = useState([]);
     const [formulario, setFormulario] = useState(formularioInicial);
@@ -29,6 +31,8 @@ function OrcamentoComercialPage({ abrirKanban }) {
     const [salvando, setSalvando] = useState(false);
 
     useEffect(() => {
+        if (!criando) return;
+
         async function carregarDados() {
             try {
                 const [listaMateriais, listaClientes] = await Promise.all([
@@ -45,7 +49,7 @@ function OrcamentoComercialPage({ abrirKanban }) {
         }
 
         carregarDados();
-    }, []);
+    }, [criando]);
 
     function atualizarCampo(event) {
         const { name, value } = event.target;
@@ -127,9 +131,10 @@ function OrcamentoComercialPage({ abrirKanban }) {
         <section className="orcamento-comercial-page tela-padrao">
             <header className="tela-hero">
                 <div>
-                    <span className="tela-hero-label">Comercial</span>
-                    <h1>Orçamento comercial</h1>
-                    <p>Registre uma nova proposta comercial.</p>
+                    <h1>{criando ? 'Novo orçamento' : 'Orçamentos comerciais'}</h1>
+                    <p>{criando
+                        ? 'Preencha os dados técnicos e comerciais da proposta.'
+                        : 'Consulte suas propostas e registre o resultado da negociação.'}</p>
                 </div>
                 <div className="tela-hero-acoes">
                     <button
@@ -138,19 +143,29 @@ function OrcamentoComercialPage({ abrirKanban }) {
                     >
                         Ver Kanban
                     </button>
+                    <button type="button" className="tela-acao-primaria" onClick={() => {
+                        if (!criando) {
+                            setCarregando(true);
+                            setErro('');
+                        }
+                        setCriando(!criando);
+                    }}>
+                        {criando ? 'Ver orçamentos' : 'Novo orçamento'}
+                    </button>
                 </div>
             </header>
 
-            {erro && <p className="orcamento-mensagem erro" role="alert">{erro}</p>}
-            {!carregando && !erro && clientes.length === 0 && (
+            {!criando && <ListaOrcamentos />}
+            {criando && erro && <p className="orcamento-mensagem erro" role="alert">{erro}</p>}
+            {criando && !carregando && !erro && clientes.length === 0 && (
                 <p className="orcamento-aviso" role="status">
                     Nenhum cliente ativo cadastrado. Cadastre o cliente na tela Clientes antes de
                     registrar o orçamento.
                 </p>
             )}
 
-            <section className="orcamento-painel tela-cartao">
-                <h2 className="tela-cartao-titulo">Novo orçamento</h2>
+            {criando && <section className="orcamento-painel tela-cartao">
+                <h2 className="tela-cartao-titulo">Dados da proposta</h2>
                 <form className="orcamento-formulario" onSubmit={salvar}>
                     <div className="orcamento-campo">
                         <label htmlFor="orcamento-cliente">Cliente *</label>
@@ -273,13 +288,13 @@ function OrcamentoComercialPage({ abrirKanban }) {
                         <button
                             className="orcamento-botao principal"
                             type="submit"
-                            disabled={salvando || carregando || materiaisCatalogo.length === 0}
+                            disabled={salvando || carregando || clientes.length === 0 || materiaisCatalogo.length === 0}
                         >
                             {salvando ? 'Salvando...' : 'Salvar orçamento'}
                         </button>
                     </div>
                 </form>
-            </section>
+            </section>}
 
         </section>
     );

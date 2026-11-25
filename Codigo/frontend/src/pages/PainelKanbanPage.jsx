@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import Modal from '../components/Modal';
-import { usuarioPodeAcessar } from '../auth/permissoes';
+import { obterPerfilUsuario, usuarioPodeAcessar } from '../auth/permissoes';
+import DesfechoOrcamento, { DesfechoEtiqueta } from '../components/DesfechoOrcamento';
+import { desfechosOrcamento, numeroDoOrcamento } from '../data/desfechosOrcamento';
 import {
     avancarCardKanban,
     buscarEtapasKanban,
@@ -9,13 +11,12 @@ import {
     buscarKanban,
     buscarProjetosOs,
     mensagemDeErro,
-    salvarDadosKanban
+    salvarDadosKanban,
+    salvarDesfechoKanban
 } from '../services/solicitacoesApi';
 import { formatarData, formatarMoeda, hojeISO } from '../utils/formatacao';
 
 import '../styles/painelKanban.css';
-
-const numeroDoCard = (orcamento) => `ORC-${String(orcamento.id).padStart(3, '0')}`;
 
 function formatarDataHora(valor) {
     if (!valor) return '—';
@@ -45,6 +46,7 @@ function PainelKanbanPage({ usuario, abrirFormulario }) {
     const [cartoes, setCartoes] = useState([]);
     const [projetos, setProjetos] = useState([]);
     const [pesquisa, setPesquisa] = useState('');
+    const [filtroDesfecho, setFiltroDesfecho] = useState('');
     const [erro, setErro] = useState('');
     const [carregando, setCarregando] = useState(true);
     const [aberto, setAberto] = useState(null);
@@ -52,6 +54,8 @@ function PainelKanbanPage({ usuario, abrirFormulario }) {
     const [avisoCard, setAvisoCard] = useState('');
 
     const podeCriarOrcamento = usuarioPodeAcessar(usuario, 'orcamento-comercial');
+
+    const podeEditarDesfecho = ['Comercial', 'Administrador'].includes(obterPerfilUsuario(usuario));
 
     useEffect(() => {
         Promise.all([buscarEtapasKanban(), buscarKanban(), buscarProjetosOs()])
@@ -73,22 +77,20 @@ function PainelKanbanPage({ usuario, abrirFormulario }) {
 
     const cartoesFiltrados = useMemo(() => {
         const termo = pesquisa.trim().toLocaleLowerCase('pt-BR');
-        if (!termo) return cartoes;
-
         return cartoes.filter(({ orcamento }) =>
-            [numeroDoCard(orcamento), orcamento.clienteNome, orcamento.projetoOs?.codigo, orcamento.numeroContrato]
+            (!filtroDesfecho || orcamento.desfecho === filtroDesfecho) &&
+            [numeroDoOrcamento(orcamento.id), orcamento.clienteNome, orcamento.projetoOs?.codigo, orcamento.numeroContrato]
                 .join(' ')
                 .toLocaleLowerCase('pt-BR')
                 .includes(termo));
-    }, [cartoes, pesquisa]);
+    }, [cartoes, pesquisa, filtroDesfecho]);
 
     return (
         <section className="kanban-page">
             <header className="kanban-cabecalho">
                 <div>
-                    <span className="kanban-rotulo">Painel Kanban</span>
-                    <h1>Projetos por etapa</h1>
-                    <p>Do orçamento à garantia. O card só avança com os campos da etapa preenchidos.</p>
+                    <h1>Painel Kanban</h1>
+                    <p>Acompanhe cada proposta do orçamento à garantia.</p>
                 </div>
                 {podeCriarOrcamento && (
                     <button type="button" className="kanban-botao principal" onClick={abrirFormulario}>
@@ -109,13 +111,24 @@ function PainelKanbanPage({ usuario, abrirFormulario }) {
                         placeholder="Cliente, ORC, contrato ou Projeto/OS..."
                     />
                 </div>
-                <span className="kanban-total">{cartoesFiltrados.length} card(s)</span>
+                <label className="kanban-busca kanban-filtro">
+                    <span>Desfecho</span>
+                    <select value={filtroDesfecho} onChange={(event) => setFiltroDesfecho(event.target.value)}>
+                        <option value="">Todos os desfechos</option>
+                        {Object.entries(desfechosOrcamento).map(([valor, texto]) => (
+                            <option key={valor} value={valor}>{texto}</option>
+                        ))}
+                    </select>
+                </label>
+                <span className="kanban-total" role="status">
+                    {cartoesFiltrados.length} {cartoesFiltrados.length === 1 ? 'orçamento' : 'orçamentos'}
+                </span>
             </div>
 
             {carregando ? (
                 <p className="kanban-vazio">Carregando o painel...</p>
-            ) : (
-                <div className="kanban-quadro">
+            ) : !erro && (
+                <div className="kanban-quadro" role="region" aria-label="Etapas do Kanban" tabIndex={0}>
                     {etapas.map((etapa) => {
                         const daEtapa = cartoesFiltrados.filter(({ orcamento }) => orcamento.etapa === etapa.nome);
 
@@ -125,12 +138,6 @@ function PainelKanbanPage({ usuario, abrirFormulario }) {
                                     <h2>{etapa.nome}</h2>
                                     <span>{daEtapa.length}</span>
                                 </div>
-                                <p className="kanban-coluna-regra">
-                                    {etapa.camposObrigatorios.length
-                                        ? `Para avançar: ${etapa.camposObrigatorios.join(', ')}.`
-                                        : 'Etapa final do fluxo.'}
-                                </p>
-
                                 {daEtapa.length === 0 && <p className="kanban-vazio">Nenhum card nesta etapa.</p>}
 
                                 {daEtapa.map((cartao) => (
@@ -140,7 +147,10 @@ function PainelKanbanPage({ usuario, abrirFormulario }) {
                                         key={cartao.orcamento.id}
                                         onClick={() => { setAvisoCard(''); setAberto(cartao); }}
                                     >
-                                        <span className="kanban-cartao-numero">{numeroDoCard(cartao.orcamento)}</span>
+                                        <span className="kanban-cartao-topo">
+                                            <span className="kanban-cartao-numero">{numeroDoOrcamento(cartao.orcamento.id)}</span>
+                                            <DesfechoEtiqueta desfecho={cartao.orcamento.desfecho} />
+                                        </span>
                                         <strong>{cartao.orcamento.clienteNome}</strong>
                                         <span className="kanban-cartao-valor">
                                             {formatarMoeda(cartao.orcamento.valorVenda ?? cartao.orcamento.precoEstimado)}
@@ -155,11 +165,14 @@ function PainelKanbanPage({ usuario, abrirFormulario }) {
                                                 Entrega acordada: {formatarData(cartao.orcamento.dataEntregaAcordada)}
                                             </span>
                                         )}
-                                        <span className={`kanban-situacao${cartao.pendencias.length ? ' pendente' : ' pronto'}`}>
+                                        {cartao.orcamento.motivoPerda && (
+                                            <span className="kanban-motivo">Motivo: {cartao.orcamento.motivoPerda}</span>
+                                        )}
+                                        {cartao.orcamento.desfecho !== 'PERDIDO' && <span className={`kanban-situacao${cartao.pendencias.length ? ' pendente' : ' pronto'}`}>
                                             {cartao.pendencias.length
                                                 ? `Falta: ${cartao.pendencias.join(', ')}`
                                                 : cartao.proximaEtapa ? `Pronto para ${cartao.proximaEtapa}` : 'Concluído'}
-                                        </span>
+                                        </span>}
                                     </button>
                                 ))}
                             </section>
@@ -175,6 +188,7 @@ function PainelKanbanPage({ usuario, abrirFormulario }) {
                     cartao={aberto}
                     avisoInicial={avisoCard}
                     projetos={projetos}
+                    podeEditarDesfecho={podeEditarDesfecho}
                     fechar={() => setAberto(null)}
                     atualizarCartao={atualizarCartao}
                 />
@@ -183,7 +197,7 @@ function PainelKanbanPage({ usuario, abrirFormulario }) {
     );
 }
 
-function DetalheCartao({ cartao, avisoInicial, projetos, fechar, atualizarCartao }) {
+function DetalheCartao({ cartao, avisoInicial, projetos, podeEditarDesfecho, fechar, atualizarCartao }) {
     const { orcamento, pendencias, proximaEtapa } = cartao;
     const [dados, setDados] = useState(() => dadosDaEtapa(orcamento));
     const [historico, setHistorico] = useState([]);
@@ -197,6 +211,7 @@ function DetalheCartao({ cartao, avisoInicial, projetos, fechar, atualizarCartao
     }, [orcamento.id]);
 
     const etapa = orcamento.etapa;
+    const podeAlterarDesfecho = podeEditarDesfecho && etapa === 'Orçamento';
     const temCampos = ['Venda', 'Projeto', 'Entrega'].includes(etapa);
     const alterado = !mesmosDados(dados, dadosDaEtapa(orcamento));
 
@@ -241,12 +256,23 @@ function DetalheCartao({ cartao, avisoInicial, projetos, fechar, atualizarCartao
 
     return (
         <Modal
-            titulo={`${numeroDoCard(orcamento)} · ${orcamento.clienteNome}`}
+            titulo={`${numeroDoOrcamento(orcamento.id)} · ${orcamento.clienteNome}`}
             subtitulo={`Etapa atual: ${etapa}`}
             fecharModal={fechar}
             className="kanban-modal"
         >
             {mensagem && <p className="kanban-mensagem" role="status">{mensagem}</p>}
+
+            <div className="kanban-desfecho">
+                <DesfechoEtiqueta desfecho={orcamento.desfecho} />
+                {orcamento.motivoPerda && !podeAlterarDesfecho && (
+                    <p className="desfecho-motivo"><strong>Motivo da perda</strong> {orcamento.motivoPerda}</p>
+                )}
+                {podeAlterarDesfecho && (
+                    <DesfechoOrcamento orcamento={orcamento} salvarDesfecho={salvarDesfechoKanban}
+                        disabled={ocupado} aoSalvar={atualizarCartao} />
+                )}
+            </div>
 
             <div className="kanban-resumo">
                 <div><span>Cliente</span>{orcamento.clienteNome}</div>
@@ -271,7 +297,9 @@ function DetalheCartao({ cartao, avisoInicial, projetos, fechar, atualizarCartao
                 <legend>Dados da etapa {etapa}</legend>
 
                 {etapa === 'Orçamento' && (
-                    <p>Os dados desta etapa vêm do orçamento comercial. Avance quando a venda for fechada.</p>
+                    <p>{orcamento.desfecho === 'PERDIDO'
+                        ? 'Reabra o orçamento para retomar a negociação.'
+                        : 'O card pode avançar para Venda depois que o desfecho for marcado como Ganho.'}</p>
                 )}
 
                 {etapa === 'Venda' && (
