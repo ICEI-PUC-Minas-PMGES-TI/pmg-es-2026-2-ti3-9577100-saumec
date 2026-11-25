@@ -452,3 +452,18 @@ export async function criarApontamentoHoras(dados) {
 }
 
 export default api;
+
+// RF19 (T1): lista de materiais previstos para um Projeto/OS.
+export async function buscarMateriaisPrevistosProjeto(projetoId) {
+    const response = await api.get(`/projetos-os/${projetoId}/materiais`);
+    return response.data;
+}
+
+export async function adicionarMaterialPrevistoProjeto(projetoId, dados) {
+    const response = await api.post(`/projetos-os/${projetoId}/materiais`, dados);
+    return response.data;
+}
+
+export async function excluirMaterialPrevistoProjeto(projetoId, itemId) {
+    await api.delete(`/projetos-os/${projetoId}/materiais/${itemId}`);
+}
