@@ -1,6 +1,7 @@
 
 package br.com.saumec.comum;
 
+import br.com.saumec.consumo.PermissaoConsumo;
 import br.com.saumec.garantia.PermissaoGarantia;
 import br.com.saumec.usuario.Usuario;
 import br.com.saumec.usuario.UsuarioRepository;
@@ -189,6 +190,10 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
                         "Você não tem permissão para consultar o estoque.";
                 case "indicadores-compras" ->
                         "Apenas Gestor e Administrador podem consultar os indicadores de compras.";
+                case PermissaoConsumo.CONSUMO ->
+                        "Apenas Gestor e Administrador podem consultar o consumo por projeto.";
+                case PermissaoConsumo.COMPARATIVO ->
+                        "Apenas Gestor e Administrador podem consultar o comparativo do projeto.";
                 case "historico" ->
                         "Apenas Gestor e Administrador podem consultar o histórico de alterações.";
                 case "usuarios", "grupos" ->
@@ -222,6 +227,16 @@ public class VerificadorDeAcesso implements WebMvcConfigurer, HandlerInterceptor
         // Indicadores de compras (RF42/T7): consulta do Gestor e do Administrador.
         if (caminho.startsWith("/api/indicadores-compras")) {
             return "indicadores-compras";
+        }
+
+        // Consumo por projeto (RF36/T3) e comparativo do projeto (RF41/T4):
+        // consultas do Gestor e do Administrador.
+        if (caminho.startsWith("/api/consumo-projetos")) {
+            return metodo.equals("GET") ? PermissaoConsumo.CONSUMO : null;
+        }
+
+        if (caminho.startsWith("/api/comparativo-projetos")) {
+            return metodo.equals("GET") ? PermissaoConsumo.COMPARATIVO : null;
         }
 
         // Histórico de alterações (RF12 e RF43/T5): consulta do Gestor e do Administrador.

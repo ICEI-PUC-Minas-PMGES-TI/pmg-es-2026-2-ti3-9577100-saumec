@@ -21,6 +21,8 @@ import PrazosInternosPage from './pages/PrazosInternosPage';
 import PainelKanbanPage from './pages/PainelKanbanPage';
 import AcompanhamentoProjetosPage from './pages/AcompanhamentoProjetosPage';
 import IndicadoresComprasPage from './pages/IndicadoresComprasPage';
+import ConsumoProjetoPage from './pages/ConsumoProjetoPage';
+import ComparativoProjetoPage from './pages/ComparativoProjetoPage';
 import SobrasPage from './pages/SobrasPage';
 import HistoricoPage from './pages/HistoricoPage';
 import ChamadosGarantiaPage from './pages/ChamadosGarantiaPage';
@@ -228,6 +230,10 @@ function App() {
                 <AcompanhamentoProjetosPage />
             ) : paginaRenderizada === 'chamados-garantia' ? (
                 <ChamadosGarantiaPage usuario={usuarioLogado} />
+            ) : paginaRenderizada === 'consumo-projetos' ? (
+                <ConsumoProjetoPage />
+            ) : paginaRenderizada === 'comparativo-projetos' ? (
+                <ComparativoProjetoPage />
             ) : paginaRenderizada === 'indicadores-compras' ? (
                 <IndicadoresComprasPage />
             ) : paginaRenderizada === 'historico' ? (

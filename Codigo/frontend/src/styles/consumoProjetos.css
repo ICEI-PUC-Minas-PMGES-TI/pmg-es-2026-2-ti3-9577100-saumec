@@ -1,0 +1,39 @@
+/* RF36 (T3) e RF41 (T4): mesma linguagem visual dos Indicadores de compras. */
+.consumo-page { color: #172b4d; max-width: 1600px; margin: 0 auto; }
+.consumo-topo { padding: 28px; border-radius: 10px; background: #1f3c7a; color: #fff; }
+.consumo-topo span { display: block; margin-bottom: 10px; color: #f7b267; font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+.consumo-topo h1 { font-size: clamp(24px, 2.5vw, 34px); line-height: 1.2; }
+.consumo-topo p { margin-top: 12px; max-width: 72ch; color: #e0e8f6; line-height: 1.6; font-size: 14px; }
+.consumo-page :focus-visible { outline: 3px solid #ef7d00; outline-offset: 3px; }
+.consumo-filtro { display: flex; flex-direction: column; gap: 8px; margin: 24px 0; padding: 18px 20px; border: 1px solid #dce3eb; border-radius: 10px; background: #fff; }
+.consumo-filtro label { font-size: 13px; font-weight: 700; }
+.consumo-filtro input, .consumo-filtro select { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid #bdc9da; border-radius: 7px; color: #25364a; background: #fff; font: inherit; }
+.consumo-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 26px; }
+.consumo-cards.quatro { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 24px; }
+.consumo-card { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid #dce3eb; border-left: 5px solid #1f3c7a; border-radius: 10px; background: #fff; min-width: 0; }
+.consumo-card.alerta { border-left-color: #ef7d00; }
+.consumo-card.positivo { border-left-color: #1f7a5a; }
+.consumo-card.negativo { border-left-color: #c53030; }
+.consumo-card span { color: #526174; font-size: 13px; font-weight: 700; }
+.consumo-card strong { color: #1f3c7a; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.consumo-card small { color: #526174; font-size: 12px; line-height: 1.5; }
+.consumo-subtitulo { margin-bottom: 12px; color: #1f3c7a; font-size: 18px; }
+.consumo-tabela { width: 100%; overflow-x: auto; border: 1px solid #dce3eb; border-radius: 10px; background: #fff; }
+.consumo-tabela table { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; font-size: 13px; }
+.consumo-tabela th { background: #edf2fa; color: #1f3c7a; font-weight: 700; }
+.consumo-tabela th, .consumo-tabela td { padding: 14px 16px; border: 0; border-bottom: 1px solid #e4e9ef; vertical-align: top; line-height: 1.5; }
+.consumo-tabela tr:last-child td { border-bottom: 0; }
+.consumo-tabela .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.consumo-tabela td small { display: block; color: #526174; font-size: 12px; }
+.consumo-tabela td small.aviso { color: #9a4a00; }
+.consumo-tabela .negativo { color: #a1271c; font-weight: 700; }
+.consumo-situacao { display: inline-block; white-space: nowrap; padding: 4px 8px; border-radius: 5px; font-weight: 700; font-size: 12px; background: #e6f4ee; color: #17603f; }
+.consumo-situacao.acima { background: #fce8e6; color: #a1271c; }
+.consumo-situacao.fora { background: #fff1e0; color: #8a4500; }
+.consumo-nota { margin-top: 10px; color: #526174; font-size: 12px; line-height: 1.6; }
+.consumo-estado, .consumo-erro { padding: 24px; background: #fff; border: 1px solid #dce3eb; border-radius: 10px; line-height: 1.6; }
+.consumo-erro { margin-bottom: 20px; color: #a1271c; background: #fff5f3; }
+.consumo-erro button { margin-top: 12px; min-height: 44px; padding: 10px 16px; border: 1px solid #bdc9da; border-radius: 7px; background: #fff; color: #1f3c7a; font: inherit; cursor: pointer; }
+@media (max-width: 1100px) { .consumo-cards.quatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .consumo-cards, .consumo-cards.quatro { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .consumo-topo { padding: 22px; } }

@@ -48,6 +48,8 @@ const paginasPorPerfil = {
     Gestor: [
         'chamados-garantia',
         'acompanhamento-projetos',
+        'consumo-projetos',
+        'comparativo-projetos',
         'indicadores-compras',
         'historico',
         'projetos-os',
@@ -61,6 +63,8 @@ const paginasPorPerfil = {
     Administrador: [
         'chamados-garantia',
         'acompanhamento-projetos',
+        'consumo-projetos',
+        'comparativo-projetos',
         'indicadores-compras',
         'historico',
         'painel',
@@ -165,6 +169,8 @@ export function podeEditarCatalogo(usuario) {
 export const itensMenu = [
     { pagina: 'chamados-garantia', texto: 'Chamados de garantia' },
     { pagina: 'acompanhamento-projetos', texto: 'Acompanhamento de projetos' },
+    { pagina: 'consumo-projetos', texto: 'Consumo por projeto' },
+    { pagina: 'comparativo-projetos', texto: 'Comparativo do projeto' },
     { pagina: 'indicadores-compras', texto: 'Indicadores de compras' },
     { pagina: 'historico', texto: 'Histórico' },
     { pagina: 'projetos-os', texto: 'Projetos e OS' },
@@ -190,6 +196,8 @@ export const itensMenu = [
 export const paginasDisponiveis = [
     { pagina: 'chamados-garantia', texto: 'Chamados de garantia' },
     { pagina: 'acompanhamento-projetos', texto: 'Acompanhamento de projetos' },
+    { pagina: 'consumo-projetos', texto: 'Consumo por projeto' },
+    { pagina: 'comparativo-projetos', texto: 'Comparativo do projeto' },
     { pagina: 'indicadores-compras', texto: 'Indicadores de compras' },
     { pagina: 'historico', texto: 'Histórico de alterações' },
     { pagina: 'painel', texto: 'Solicitações' },

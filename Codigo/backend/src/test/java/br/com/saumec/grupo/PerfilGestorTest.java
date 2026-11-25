@@ -94,10 +94,13 @@ class PerfilGestorTest {
         assertThat(gestor.getPaginasPermitidas()).containsExactlyInAnyOrder(
                 "chamados-garantia",
                 "acompanhamento-projetos",
+                "consumo-projetos",
+                "comparativo-projetos",
                 "indicadores-compras",
                 "historico",
                 "projetos-os",
                 "prazos-internos",
+                "apontamento-horas",
                 "kanban",
                 "painel",
                 "catalogo-materiais");

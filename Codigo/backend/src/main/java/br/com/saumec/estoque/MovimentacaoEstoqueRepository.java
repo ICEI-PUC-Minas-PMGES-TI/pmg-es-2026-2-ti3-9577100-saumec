@@ -1,5 +1,6 @@
 package br.com.saumec.estoque;
 
+import java.util.Collection;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -38,4 +39,6 @@ public interface MovimentacaoEstoqueRepository extends JpaRepository<Movimentaca
 
     }
 
+    // Baixas registradas para os Projetos/OS informados (consumo por projeto, T3).
+    List<MovimentacaoEstoque> findByTipoAndProjetoOsIdIn(String tipo, Collection<Long> projetoOsIds);
 }

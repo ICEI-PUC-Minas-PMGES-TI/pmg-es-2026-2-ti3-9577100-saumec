@@ -467,3 +467,15 @@ export async function adicionarMaterialPrevistoProjeto(projetoId, dados) {
 export async function excluirMaterialPrevistoProjeto(projetoId, itemId) {
     await api.delete(`/projetos-os/${projetoId}/materiais/${itemId}`);
 }
+
+// RF36 (T3): consumo de materiais e horas de um Projeto/OS.
+export async function buscarConsumoProjeto(projetoOsId) {
+    const response = await api.get(`/consumo-projetos/${projetoOsId}`);
+    return response.data;
+}
+
+// RF41 (T4): comparativo entre valor vendido, custo dos materiais e horas.
+export async function buscarComparativoProjetos(busca = '') {
+    const response = await api.get('/comparativo-projetos', { params: busca ? { busca } : {} });
+    return response.data;
+}

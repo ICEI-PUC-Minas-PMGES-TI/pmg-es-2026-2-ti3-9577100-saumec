@@ -59,6 +59,8 @@ public class GrupoService {
             "Gestor", Set.of(
                 PermissaoGarantia.PAGINA,
                 "acompanhamento-projetos",
+                "consumo-projetos",
+                "comparativo-projetos",
                 "indicadores-compras",
                 "historico",
                 "projetos-os",
@@ -71,6 +73,8 @@ public class GrupoService {
             "Administrador", Set.of(
                 PermissaoGarantia.PAGINA,
                 "acompanhamento-projetos",
+                "consumo-projetos",
+                "comparativo-projetos",
                 "indicadores-compras",
                 "historico",
                 "painel",

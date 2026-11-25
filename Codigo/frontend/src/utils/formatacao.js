@@ -32,3 +32,9 @@ export function hojeISO() {
     agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());
     return agora.toISOString().slice(0, 10);
 }
+
+// Horas apontadas: "186,5 h" (RF36/RF41).
+export function formatarHoras(valor, unidade = true) {
+    const texto = Number(valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+    return unidade ? `${texto} h` : texto;
+}
