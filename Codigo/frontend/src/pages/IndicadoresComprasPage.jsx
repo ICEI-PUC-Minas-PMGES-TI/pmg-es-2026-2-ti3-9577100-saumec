@@ -4,6 +4,7 @@ import {
     buscarProjetosOs,
     mensagemDeErro,
 } from '../services/solicitacoesApi';
+import { baixarCsv, imprimirTela } from '../utils/exportacao';
 import '../styles/indicadoresCompras.css';
 
 const data = (valor) => (valor ? valor.split('-').reverse().join('/') : '—');
@@ -71,6 +72,26 @@ export default function IndicadoresComprasPage() {
         ? { dados: null, erro: 'A data inicial não pode ser posterior à data final.', carregando: false }
         : consulta;
 
+    // RF44 (T8): os três indicadores e os itens atrasados, com os filtros aplicados.
+    function exportarCsv() {
+        const prazo = dados.prazoMedioDias == null ? '—' : dias(dados.prazoMedioDias);
+        baixarCsv('indicadores-compras.csv', ['Indicador', 'Valor'], [
+            ['Itens pendentes', dados.itensPendentes],
+            ['Itens atrasados', dados.itensAtrasados],
+            ['Prazo médio de atendimento', prazo],
+            [],
+            ['Nº', 'Material', 'Projeto/OS', 'Prazo desejado', 'Atraso', 'Status'],
+            ...dados.atrasados.map((item) => [
+                `#${String(item.solicitacaoId).padStart(3, '0')}`,
+                item.material,
+                item.projetoOs || '—',
+                data(item.prazoDesejado),
+                dias(item.diasAtraso),
+                item.status,
+            ]),
+        ]);
+    }
+
     return (
         <section className="indicadores-page" aria-labelledby="indicadores-titulo">
             <header className="indicadores-topo">
@@ -78,7 +99,11 @@ export default function IndicadoresComprasPage() {
                     <h1 id="indicadores-titulo">Indicadores de compras</h1>
                     <p>Itens pendentes, itens atrasados e prazo médio de atendimento das solicitações de compra.</p>
                 </div>
-                <button type="button" onClick={recarregar} disabled={carregando}>Atualizar</button>
+                <div className="indicadores-topo-acoes nao-imprimir">
+                    <button type="button" onClick={recarregar} disabled={carregando}>Atualizar</button>
+                    <button type="button" onClick={exportarCsv} disabled={!dados}>Exportar CSV</button>
+                    <button type="button" onClick={imprimirTela} disabled={!dados}>Imprimir PDF</button>
+                </div>
             </header>
 
             <div className="indicadores-filtros">

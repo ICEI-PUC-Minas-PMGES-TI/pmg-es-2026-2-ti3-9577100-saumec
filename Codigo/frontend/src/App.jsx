@@ -68,6 +68,9 @@ function App() {
         useState(null);
 
     const [criarOrcamentoAoAbrir, setCriarOrcamentoAoAbrir] = useState(false);
+
+    // RF23 (T7): solicitação escolhida em uma notificação, aberta nos detalhes do painel.
+    const [solicitacaoNotificada, setSolicitacaoNotificada] = useState(null);
     const [modoDemonstracao, setModoDemonstracao] = useState(false);
 
     const estaLogado = Boolean(usuarioLogado) && paginaAtual !== 'login';
@@ -138,6 +141,15 @@ function App() {
         setPaginaAtual(pagina);
     }
 
+    function abrirSolicitacaoNotificada(id) {
+        setSolicitacaoNotificada(id);
+        if (paginaAtual === 'painel') {
+            carregarSolicitacoes();
+        } else {
+            navegar('painel');
+        }
+    }
+
     function navegarAposLogin(usuario) {
         setUsuarioLogado(usuario);
         setPaginaAtual(obterPaginaInicial(usuario));
@@ -156,6 +168,7 @@ function App() {
         setUsuarioLogado(null);
         setSolicitacoes([]);
         setSolicitacaoSelecionada(null);
+        setSolicitacaoNotificada(null);
         setModoDemonstracao(false);
         setErroSolicitacoes('');
         setPaginaAtual('login');
@@ -179,6 +192,7 @@ function App() {
             onNavegar={navegar}
             onSair={sair}
             paginaAtual={paginaRenderizada}
+            onAbrirSolicitacao={abrirSolicitacaoNotificada}
         >
             {modoDemonstracao && (
                 <p className="aviso-demonstracao">
@@ -255,6 +269,8 @@ function App() {
                     erro={erroSolicitacoes}
                     abrirPaginaCotacao={abrirPaginaCotacao}
                     abrirPaginaCompra={abrirPaginaCompra}
+                    solicitacaoNotificada={solicitacaoNotificada}
+                    aoAbrirNotificada={() => setSolicitacaoNotificada(null)}
                 />
             )}
         </Layout>

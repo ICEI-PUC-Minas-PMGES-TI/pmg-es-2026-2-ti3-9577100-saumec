@@ -479,3 +479,24 @@ export async function buscarComparativoProjetos(busca = '') {
     const response = await api.get('/comparativo-projetos', { params: busca ? { busca } : {} });
     return response.data;
 }
+
+export async function buscarSolicitacaoPorId(id) {
+    const response = await api.get(`/solicitacoes/${id}`);
+    return response.data;
+}
+
+// RF23 (T7): notificações de novas solicitações para o comprador.
+export async function buscarNotificacoes() {
+    const response = await api.get('/notificacoes');
+    return response.data;
+}
+
+export async function marcarNotificacaoComoLida(id) {
+    const response = await api.put(`/notificacoes/${id}/lida`);
+    return response.data;
+}
+
+export async function marcarTodasNotificacoesComoLidas() {
+    const response = await api.put('/notificacoes/lidas');
+    return response.data;
+}

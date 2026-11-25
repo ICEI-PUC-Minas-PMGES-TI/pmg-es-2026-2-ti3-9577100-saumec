@@ -1,0 +1,44 @@
+/* RF44 (T8): "Imprimir PDF" imprime só o conteúdo da tela, sem o menu. */
+@media print {
+    @page { margin: 12mm; }
+
+    .header,
+    .sidebar,
+    .aviso-demonstracao,
+    .nao-imprimir,
+    .content button,
+    .content .pagination,
+    .content input[type="radio"],
+    .content .selection-column {
+        display: none !important;
+    }
+
+    .app,
+    .layout,
+    .main,
+    .content {
+        display: block !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+    }
+
+    .content table {
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 10pt;
+    }
+
+    .content tr {
+        break-inside: avoid;
+    }
+
+    .content * {
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

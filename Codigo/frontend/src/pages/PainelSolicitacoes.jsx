@@ -4,7 +4,9 @@ import FiltroPainelSolicitacoes from '../components/Filters/FiltroPainelSolicita
 import TabelaPainelSolicitacoes from '../components/Table/TabelaPainelSolicitacoes';
 import ModalPainelSolicitacao from '../components/ModalPainelSolicitacao';
 import { podeComprar, usuarioPodeAcessar } from '../auth/permissoes';
-import { buscarAlertasSaldo } from '../services/solicitacoesApi';
+import { buscarAlertasSaldo, buscarSolicitacaoPorId } from '../services/solicitacoesApi';
+import { formatarData } from '../utils/formatacao';
+import { baixarCsv, imprimirTela } from '../utils/exportacao';
 
 import '../styles/padraoTelas.css';
 
@@ -23,6 +25,8 @@ function PainelSolicitacoes({
     erro,
     abrirPaginaCotacao,
     abrirPaginaCompra,
+    solicitacaoNotificada,
+    aoAbrirNotificada,
 }) {
     const [filtros, setFiltros] = useState(filtrosIniciais);
 
@@ -62,6 +66,28 @@ function PainelSolicitacoes({
             ativo = false;
         };
     }, [veAlertas, solicitacoes]);
+
+    // RF23 (T7): a notificação escolhida no cabeçalho abre os detalhes da solicitação.
+    useEffect(() => {
+        if (!solicitacaoNotificada) {
+            return undefined;
+        }
+
+        let ativo = true;
+
+        buscarSolicitacaoPorId(solicitacaoNotificada)
+            .then((solicitacao) => {
+                if (ativo) setSolicitacaoSelecionada(solicitacao);
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (ativo && aoAbrirNotificada) aoAbrirNotificada();
+            });
+
+        return () => {
+            ativo = false;
+        };
+    }, [solicitacaoNotificada, aoAbrirNotificada]);
 
     const itensPorPagina = 6;
 
@@ -119,6 +145,24 @@ function PainelSolicitacoes({
         indiceInicial + itensPorPagina
     );
 
+    // RF44 (T8): exporta todas as páginas do resultado filtrado, com as colunas da tela.
+    function exportarCsv() {
+        baixarCsv(
+            'solicitacoes.csv',
+            ['Nº', 'Material', 'Solicitante', 'Projeto / Setor', 'Solicitada em', 'Necessária para', 'Prioridade', 'Status'],
+            solicitacoesFiltradas.map((s) => [
+                `#${String(s.id).padStart(3, '0')}`,
+                s.material,
+                s.solicitante?.nome || '',
+                s.setorProjeto || '',
+                formatarData(s.dataSolicitacao),
+                formatarData(s.dataNecessidade),
+                s.prioridade,
+                s.status,
+            ]),
+        );
+    }
+
     function atualizarFiltros(novosFiltros) {
         setFiltros(novosFiltros);
         setPaginaAtual(1);
@@ -139,6 +183,16 @@ function PainelSolicitacoes({
                         <h1>
                             {acoesDeCompra ? 'Painel de Solicitações' : 'Minhas Solicitações'}
                         </h1>
+                    </div>
+
+                    <div className="tela-hero-acoes nao-imprimir">
+                        <button type="button" onClick={exportarCsv}
+                            disabled={!solicitacoesFiltradas.length}>
+                            Exportar CSV
+                        </button>
+                        <button type="button" onClick={imprimirTela}>
+                            Imprimir PDF
+                        </button>
                     </div>
                 </header>
 
