@@ -186,9 +186,11 @@ VALUES
 (10, 2, 5, '2026-09-05', 8.00, 'Montagem do dreno'),
 (11, 2, 5, '2026-09-20', 6.00, 'Pintura da antecâmara'),
 (12, 6, 5, '2026-10-30', 3.00, 'Comissionamento da câmara fria'),
-(13, 6, 6, '2026-11-12', 4.50, 'Vistoria da casa de máquinas');
+(13, 6, 6, '2026-11-12', 4.50, 'Vistoria da casa de máquinas'),
+(14, 7, 1, '2026-11-04', 2.00, 'Reunião de acompanhamento com o cliente'),
+(15, 1, 3, '2026-11-19', 1.50, 'Conferência dos custos da linha de envase');
 
-ALTER TABLE apontamento_horas ALTER COLUMN id RESTART WITH 14;
+ALTER TABLE apontamento_horas ALTER COLUMN id RESTART WITH 16;
 
 -- ============================================================
 -- 8. PRAZOS INTERNOS DOS SETORES
@@ -227,7 +229,7 @@ VALUES
  NULL, 'CT-2026-009', 38500.00, '2026-11-10', 5, '2026-11-08'),
 (4, 1, 'Cervejaria Serra Azul Ltda', '45.123.987/0001-55', 'Joana Prado',
  'Adequação elétrica da casa de máquinas.',
- 20, 9800.00, 'Projeto', '2026-10-20 09:15:00', '2026-11-03 10:00:00', 'GANHO',
+ 20, 9800.00, 'Venda', '2026-10-20 09:15:00', '2026-10-28 16:00:00', 'GANHO',
  NULL, 'CT-2026-030', 9500.00, '2026-11-20', 6, NULL),
 (5, 2, 'Bebidas Vale Verde S.A.', '67.890.123/0001-44', 'Marcos Dias',
  'Ampliação do sistema de limpeza (CIP) da linha de envase.',
@@ -272,11 +274,10 @@ VALUES
 (7, 2, 'Venda', 'Projeto', 6, 'Pedro Alves', '2026-10-01 11:00:00'),
 (8, 1, 'Projeto', 'Produção', 6, 'Pedro Alves', '2026-10-12 14:00:00'),
 (9, 4, 'Orçamento', 'Venda', 5, 'Ana Costa', '2026-10-28 16:00:00'),
-(10, 4, 'Venda', 'Projeto', 6, 'Pedro Alves', '2026-11-03 10:00:00'),
-(11, 3, 'Produção', 'Entrega', 6, 'Pedro Alves', '2026-11-08 17:00:00'),
-(12, 3, 'Entrega', 'Garantia', 5, 'Ana Costa', '2026-11-09 16:00:00');
+(10, 3, 'Produção', 'Entrega', 6, 'Pedro Alves', '2026-11-08 17:00:00'),
+(11, 3, 'Entrega', 'Garantia', 5, 'Ana Costa', '2026-11-09 16:00:00');
 
-ALTER TABLE mudanca_etapa ALTER COLUMN id RESTART WITH 13;
+ALTER TABLE mudanca_etapa ALTER COLUMN id RESTART WITH 12;
 
 -- ============================================================
 -- 10. CHAMADOS DE GARANTIA
@@ -314,8 +315,8 @@ VALUES
  'Recebimento confirmado: 500 de 520', 4),
 (8, '2026-10-12 14:00:00', 'ETAPA_KANBAN', 1, '#001 — Cervejaria Serra Azul Ltda', 'MUDANCA_ETAPA',
  'Etapa: Projeto → Produção', 6),
-(9, '2026-11-03 10:00:00', 'ETAPA_KANBAN', 4, '#004 — Cervejaria Serra Azul Ltda', 'MUDANCA_ETAPA',
- 'Etapa: Venda → Projeto', 6),
+(9, '2026-10-28 16:00:00', 'ETAPA_KANBAN', 4, '#004 — Cervejaria Serra Azul Ltda', 'MUDANCA_ETAPA',
+ 'Etapa: Orçamento → Venda', 5),
 (10, '2026-11-08 17:00:00', 'ETAPA_KANBAN', 3, '#003 — Laticínios Bom Campo Ltda', 'MUDANCA_ETAPA',
  'Etapa: Produção → Entrega', 6),
 (11, '2026-11-09 16:00:00', 'ETAPA_KANBAN', 3, '#003 — Laticínios Bom Campo Ltda', 'MUDANCA_ETAPA',

@@ -48,7 +48,7 @@ Senha de todos: `123123`.
 | carlos@empresa.com | Almoxarifado |
 | ana@empresa.com | Comercial |
 | pedro@empresa.com | Projetista |
-| lucia@empresa.com | Gestor |
+| rafael@empresa.com | Gestor |
 
 ### Vendo o banco de dados (desenvolvimento)
 
