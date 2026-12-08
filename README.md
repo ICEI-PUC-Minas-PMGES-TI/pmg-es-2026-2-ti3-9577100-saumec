@@ -10,7 +10,7 @@ O objetivo do projeto é disponibilizar uma solução única para registrar e ac
 * Ana Luiza Cavalcante
 * Gabriel Eduardo de Oliveira
 * Gustavo Fitipaldi Moreira
-* Rafael de Oliveira
+* Rafael de Oliveira Caldeira Lopes
 
 ## Professores responsáveis
 
